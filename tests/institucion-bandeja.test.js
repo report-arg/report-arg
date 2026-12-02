@@ -238,4 +238,66 @@ describe("LIS-01 y LIS-02 — Bandeja Operativa Institucional (Tabla, Búsqueda,
       screen.queryByText("No hay reclamos asignados")
     ).not.toBeInTheDocument();
   });
+
+  test("InstitucionReclamoFilterBar: marca los campos y muestra mensaje cuando Desde es posterior a Hasta", () => {
+    render(
+      <InstitucionReclamoFilterBar
+        fechaDesde="2026-10-20"
+        fechaHasta="2026-10-10"
+      />
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "La fecha «Desde» no puede ser posterior a la fecha «Hasta»."
+    );
+    expect(screen.getByLabelText("Creado desde")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Creado hasta")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("InstitucionReclamoFilterBar: un rango del mismo día es válido", () => {
+    render(
+      <InstitucionReclamoFilterBar
+        fechaDesde="2026-10-10"
+        fechaHasta="2026-10-10"
+      />
+    );
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Creado desde")).not.toHaveAttribute("aria-invalid");
+  });
+
+  test("BandejaReclamosPage: con rango invertido no consulta al backend ni lo muestra como 'sin resultados', y permite limpiar fechas", async () => {
+    currentSearchParams = new URLSearchParams(
+      "fechaDesde=2026-10-31&fechaHasta=2026-10-01"
+    );
+    apiClient.get.mockResolvedValue({
+      data: { ok: true, data: { total: 0, rows: [] } },
+    });
+
+    render(<BandejaReclamosPage />);
+
+    expect(
+      await screen.findByText("Rango de fechas inválido")
+    ).toBeInTheDocument();
+    expect(apiClient.get).not.toHaveBeenCalledWith(
+      "/institucion/reclamos/bandeja",
+      expect.anything()
+    );
+    expect(
+      screen.queryByText("Sin resultados para estos filtros")
+    ).not.toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Limpiar fechas/i }));
+    });
+
+    await waitFor(() => {
+      expect(apiClient.get).toHaveBeenCalledWith(
+        "/institucion/reclamos/bandeja",
+        expect.objectContaining({
+          params: expect.not.objectContaining({ fechaDesde: expect.anything() }),
+        })
+      );
+    });
+  });
 });

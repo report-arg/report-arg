@@ -6,7 +6,11 @@ import apiClient from "@/services/apiClient";
 import EmptyState from "@/components/ui/EmptyState";
 import InstitucionReclamoTable from "@/components/reclamos/InstitucionReclamoTable";
 import InstitucionReclamoFilterBar from "@/components/reclamos/InstitucionReclamoFilterBar";
-import { Loader2, Filter, Inbox } from "lucide-react";
+import { Loader2, Filter, Inbox, CalendarX } from "lucide-react";
+import {
+  esRangoFechasInvalido,
+  MENSAJE_RANGO_FECHAS_INVALIDO,
+} from "@/utils/dateFormatters";
 import { CLAIM_STATUSES } from "@/utils/reclamoStatus";
 import useCategorias from "@/hooks/useCategorias";
 import useDebounce from "@/hooks/useDebounce";
@@ -193,8 +197,20 @@ function BandejaReclamos() {
     orderBy,
   ]);
 
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaDesde, fechaHasta);
+
   // Consulta al backend con todos los criterios combinados y paginación
   useEffect(() => {
+    // Rango invertido: no se consulta (el backend respondería 400) y la UI
+    // lo informa como error de filtro, no como "sin resultados".
+    if (esRangoFechasInvalido(fechaDesde, fechaHasta)) {
+      setLoading(false);
+      setError("");
+      setReclamos([]);
+      setTotal(0);
+      return;
+    }
+
     let vigente = true;
     setLoading(true);
     setError("");
@@ -310,6 +326,12 @@ function BandejaReclamos() {
     setPagina(1);
   }
 
+  function handleLimpiarFechas() {
+    setFechaDesde("");
+    setFechaHasta("");
+    setPagina(1);
+  }
+
   return (
     <div className="w-full">
       {/* Header Unificado Bandeja de Reclamos */}
@@ -340,7 +362,15 @@ function BandejaReclamos() {
         total={total}
       />
 
-      {loading ? (
+      {rangoFechasInvalido ? (
+        <EmptyState
+          icon={CalendarX}
+          title="Rango de fechas inválido"
+          description={`${MENSAJE_RANGO_FECHAS_INVALIDO} Corregí las fechas para ver los reclamos.`}
+          actionLabel="Limpiar fechas"
+          onAction={handleLimpiarFechas}
+        />
+      ) : loading ? (
         <div className="flex flex-col items-center justify-center py-20 text-text-muted">
           <Loader2 className="animate-spin mb-2 text-primary" size={28} />
           <p className="text-xs font-medium">Cargando bandeja de reclamos...</p>

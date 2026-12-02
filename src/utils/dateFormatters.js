@@ -65,6 +65,18 @@ export function formatearFecha(fechaStr) {
   });
 }
 
+export const MENSAJE_RANGO_FECHAS_INVALIDO =
+  "La fecha «Desde» no puede ser posterior a la fecha «Hasta».";
+
+/**
+ * Indica si un rango de fechas en formato YYYY-MM-DD está invertido.
+ * Si falta alguna de las dos fechas, el rango no se considera inválido
+ * (son filtros abiertos). Misma regla que valida el backend.
+ */
+export function esRangoFechasInvalido(desde, hasta) {
+  return Boolean(desde && hasta && String(desde) > String(hasta));
+}
+
 export function formatearFechaCorta(fechaStr) {
   const d = parsearFecha(fechaStr);
   if (!d) return "";

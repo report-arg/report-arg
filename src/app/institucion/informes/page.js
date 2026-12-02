@@ -14,6 +14,11 @@ import ClaimTrendChart from "@/components/informes/ClaimTrendChart";
 import CategoryDistributionChart from "@/components/informes/CategoryDistributionChart";
 import InformePdfPreviewModal from "@/components/informes/InformePdfPreviewModal";
 import { generateInformePdf } from "@/utils/generateInformePdf";
+import { esRangoFechasInvalido, MENSAJE_RANGO_FECHAS_INVALIDO } from "@/utils/dateFormatters";
+
+const CLASE_FECHA_BASE = "h-9 rounded-xl border bg-surface px-3 text-xs text-text-primary shadow-2xs transition-all focus:outline-hidden focus:ring-2";
+const CLASE_FECHA_VALIDA = "border-border-subtle hover:border-border-strong focus:border-primary focus:ring-primary/20";
+const CLASE_FECHA_INVALIDA = "border-rose-400 dark:border-rose-700 focus:border-rose-500 focus:ring-rose-500/20";
 
 const PERIODOS = [
   { value: "este_mes", label: "Este mes" },
@@ -37,12 +42,23 @@ export default function InformesInstitucionPage() {
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
   const [showPdfPreview, setShowPdfPreview] = useState(false);
+  const periodoInvalido = periodo === "personalizado" && esRangoFechasInvalido(desde, hasta);
+  const claseFecha = `${CLASE_FECHA_BASE} ${periodoInvalido ? CLASE_FECHA_INVALIDA : CLASE_FECHA_VALIDA}`;
 
   useEffect(() => {
     let active = true;
     async function load() {
       if (periodo === "personalizado" && (!desde || !hasta)) {
         setInforme(null);
+        setError("");
+        setLoading(false);
+        return;
+      }
+      // Período invertido: no se calcula el informe (el backend respondería 400)
+      // y se informa el error en lugar de mostrar KPIs vacíos.
+      if (periodo === "personalizado" && esRangoFechasInvalido(desde, hasta)) {
+        setInforme(null);
+        setError(`${MENSAJE_RANGO_FECHAS_INVALIDO} Corregí el período para generar el informe.`);
         setLoading(false);
         return;
       }
@@ -114,7 +130,8 @@ export default function InformesInstitucionPage() {
                   value={desde}
                   max={hasta || undefined}
                   onChange={(event) => setDesde(event.target.value)}
-                  className="h-9 rounded-xl border border-border-subtle bg-surface px-3 text-xs text-text-primary shadow-2xs transition-all hover:border-border-strong focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
+                  aria-invalid={periodoInvalido || undefined}
+                  className={claseFecha}
                 />
               </label>
               <label className="flex flex-col gap-1 text-[11px] font-semibold text-text-muted">
@@ -124,7 +141,8 @@ export default function InformesInstitucionPage() {
                   value={hasta}
                   min={desde || undefined}
                   onChange={(event) => setHasta(event.target.value)}
-                  className="h-9 rounded-xl border border-border-subtle bg-surface px-3 text-xs text-text-primary shadow-2xs transition-all hover:border-border-strong focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/20"
+                  aria-invalid={periodoInvalido || undefined}
+                  className={claseFecha}
                 />
               </label>
             </div>

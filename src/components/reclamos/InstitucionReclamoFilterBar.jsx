@@ -16,6 +16,17 @@ import {
   SortDropdown,
   Select,
 } from "@/components/ui";
+import {
+  esRangoFechasInvalido,
+  MENSAJE_RANGO_FECHAS_INVALIDO,
+} from "@/utils/dateFormatters";
+
+const CLASE_FECHA_BASE =
+  "w-full h-9 pl-8 pr-2 rounded-xl border bg-surface text-xs text-text-primary focus:outline-hidden focus:ring-2 transition-all shadow-2xs";
+const CLASE_FECHA_VALIDA =
+  "border-border-subtle hover:border-border-strong focus:border-primary focus:ring-primary/20";
+const CLASE_FECHA_INVALIDA =
+  "border-rose-400 dark:border-rose-700 focus:border-rose-500 focus:ring-rose-500/20";
 
 export const LIS02_SORT_OPTIONS = [
   { value: "recientes", label: "Más recientes", icon: Clock },
@@ -51,6 +62,10 @@ export default function InstitucionReclamoFilterBar({
   total = 0,
 }) {
   const id = useId();
+  const rangoFechasInvalido = esRangoFechasInvalido(fechaDesde, fechaHasta);
+  const claseFecha = `${CLASE_FECHA_BASE} ${
+    rangoFechasInvalido ? CLASE_FECHA_INVALIDA : CLASE_FECHA_VALIDA
+  }`;
 
   const hayFiltrosActivos =
     Boolean(busqueda && busqueda.trim()) ||
@@ -147,7 +162,7 @@ export default function InstitucionReclamoFilterBar({
                   : "text-text-muted shrink-0"
               }
             />
-            <span>Solo demorados (+5d)</span>
+            <span>Solo demorados (5+ días)</span>
           </button>
         </div>
       </div>
@@ -225,7 +240,11 @@ export default function InstitucionReclamoFilterBar({
               value={fechaDesde}
               max={fechaHasta || undefined}
               onChange={(e) => onFechaDesdeChange?.(e.target.value)}
-              className="w-full h-9 pl-8 pr-2 rounded-xl border border-border-subtle bg-surface text-xs text-text-primary hover:border-border-strong focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-2xs"
+              aria-invalid={rangoFechasInvalido || undefined}
+              aria-describedby={
+                rangoFechasInvalido ? `${id}-fecha-error` : undefined
+              }
+              className={claseFecha}
             />
           </div>
         </div>
@@ -249,10 +268,25 @@ export default function InstitucionReclamoFilterBar({
               value={fechaHasta}
               min={fechaDesde || undefined}
               onChange={(e) => onFechaHastaChange?.(e.target.value)}
-              className="w-full h-9 pl-8 pr-2 rounded-xl border border-border-subtle bg-surface text-xs text-text-primary hover:border-border-strong focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-2xs"
+              aria-invalid={rangoFechasInvalido || undefined}
+              aria-describedby={
+                rangoFechasInvalido ? `${id}-fecha-error` : undefined
+              }
+              className={claseFecha}
             />
           </div>
         </div>
+
+        {rangoFechasInvalido && (
+          <p
+            id={`${id}-fecha-error`}
+            role="alert"
+            className="sm:col-span-2 lg:col-span-12 flex items-center gap-1.5 text-[11px] font-medium text-rose-700 dark:text-rose-300"
+          >
+            <AlertTriangle size={13} className="shrink-0" />
+            {MENSAJE_RANGO_FECHAS_INVALIDO}
+          </p>
+        )}
       </div>
 
       {/* Fila 3: Resumen de resultados + Filtros activos + Botón Limpiar filtros */}
@@ -307,7 +341,7 @@ export default function InstitucionReclamoFilterBar({
 
               {demorado && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-medium">
-                  Demorados (+5d)
+                  Demorados (5+ días)
                 </span>
               )}
 

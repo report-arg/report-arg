@@ -37,7 +37,7 @@ export default function InstitucionReclamoCard({ item }) {
                 title="Lleva 5 o más días en estado Pendiente esperando atención"
               >
                 <AlertTriangle size={11} />
-                <span>Demorado (+5d)</span>
+                <span>Demorado (5+ días)</span>
               </span>
             )}
           </div>
