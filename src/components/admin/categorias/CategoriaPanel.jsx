@@ -10,6 +10,7 @@ import {
   Power,
   Trash2,
   Loader2,
+  MapPin,
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import Button from "@/components/ui/Button";
@@ -53,6 +54,8 @@ export default function CategoriaPanel() {
   const [modalBaja, setModalBaja] = useState(null);
   const [modalReactivar, setModalReactivar] = useState(null);
   const [modalEliminar, setModalEliminar] = useState(null);
+  const [modalAsignacion, setModalAsignacion] = useState(null);
+  const [ciudades, setCiudades] = useState([]);
   const [procesando, setProcesando] = useState(false);
 
   // Salvaguardas de ciclo de vida y condiciones de carrera
@@ -61,6 +64,11 @@ export default function CategoriaPanel() {
 
   useEffect(() => {
     isMountedRef.current = true;
+    apiClient.get("/admin/ciudades").then((res) => {
+      if (isMountedRef.current && res.data?.ok && Array.isArray(res.data.data)) {
+        setCiudades(res.data.data);
+      }
+    }).catch(() => {});
     return () => {
       isMountedRef.current = false;
     };
@@ -318,6 +326,16 @@ export default function CategoriaPanel() {
                       <td className="py-3.5 px-4 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <Button
+                            onClick={() => setModalAsignacion(cat)}
+                            variant="outline"
+                            size="sm"
+                            leftIcon={<MapPin size={13} />}
+                            title="Ver asignación local por localidad"
+                          >
+                            Asignación
+                          </Button>
+
+                          <Button
                             onClick={() => router.push(`/admin/categories/editar/${cat.id}`)}
                             variant="outline"
                             size="sm"
@@ -378,6 +396,9 @@ export default function CategoriaPanel() {
         modalEliminar={modalEliminar}
         onCloseEliminar={() => setModalEliminar(null)}
         onConfirmEliminar={handleConfirmEliminar}
+        modalAsignacion={modalAsignacion}
+        onCloseAsignacion={() => setModalAsignacion(null)}
+        ciudades={ciudades}
         procesando={procesando}
       />
     </div>

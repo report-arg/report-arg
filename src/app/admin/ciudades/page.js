@@ -1,135 +1,360 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MapPin, Info, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { Plus, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import PageHeader from "@/components/layout/PageHeader";
-import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
 import apiClient from "@/services/apiClient";
 
+import CiudadStatsCards from "@/components/admin/ciudades/CiudadStatsCards";
+import CiudadFilterBar from "@/components/admin/ciudades/CiudadFilterBar";
+import CiudadTable from "@/components/admin/ciudades/CiudadTable";
+import CiudadModals from "@/components/admin/ciudades/CiudadModals";
+
 export default function CiudadesPage() {
   const [ciudades, setCiudades] = useState([]);
+  const [stats, setStats] = useState({ total: 0, activas: 0, inactivas: 0, sin_principal: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const cargarCiudades = async () => {
+  // Filtros
+  const [filtroEstado, setFiltroEstado] = useState("todas");
+  const [filtroProvincia, setFiltroProvincia] = useState("todas");
+  const [busqueda, setBusqueda] = useState("");
+
+  // Modales de acción
+  const [modalActivar, setModalActivar] = useState(null);
+  const [instPrincipalSeleccionada, setInstPrincipalSeleccionada] = useState("");
+
+  const [modalDesactivar, setModalDesactivar] = useState(null);
+  const [motivoDesactivacion, setMotivoDesactivacion] = useState("");
+  const [errorMotivo, setErrorMotivo] = useState("");
+
+  const [modalPrincipal, setModalPrincipal] = useState(null);
+  const [nuevaPrincipalId, setNuevaPrincipalId] = useState("");
+
+  const [modalNuevaCiudad, setModalNuevaCiudad] = useState(false);
+  const [nuevaProvincia, setNuevaProvincia] = useState("");
+  const [nuevaLocalidad, setNuevaLocalidad] = useState("");
+  const [localidadesPadron, setLocalidadesPadron] = useState([]);
+  const [loadingLocalidades, setLoadingLocalidades] = useState(false);
+
+  const [procesando, setProcesando] = useState(false);
+
+  // Cargar ciudades desde la API
+  const cargarCiudades = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const res = await apiClient.get("/admin/ciudades");
       if (res.data?.ok) {
-        setCiudades(res.data.data || []);
+        const lista = Array.isArray(res.data.data) ? res.data.data : [];
+        setCiudades(lista);
+        if (res.data.stats) {
+          setStats(res.data.stats);
+        } else {
+          setStats({
+            total: lista.length,
+            activas: lista.filter((c) => Number(c.activa ?? 1) === 1).length,
+            inactivas: lista.filter((c) => Number(c.activa ?? 1) === 0).length,
+            sin_principal: lista.filter((c) => !c.id_institucion_principal).length,
+          });
+        }
       } else {
-        setError("No se pudieron cargar las ciudades disponibles.");
+        setError("No se pudieron cargar las ciudades registradas.");
       }
-    } catch (err) {
-      setError("Error al conectar con el servidor para consultar ciudades.");
+    } catch {
+      setError("Error al conectar con el servidor para consultar las ciudades.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     cargarCiudades();
-  }, []);
+  }, [cargarCiudades]);
+
+  // Cargar localidades del padrón oficial al seleccionar provincia
+  useEffect(() => {
+    if (!modalNuevaCiudad || !nuevaProvincia) {
+      setLocalidadesPadron([]);
+      return;
+    }
+
+    let activo = true;
+    setLoadingLocalidades(true);
+    apiClient
+      .get(`/ciudades/localidades?provincia=${encodeURIComponent(nuevaProvincia)}&limit=300`)
+      .then((res) => {
+        if (!activo) return;
+        const items = Array.isArray(res.data?.data) ? res.data.data : [];
+        setLocalidadesPadron(
+          items.map((loc) => ({
+            value: loc.nombre,
+            label: loc.nombre,
+            activa: Boolean(loc.activa),
+          }))
+        );
+      })
+      .catch(() => {
+        if (activo) setLocalidadesPadron([]);
+      })
+      .finally(() => {
+        if (activo) setLoadingLocalidades(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [modalNuevaCiudad, nuevaProvincia]);
+
+  const provinciasDisponibles = useMemo(() => {
+    const setProv = new Set();
+    ciudades.forEach((c) => {
+      if (c.provincia) setProv.add(c.provincia);
+    });
+    return [
+      { value: "todas", label: "Todas las provincias" },
+      ...Array.from(setProv).sort().map((p) => ({ value: p, label: p })),
+    ];
+  }, [ciudades]);
+
+  const ciudadesFiltradas = useMemo(() => {
+    return ciudades.filter((c) => {
+      const esActiva = Number(c.activa ?? 1) === 1;
+      if (filtroEstado === "activa" && !esActiva) return false;
+      if (filtroEstado === "inactiva" && esActiva) return false;
+      if (filtroEstado === "sin_principal" && c.id_institucion_principal) return false;
+
+      if (
+        filtroProvincia !== "todas" &&
+        String(c.provincia || "").toLowerCase() !== filtroProvincia.toLowerCase()
+      ) {
+        return false;
+      }
+
+      if (busqueda.trim()) {
+        const q = busqueda.trim().toLowerCase();
+        const matchNombre = String(c.nombre || "").toLowerCase().includes(q);
+        const matchProv = String(c.provincia || "").toLowerCase().includes(q);
+        const matchPrincipal = String(c.institucion_principal_nombre || "").toLowerCase().includes(q);
+        if (!matchNombre && !matchProv && !matchPrincipal) return false;
+      }
+
+      return true;
+    });
+  }, [ciudades, filtroEstado, filtroProvincia, busqueda]);
+
+  // Handlers para abrir modales
+  const abrirModalActivar = (ciudad) => {
+    const elegibles = Array.isArray(ciudad.instituciones_elegibles) ? ciudad.instituciones_elegibles : [];
+    const defaultInst = ciudad.id_institucion_principal || (elegibles.length > 0 ? String(elegibles[0].id) : "");
+    setInstPrincipalSeleccionada(defaultInst ? String(defaultInst) : "");
+    setModalActivar(ciudad);
+  };
+
+  const abrirModalDesactivar = (ciudad) => {
+    setMotivoDesactivacion("");
+    setErrorMotivo("");
+    setModalDesactivar(ciudad);
+  };
+
+  const abrirModalPrincipal = (ciudad) => {
+    const elegibles = Array.isArray(ciudad.instituciones_elegibles) ? ciudad.instituciones_elegibles : [];
+    const actual = ciudad.id_institucion_principal || (elegibles.length > 0 ? String(elegibles[0].id) : "");
+    setNuevaPrincipalId(actual ? String(actual) : "");
+    setModalPrincipal(ciudad);
+  };
+
+  // Handlers de confirmación en la API
+  const handleConfirmarActivar = async () => {
+    if (!modalActivar) return;
+    if (!instPrincipalSeleccionada) {
+      toast.error("Seleccioná una institución principal verificada y activa para activar la ciudad.");
+      return;
+    }
+
+    setProcesando(true);
+    try {
+      const res = await apiClient.patch(`/admin/ciudades/${modalActivar.id}/estado`, {
+        activa: true,
+        id_institucion_principal: Number(instPrincipalSeleccionada),
+      });
+      if (res.data?.ok) {
+        toast.success(res.data.mensaje || `La ciudad ${modalActivar.nombre} fue activada correctamente.`);
+        setModalActivar(null);
+        await cargarCiudades();
+      }
+    } catch (err) {
+      toast.error(
+        err.response?.data?.mensaje || "No se pudo activar la ciudad. Verificá que posea una institución principal activa."
+      );
+    } finally {
+      setProcesando(false);
+    }
+  };
+
+  const handleConfirmarDesactivar = async () => {
+    if (!modalDesactivar) return;
+    const motivoLimpio = motivoDesactivacion.trim();
+    if (!motivoLimpio) {
+      setErrorMotivo("El motivo de desactivación es obligatorio.");
+      return;
+    }
+
+    setProcesando(true);
+    try {
+      const res = await apiClient.patch(`/admin/ciudades/${modalDesactivar.id}/estado`, {
+        activa: false,
+        motivo: motivoLimpio,
+      });
+      if (res.data?.ok) {
+        toast.success(res.data.mensaje || `La ciudad ${modalDesactivar.nombre} fue desactivada.`);
+        setModalDesactivar(null);
+        setMotivoDesactivacion("");
+        await cargarCiudades();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.mensaje || "No se pudo desactivar la ciudad.");
+    } finally {
+      setProcesando(false);
+    }
+  };
+
+  const handleConfirmarPrincipal = async () => {
+    if (!modalPrincipal || !nuevaPrincipalId) return;
+
+    setProcesando(true);
+    try {
+      const res = await apiClient.put(`/admin/ciudades/${modalPrincipal.id}/institucion-principal`, {
+        id_institucion: Number(nuevaPrincipalId),
+      });
+      if (res.data?.ok) {
+        toast.success(res.data.mensaje || "Institución principal actualizada correctamente.");
+        setModalPrincipal(null);
+        await cargarCiudades();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.mensaje || "No se pudo designar la institución principal.");
+    } finally {
+      setProcesando(false);
+    }
+  };
+
+  const handleRegistrarCiudad = async () => {
+    if (!nuevaProvincia || !nuevaLocalidad) {
+      toast.error("Seleccioná la provincia y la localidad oficial.");
+      return;
+    }
+
+    setProcesando(true);
+    try {
+      const res = await apiClient.post("/admin/ciudades", {
+        provincia: nuevaProvincia,
+        nombre: nuevaLocalidad,
+      });
+      if (res.data?.ok) {
+        toast.success(res.data.mensaje || `Localidad ${nuevaLocalidad} registrada en estado inactivo.`);
+        setModalNuevaCiudad(false);
+        setNuevaProvincia("");
+        setNuevaLocalidad("");
+        await cargarCiudades();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.mensaje || "No se pudo registrar la localidad.");
+    } finally {
+      setProcesando(false);
+    }
+  };
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-6">
       <PageHeader
         title="Administración Territorial"
-        description="Localidades habilitadas en ReportARG y estado de cobertura territorial."
+        description="Gestión de ciudades operativas, designación de institución principal y cobertura territorial."
         action={
-          <Button
-            onClick={cargarCiudades}
-            variant="outline"
-            size="sm"
-            loading={loading}
-            leftIcon={<RefreshCw size={14} />}
-          >
-            Actualizar
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => {
+                setNuevaProvincia("");
+                setNuevaLocalidad("");
+                setModalNuevaCiudad(true);
+              }}
+              variant="primary"
+              size="sm"
+              leftIcon={<Plus size={14} />}
+            >
+              Registrar localidad
+            </Button>
+            <Button
+              onClick={cargarCiudades}
+              variant="outline"
+              size="sm"
+              loading={loading}
+              leftIcon={<RefreshCw size={14} />}
+            >
+              Actualizar
+            </Button>
+          </div>
         }
       />
 
-      {/* Banner de preparación para CITY */}
-      <div className="mb-6 p-4 rounded-2xl bg-primary/5 border border-primary/20 flex items-start gap-3.5">
-        <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
-          <Info size={18} />
-        </div>
-        <div className="text-xs space-y-1">
-          <p className="font-bold text-text-primary m-0">
-            Módulo preparado para integración Multi-Ciudad (Tickets CITY-01 a CITY-05)
-          </p>
-          <p className="text-text-secondary m-0 leading-relaxed">
-            Actualmente el sistema opera con las localidades activas registradas en la plataforma.
-            Las funcionalidades avanzadas de alta territorial, solicitudes ciudadanas de apertura de ciudades y asignación de cabeceras se habilitarán en la siguiente etapa.
-          </p>
-        </div>
-      </div>
+      {/* 1. Tarjetas de métricas territoriales */}
+      <CiudadStatsCards stats={stats} loading={loading} />
 
-      {/* Listado de ciudades */}
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-border-subtle flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-text-primary m-0">Ciudades Disponibles</h3>
-            <p className="text-xs text-text-muted m-0 mt-0.5">
-              {ciudades.length} {ciudades.length === 1 ? "localidad activa" : "localidades activas"} registradas
-            </p>
-          </div>
-        </div>
+      {/* 2. Barra de filtros */}
+      <CiudadFilterBar
+        filtroEstado={filtroEstado}
+        onFiltroEstadoChange={setFiltroEstado}
+        filtroProvincia={filtroProvincia}
+        onFiltroProvinciaChange={setFiltroProvincia}
+        provinciasDisponibles={provinciasDisponibles}
+        busqueda={busqueda}
+        onBusquedaChange={setBusqueda}
+      />
 
-        {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center text-text-muted text-xs gap-2">
-            <Loader2 size={24} className="animate-spin text-primary" />
-            <span>Consultando datos territoriales...</span>
-          </div>
-        ) : error ? (
-          <div className="py-12 px-4 text-center">
-            <p className="text-xs text-rose-600 font-semibold mb-3">{error}</p>
-            <Button onClick={cargarCiudades} variant="outline" size="sm">
-              Reintentar
-            </Button>
-          </div>
-        ) : ciudades.length === 0 ? (
-          <div className="py-16 text-center text-text-muted text-xs">
-            No se encontraron localidades activas registradas.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-4">ID</th>
-                  <th className="py-3 px-4">Ciudad / Localidad</th>
-                  <th className="py-3 px-4">Provincia</th>
-                  <th className="py-3 px-4">Estado Operativo</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-subtle">
-                {ciudades.map((c) => (
-                  <tr key={c.id} className="hover:bg-surface-subtle/50 transition-colors">
-                    <td className="py-3.5 px-4 font-mono font-bold text-text-secondary">
-                      #{c.id}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2">
-                        <MapPin size={15} className="text-primary shrink-0" />
-                        <span className="font-bold text-text-primary">{c.nombre}</span>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-text-secondary font-medium">
-                      {c.provincia}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <StatusBadge status="Resuelto" customLabel="Activa" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {/* 3. Tabla de ciudades */}
+      <CiudadTable
+        ciudades={ciudadesFiltradas}
+        loading={loading}
+        error={error}
+        onReintentar={cargarCiudades}
+        onAbrirPrincipal={abrirModalPrincipal}
+        onAbrirActivar={abrirModalActivar}
+        onAbrirDesactivar={abrirModalDesactivar}
+      />
+
+      {/* 4. Modales de acción territorial */}
+      <CiudadModals
+        modalActivar={modalActivar}
+        onCloseActivar={() => setModalActivar(null)}
+        onConfirmActivar={handleConfirmarActivar}
+        instPrincipalSeleccionada={instPrincipalSeleccionada}
+        setInstPrincipalSeleccionada={setInstPrincipalSeleccionada}
+        modalDesactivar={modalDesactivar}
+        onCloseDesactivar={() => setModalDesactivar(null)}
+        onConfirmDesactivar={handleConfirmarDesactivar}
+        motivoDesactivacion={motivoDesactivacion}
+        setMotivoDesactivacion={setMotivoDesactivacion}
+        errorMotivo={errorMotivo}
+        setErrorMotivo={setErrorMotivo}
+        modalPrincipal={modalPrincipal}
+        onClosePrincipal={() => setModalPrincipal(null)}
+        onConfirmPrincipal={handleConfirmarPrincipal}
+        nuevaPrincipalId={nuevaPrincipalId}
+        setNuevaPrincipalId={setNuevaPrincipalId}
+        modalNuevaCiudad={modalNuevaCiudad}
+        onCloseNuevaCiudad={() => setModalNuevaCiudad(false)}
+        onConfirmNuevaCiudad={handleRegistrarCiudad}
+        nuevaProvincia={nuevaProvincia}
+        setNuevaProvincia={setNuevaProvincia}
+        nuevaLocalidad={nuevaLocalidad}
+        setNuevaLocalidad={setNuevaLocalidad}
+        localidadesPadron={localidadesPadron}
+        loadingLocalidades={loadingLocalidades}
+        procesando={procesando}
+      />
     </div>
   );
 }
