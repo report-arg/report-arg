@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { Card } from '@heroui/react';
-import { motion } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { UserIcon, BuildingOffice2Icon } from '@heroicons/react/24/outline';
+
+const EASE = [0.22, 1, 0.36, 1];
 
 const accountTypes = [
   {
@@ -95,9 +97,9 @@ function AccountTypeOptions({ options, onContinue }) {
   return (
     <div className="flex flex-col items-center">
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
+        transition={{ duration: 0.5, ease: EASE, delay: 0.18 }}
         className="w-full mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6"
       >
         {options.map((type) => (
@@ -113,14 +115,19 @@ function AccountTypeOptions({ options, onContinue }) {
         ))}
       </motion.div>
 
-      <button
+      <motion.button
         type="button"
         onClick={handleContinue}
         className="btn-primary mt-10"
         style={{ maxWidth: '280px' }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: EASE, delay: 0.26 }}
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.98 }}
       >
         Continuar →
-      </button>
+      </motion.button>
 
       {showSelectionWarning && (
         <p className="text-red-500 text-sm mt-4 font-medium">
@@ -142,6 +149,7 @@ export default function AccountTypeSelector() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="auth-page min-h-screen">
 
       {/* Navbar */}
@@ -164,12 +172,22 @@ export default function AccountTypeSelector() {
       >
         <div className="w-full max-w-[860px]">
 
-          <div className="mb-8 scale-110">
+          <motion.div
+            className="mb-8 scale-110"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+          >
             <StepIndicator currentStep={1} />
-          </div>
+          </motion.div>
 
           {/* Encabezado */}
-          <div className="text-center mb-2">
+          <motion.div
+            className="text-center mb-2"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE, delay: 0.08 }}
+          >
             <h1 className="auth-heading text-4xl sm:text-5xl font-semibold tracking-tight">
               Elegí tu tipo de cuenta
             </h1>
@@ -177,7 +195,7 @@ export default function AccountTypeSelector() {
               Seleccioná el perfil que mejor se adapte a tus necesidades
               para comenzar a usar la plataforma.
             </p>
-          </div>
+          </motion.div>
 
           {/* Cards + botón */}
           <AccountTypeOptions options={accountTypes} onContinue={handleContinue} />
@@ -196,5 +214,6 @@ export default function AccountTypeSelector() {
       </footer>
 
     </div>
+    </MotionConfig>
   );
 }
