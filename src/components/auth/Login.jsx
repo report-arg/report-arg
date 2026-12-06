@@ -7,18 +7,14 @@ import { signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, Clock } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Clock } from 'lucide-react';
 import AuthSplitLayout from '@/components/auth/AuthSplitLayout';
+import AuthErrorAlert from '@/components/auth/AuthErrorAlert';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { loginSchema } from '@/utils/schemas';
 import { authService } from '@/services/authService';
-
-function getHomeByRole(role) {
-  if (role === 'admin') return '/admin';
-  if (role === 'institucion') return '/institucion';
-  return '/ciudadano';
-}
+import { getHomeByRole } from '@/utils/authRedirect';
 
 function resolvePostLoginUrl(role, rawCallbackUrl) {
   const fallback = getHomeByRole(role);
@@ -229,15 +225,7 @@ export default function Login() {
           </div>
         </div>
 
-        {serverError && (
-          <div
-            role="alert"
-            className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2"
-          >
-            <AlertCircle size={15} className="shrink-0 mt-0.5" aria-hidden />
-            <span>{serverError}</span>
-          </div>
-        )}
+        <AuthErrorAlert message={serverError} className="p-3.5" />
 
         <div className="pt-2">
           <Button

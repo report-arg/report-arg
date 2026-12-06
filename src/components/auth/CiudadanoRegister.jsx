@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { User, Mail, MapPin, AlertCircle } from 'lucide-react';
+import { User, Mail, MapPin } from 'lucide-react';
 import AuthSplitLayout from '@/components/auth/AuthSplitLayout';
 import AuthPasswordFields from '@/components/auth/AuthPasswordFields';
 import AuthLocationFields from '@/components/auth/AuthLocationFields';
+import AuthTermsField from '@/components/auth/AuthTermsField';
+import AuthErrorAlert from '@/components/auth/AuthErrorAlert';
 import TermsModal from '@/components/auth/TermsModal';
 import StepIndicator from '@/components/ui/StepIndicator';
 import Input from '@/components/ui/Input';
@@ -205,48 +207,13 @@ export default function CiudadanoRegister() {
           />
         )}
 
-        <div className="pt-1">
-          <label className="flex items-start gap-2.5 cursor-pointer text-xs sm:text-sm text-text-secondary">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-border-strong accent-primary cursor-pointer"
-              {...register('acceptTerms')}
-            />
-            <span>
-              Acepto los{' '}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setTermsOpen(true);
-                }}
-                className="text-primary hover:text-primary-hover font-semibold underline underline-offset-2 cursor-pointer"
-              >
-                términos y condiciones
-              </button>{' '}
-              <span className="text-rose-500 font-bold">*</span>
-            </span>
-          </label>
-          <div className="min-h-[18px] mt-1">
-            {errors.acceptTerms && (
-              <p className="text-[11px] font-medium text-rose-600 flex items-center gap-1 leading-tight">
-                <AlertCircle size={12} className="shrink-0" />
-                <span>{errors.acceptTerms.message}</span>
-              </p>
-            )}
-          </div>
-        </div>
+        <AuthTermsField
+          registration={register('acceptTerms')}
+          error={errors.acceptTerms?.message}
+          onOpenTerms={() => setTermsOpen(true)}
+        />
 
-        {serverError && (
-          <div
-            role="alert"
-            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2"
-          >
-            <AlertCircle size={15} className="shrink-0 mt-0.5" />
-            <span>{serverError}</span>
-          </div>
-        )}
+        <AuthErrorAlert message={serverError} />
 
         <Button
           type="submit"

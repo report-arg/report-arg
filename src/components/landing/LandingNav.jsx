@@ -7,18 +7,13 @@ import { ArrowRight, Menu, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import PublicNavbar from '@/components/layout/PublicNavbar';
 import { NAV_LINKS } from '@/utils/landingData';
-
-function getPanelHref(role) {
-  if (role === 'admin') return '/admin';
-  if (role === 'institucion') return '/institucion';
-  return '/ciudadano';
-}
+import { getHomeByRole } from '@/utils/authRedirect';
 
 export default function LandingNav() {
   const [open, setOpen] = useState(false);
   const { data: session, status } = useSession();
   const isAuthenticated = status === 'authenticated' && Boolean(session?.user);
-  const panelHref = getPanelHref(session?.user?.role);
+  const panelHref = getHomeByRole(session?.user?.role);
 
   useEffect(() => {
     if (!open) return undefined;

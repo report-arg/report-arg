@@ -1,15 +1,10 @@
-:root {
-  /* Variables para el Layout de Auth Split */
-  --auth-bg: 241 241 245;       /* #f1f1f5 */
-  --auth-text-main: 31 35 43;   /* #1f232b */
-  --auth-border: 221 225 238;   /* #dde1ee */
-  --auth-text-muted: 94 101 114; /* #5e6572 */
-  --auth-text-subtle: 90 96 112; /* #5a6070 */
-  --auth-text-step: 108 115 130; /* #6c7382 */
-  --auth-text-footer: 129 136 154; /* #81889a */
-}
+/* ============================================================
+   ESTILOS DE AUTENTICACIÓN (Split Layout — ReportARG)
+   Estilos estructurales del layout de login, registro,
+   verificación y recuperación de contraseña.
+   ============================================================ */
 
-/* Ocultar los íconos de ojo por defecto de los navegadores en inputs de contraseña */
+/* Ocultar los controles nativos de contraseña del navegador (usamos nuestro botón Eye/EyeOff) */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
   display: none;
@@ -22,78 +17,113 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
   right: 0;
 }
 
-.auth-page {
-    background-color: rgb(var(--auth-bg));
-    color: rgb(var(--auth-text-main));
+.login-container {
+  height: 100vh;
+  display: flex;
+  background: #fff;
+  overflow: hidden;
+}
+
+.login-left {
+  flex: 1;
+  background-image: url(/fondo.png);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #fff;
+  padding: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.login-left-content {
+  max-width: 500px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-logo-img {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+}
+
+.login-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-family-base);
+}
+
+.login-description {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  opacity: 0.95;
+}
+
+.login-right {
+  flex: 1;
+  padding: 4rem;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
+
+.login-form-register {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1023px) {
+  .login-left {
+    display: none;
   }
-  
-  .auth-navbar {
-    border-bottom: 1px solid rgb(var(--auth-border));
-    background-color: rgb(255 255 255 / 0.9);
+
+  .login-right {
+    padding: 2rem;
   }
-  
-  .brand-text {
-    color: rgb(var(--azul));
+
+  .login-logo-mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 2rem;
   }
-  
-  .brand-accent {
-    color: rgb(var(--azul-suave));
+
+  .login-logo-mobile-img {
+    height: 80px;
+    width: auto;
+    object-fit: contain;
+    margin-bottom: 0.75rem;
   }
-  
-  .brand-wordmark {
-    font-family: "Arial Black", "Segoe UI", Arial, sans-serif;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    font-size: 1.1rem;
+
+  .login-logo-mobile-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
   }
-  
-  @media (min-width: 640px) {
-    .brand-wordmark {
-      font-size: 1.35rem;
-    }
+}
+
+@media (min-width: 1024px) {
+  .login-logo-mobile {
+    display: none;
   }
-  
-  .auth-link-muted {
-    color: rgb(var(--auth-text-muted));
+}
+
+@media (max-width: 767px) {
+  .login-form-register {
+    max-width: 420px;
   }
-  
-  .auth-heading {
-    color: rgb(var(--auth-text-main));
-  }
-  
-  .auth-copy {
-    color: rgb(var(--auth-text-subtle));
-  }
-  
-  .auth-step-text {
-    color: rgb(var(--auth-text-step));
-  }
-  
-  .auth-footer-text {
-    color: rgb(var(--auth-text-footer));
-  }
-  
-  .auth-primary-button {
-    width: 100%;
-    height: 3.5rem;
-    border-radius: 9999px;
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #fff;
-    background-color: #0c47a8;
-    transition: all 300ms;
-    box-shadow: 0 6px 20px rgba(12, 71, 168, 0.35);
-  }
-  
-  .auth-primary-button:hover:enabled {
-    transform: translateY(-0.25rem);
-    background-color: #0a3e93;
-    box-shadow: 0 12px 28px rgba(12, 71, 168, 0.45);
-  }
-  
-  .auth-primary-button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  
+}

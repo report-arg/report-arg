@@ -9,6 +9,7 @@ import AuthSplitLayout from '@/components/auth/AuthSplitLayout';
 import StepIndicator from '@/components/ui/StepIndicator';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import { useCooldown } from '@/hooks/useCooldown';
 import { authService } from '@/services/authService';
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -26,7 +27,7 @@ export default function VerifyEmail({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
+  const cooldown = useCooldown();
   const inputsRef = useRef([]);
   const redirectTimerRef = useRef(null);
   const router = useRouter();
@@ -42,12 +43,6 @@ export default function VerifyEmail({
       if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (cooldown <= 0) return undefined;
-    const timer = setTimeout(() => setCooldown((prev) => prev - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
 
   const handleChange = (event, index) => {
     const digit = event.target.value.replace(/\D/g, '').slice(-1);
@@ -150,7 +145,7 @@ export default function VerifyEmail({
       setError('Ingresá tu correo electrónico para reenviar el código.');
       return;
     }
-    if (isResending || cooldown > 0) return;
+    if (isResending || cooldown.isActive) return;
 
     setError('');
     setIsResending(true);
@@ -158,7 +153,7 @@ export default function VerifyEmail({
     try {
       await authService.resendVerificationCode(cleanEmail);
       toast.success('Te reenviamos un nuevo código de verificación.');
-      setCooldown(RESEND_COOLDOWN_SECONDS);
+      cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (resendError) {
       setError(
         resendError.response?.data?.error ||
@@ -298,14 +293,14 @@ export default function VerifyEmail({
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={isResending || cooldown > 0}
+                disabled={isResending || cooldown.isActive}
                 className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-semibold hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline cursor-pointer"
               >
                 {isResending && <RotateCw size={13} className="animate-spin" aria-hidden />}
                 {isResending
                   ? 'Reenviando...'
-                  : cooldown > 0
-                    ? `Reenviar en ${cooldown}s`
+                  : cooldown.isActive
+                    ? `Reenviar en ${cooldown.seconds}s`
                     : 'Reenviar código'}
               </button>
             </p>

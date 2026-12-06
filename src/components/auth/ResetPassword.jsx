@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,15 +10,16 @@ import {
   KeyRound,
   CheckCircle2,
   MailCheck,
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   RotateCw,
 } from 'lucide-react';
 import AuthSplitLayout from '@/components/auth/AuthSplitLayout';
 import AuthPasswordFields from '@/components/auth/AuthPasswordFields';
+import AuthErrorAlert from '@/components/auth/AuthErrorAlert';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import { useCooldown } from '@/hooks/useCooldown';
 import {
   resetPasswordRequestSchema,
   resetPasswordConfirmSchema,
@@ -33,14 +34,8 @@ export default function ResetPassword({ initialToken = '' }) {
   const [changed, setChanged] = useState(false);
   const [serverError, setServerError] = useState('');
   const [unverifiedEmail, setUnverifiedEmail] = useState('');
-  const [cooldown, setCooldown] = useState(0);
   const [isResending, setIsResending] = useState(false);
-
-  useEffect(() => {
-    if (cooldown <= 0) return undefined;
-    const timer = setTimeout(() => setCooldown((prev) => prev - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
+  const cooldown = useCooldown();
 
   const requestForm = useForm({
     resolver: zodResolver(resetPasswordRequestSchema),
@@ -62,7 +57,7 @@ export default function ResetPassword({ initialToken = '' }) {
     try {
       await authService.requestPasswordReset(cleanEmail);
       setSentEmail(cleanEmail);
-      setCooldown(RESEND_COOLDOWN_SECONDS);
+      cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
       const code = err.response?.data?.codigo;
       const msg =
@@ -78,12 +73,12 @@ export default function ResetPassword({ initialToken = '' }) {
   };
 
   const handleResendLink = async () => {
-    if (!sentEmail || isResending || cooldown > 0) return;
+    if (!sentEmail || isResending || cooldown.isActive) return;
     setIsResending(true);
     try {
       await authService.requestPasswordReset(sentEmail);
       toast.success('Te reenviamos el enlace de recuperación.');
-      setCooldown(RESEND_COOLDOWN_SECONDS);
+      cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
       toast.error(err.response?.data?.error || 'No se pudo reenviar el enlace.');
     } finally {
@@ -170,15 +165,7 @@ export default function ResetPassword({ initialToken = '' }) {
               passwordLabel="Nueva contraseña"
             />
 
-            {serverError && (
-              <div
-                role="alert"
-                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2"
-              >
-                <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                <span>{serverError}</span>
-              </div>
-            )}
+            <AuthErrorAlert message={serverError} />
 
             <Button
               type="submit"
@@ -224,15 +211,15 @@ export default function ResetPassword({ initialToken = '' }) {
               variant="primary"
               size="lg"
               fullWidth
-              disabled={isResending || cooldown > 0}
+              disabled={isResending || cooldown.isActive}
               onClick={handleResendLink}
               leftIcon={isResending ? <RotateCw size={15} className="animate-spin" /> : null}
               className="py-3 text-sm"
             >
               {isResending
                 ? 'Reenviando...'
-                : cooldown > 0
-                  ? `Reenviar enlace en ${cooldown}s`
+                : cooldown.isActive
+                  ? `Reenviar enlace en ${cooldown.seconds}s`
                   : 'Reenviar enlace'}
             </Button>
 
@@ -243,7 +230,7 @@ export default function ResetPassword({ initialToken = '' }) {
               fullWidth
               onClick={() => {
                 setSentEmail('');
-                setCooldown(0);
+                cooldown.reset();
               }}
             >
               Usar otro correo electrónico
@@ -289,26 +276,17 @@ export default function ResetPassword({ initialToken = '' }) {
               {...requestForm.register('email')}
             />
 
-            {serverError && (
-              <div
-                role="alert"
-                className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium space-y-2"
-              >
-                <div className="flex items-start gap-2">
-                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
-                  <span>{serverError}</span>
-                </div>
-                {unverifiedEmail && (
-                  <Link
-                    href={`/verify?email=${encodeURIComponent(unverifiedEmail)}`}
-                    className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-semibold underline underline-offset-2 pl-5"
-                  >
-                    <span>Verificar mi correo ahora</span>
-                    <ArrowRight size={13} aria-hidden />
-                  </Link>
-                )}
-              </div>
-            )}
+            <AuthErrorAlert message={serverError}>
+              {unverifiedEmail && (
+                <Link
+                  href={`/verify?email=${encodeURIComponent(unverifiedEmail)}`}
+                  className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-semibold underline underline-offset-2 pl-5"
+                >
+                  <span>Verificar mi correo ahora</span>
+                  <ArrowRight size={13} aria-hidden />
+                </Link>
+              )}
+            </AuthErrorAlert>
 
             <Button
               type="submit"

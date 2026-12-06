@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import LandingReclamoDemo from '@/components/landing/LandingReclamoDemo';
 import { HERO_HIGHLIGHTS } from '@/utils/landingData';
+import { getHomeByRole } from '@/utils/authRedirect';
 
 const EASE = [0.22, 1, 0.36, 1];
 const item = (delay) => ({
@@ -14,16 +15,10 @@ const item = (delay) => ({
   transition: { duration: 0.6, ease: EASE, delay },
 });
 
-function getPanelHref(role) {
-  if (role === 'admin') return '/admin';
-  if (role === 'institucion') return '/institucion';
-  return '/ciudadano';
-}
-
 export default function LandingHero() {
   const { data: session, status } = useSession();
   const isAuthenticated = status === 'authenticated' && Boolean(session?.user);
-  const panelHref = getPanelHref(session?.user?.role);
+  const panelHref = getHomeByRole(session?.user?.role);
 
   return (
     <section className="lnd-hero" aria-labelledby="lnd-hero-title">

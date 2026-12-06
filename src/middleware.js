@@ -1,17 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { getToken } from "next-auth/jwt";
+import { getHomeByRole } from "@/utils/authRedirect";
 
 const GUEST_ONLY_PATHS = ["/auth", "/login", "/register"];
 
 function isGuestOnlyPath(pathname) {
   return GUEST_ONLY_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-}
-
-function getHomeByRole(role) {
-  if (role === "admin") return "/admin";
-  if (role === "institucion") return "/institucion";
-  return "/ciudadano";
 }
 
 export async function middleware(request) {

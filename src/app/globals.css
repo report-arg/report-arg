@@ -1,8 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 @import "../styles/landing.css";
-@import "../styles/login.css";
-@import "../styles/institution-register.css";
 @import "../styles/auth.css";
 @import "../styles/home.css";
 @import "../styles/brand.css";
