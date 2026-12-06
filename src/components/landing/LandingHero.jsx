@@ -1,5 +1,6 @@
 'use client';
 
+import { useSession } from 'next-auth/react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import Button from '@/components/ui/Button';
@@ -13,7 +14,17 @@ const item = (delay) => ({
   transition: { duration: 0.6, ease: EASE, delay },
 });
 
+function getPanelHref(role) {
+  if (role === 'admin') return '/admin';
+  if (role === 'institucion') return '/institucion';
+  return '/ciudadano';
+}
+
 export default function LandingHero() {
+  const { data: session, status } = useSession();
+  const isAuthenticated = status === 'authenticated' && Boolean(session?.user);
+  const panelHref = getPanelHref(session?.user?.role);
+
   return (
     <section className="lnd-hero" aria-labelledby="lnd-hero-title">
       <div className="lnd-hero-inner">
@@ -32,12 +43,20 @@ export default function LandingHero() {
           </motion.p>
 
           <motion.div className="lnd-hero-actions" {...item(0.24)}>
-            <Button href="/auth" size="lg" className="lnd-cta lnd-cta--accent" rightIcon={<ArrowRight size={18} aria-hidden />}>
-              Crear cuenta
-            </Button>
-            <Button href="/login" size="lg" className="lnd-cta lnd-cta--glass">
-              Iniciar sesión
-            </Button>
+            {isAuthenticated ? (
+              <Button href={panelHref} size="lg" className="lnd-cta lnd-cta--accent" rightIcon={<ArrowRight size={18} aria-hidden />}>
+                Ir a mi panel
+              </Button>
+            ) : (
+              <>
+                <Button href="/auth" size="lg" className="lnd-cta lnd-cta--accent" rightIcon={<ArrowRight size={18} aria-hidden />}>
+                  Crear cuenta
+                </Button>
+                <Button href="/login" size="lg" className="lnd-cta lnd-cta--glass">
+                  Iniciar sesión
+                </Button>
+              </>
+            )}
           </motion.div>
 
           <motion.ul className="lnd-hero-highlights" {...item(0.32)}>

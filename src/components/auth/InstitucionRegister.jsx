@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -54,7 +54,15 @@ function formatCuit(value) {
 export default function InstitucionRegister() {
   const [serverError, setServerError] = useState('');
   const [termsOpen, setTermsOpen] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const redirectTimerRef = useRef(null);
   const router = useRouter();
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   const {
     register,
@@ -78,6 +86,7 @@ export default function InstitucionRegister() {
   );
 
   const onSubmit = async (data) => {
+    if (isRedirecting) return;
     setServerError('');
 
     try {
@@ -92,7 +101,8 @@ export default function InstitucionRegister() {
         toast.success('Registro exitoso. Te enviamos un código de verificación.');
       }
 
-      setTimeout(() => {
+      setIsRedirecting(true);
+      redirectTimerRef.current = setTimeout(() => {
         const params = new URLSearchParams({
           email: data.email,
           type: 'institution',
@@ -320,8 +330,8 @@ export default function InstitucionRegister() {
           type="submit"
           size="lg"
           fullWidth
-          loading={isSubmitting}
-          loadingText="Registrando..."
+          loading={isSubmitting || isRedirecting}
+          loadingText={isRedirecting ? 'Redirigiendo...' : 'Registrando...'}
           className="py-3 text-sm mt-2"
         >
           Registrarme

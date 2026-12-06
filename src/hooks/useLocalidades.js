@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { authService } from '@/services/authService';
 
-export function useLocalidades(provincia, limit = 300) {
+export function useLocalidades(provincia, limit = 1500) {
   const [localidades, setLocalidades] = useState([]);
   const [loading, setLoading] = useState(false);
 

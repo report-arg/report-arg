@@ -30,7 +30,7 @@
 
 .landing section[id] { scroll-margin-top: calc(var(--lnd-nav-h) + 8px); }
 
-.landing a:focus-visible {
+.landing a:not([class*="focus-visible:ring"]):focus-visible {
   outline: 2px solid var(--color-brand-400);
   outline-offset: 3px;
   border-radius: 6px;
@@ -145,7 +145,7 @@
   border-radius: var(--radius-sm);
 }
 .lnd-mobile-menu a:hover { background: var(--lnd-soft); color: var(--lnd-action); }
-.lnd-mobile-menu > :last-child { margin-top: 0.5rem; }
+.lnd-mobile-login { margin-top: 0.5rem; }
 
 /* ---------- Hero ---------- */
 .lnd-hero {
@@ -619,6 +619,7 @@
 @media (min-width: 640px) {
   .lnd-nav-inner { padding: 0 1.5rem; }
   .lnd-nav-login { display: inline-flex; }
+  .lnd-mobile-login { display: none; }
   .lnd-features,
   .lnd-flow { grid-template-columns: repeat(2, 1fr); }
   .lnd-footer-inner { grid-template-columns: 2fr 1fr 1fr; }

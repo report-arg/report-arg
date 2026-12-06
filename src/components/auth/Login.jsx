@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
@@ -43,9 +43,11 @@ function resolvePostLoginUrl(role, rawCallbackUrl) {
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [socialLoading, setSocialLoading] = useState(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [serverError, setServerError] = useState('');
   const [sessionNotice, setSessionNotice] = useState('');
   const [callbackUrl, setCallbackUrl] = useState('');
+  const redirectTimerRef = useRef(null);
   const router = useRouter();
 
   const {
@@ -75,7 +77,14 @@ export default function Login() {
     }
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
+
   const onSubmit = async (data) => {
+    if (isRedirecting) return;
     setServerError('');
     setSessionNotice('');
 
@@ -98,6 +107,7 @@ export default function Login() {
           } catch {
             // Si ya había un código activo, igual redirigir a /verify
           }
+          setIsRedirecting(true);
           router.push(`/verify?email=${encodeURIComponent(data.email)}`);
           return;
         }
@@ -116,7 +126,8 @@ export default function Login() {
       const role = session?.user?.role || 'ciudadano';
       const targetUrl = resolvePostLoginUrl(role, callbackUrl);
 
-      setTimeout(() => {
+      setIsRedirecting(true);
+      redirectTimerRef.current = setTimeout(() => {
         router.push(targetUrl);
         router.refresh();
       }, 600);
@@ -233,8 +244,8 @@ export default function Login() {
             type="submit"
             size="lg"
             fullWidth
-            loading={isSubmitting}
-            loadingText="Ingresando..."
+            loading={isSubmitting || isRedirecting}
+            loadingText={isRedirecting ? 'Redirigiendo...' : 'Ingresando...'}
             className="h-11 text-sm"
           >
             Ingresar
@@ -259,7 +270,7 @@ export default function Login() {
         <button
           type="button"
           onClick={() => handleSocialLogin('google')}
-          disabled={socialLoading !== null}
+          disabled={socialLoading !== null || isSubmitting || isRedirecting}
           className="h-11 px-4 rounded-xl border border-border-subtle bg-surface hover:bg-surface-subtle hover:border-border-strong text-text-primary text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden>
@@ -274,7 +285,7 @@ export default function Login() {
         <button
           type="button"
           onClick={() => handleSocialLogin('facebook')}
-          disabled={socialLoading !== null}
+          disabled={socialLoading !== null || isSubmitting || isRedirecting}
           className="h-11 px-4 rounded-xl border border-border-subtle bg-surface hover:bg-surface-subtle hover:border-border-strong text-text-primary text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg viewBox="0 0 24 24" fill="#1877F2" className="w-4 h-4 shrink-0" aria-hidden>

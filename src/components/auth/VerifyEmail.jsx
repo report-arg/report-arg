@@ -13,30 +13,34 @@ import { authService } from '@/services/authService';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
-export default function VerifyEmail() {
+export default function VerifyEmail({
+  initialEmail = '',
+  initialType = '',
+  initialCiudadActiva = '1',
+  initialCiudad = '',
+  initialProvincia = '',
+}) {
   const [code, setCode] = useState(['', '', '', '', '', '']);
-  const [email, setEmail] = useState('');
-  const [hasEmailParam, setHasEmailParam] = useState(true);
-  const [type, setType] = useState('');
-  const [ciudadActiva, setCiudadActiva] = useState('1');
-  const [ciudadDeclarada, setCiudadDeclarada] = useState('');
-  const [provinciaDeclarada, setProvinciaDeclarada] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const inputsRef = useRef([]);
+  const redirectTimerRef = useRef(null);
   const router = useRouter();
 
+  const hasEmailParam = Boolean(initialEmail);
+  const type = initialType;
+  const ciudadActiva = initialCiudadActiva;
+  const ciudadDeclarada = initialCiudad;
+  const provinciaDeclarada = initialProvincia;
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const paramEmail = params.get('email') || '';
-    setEmail(paramEmail);
-    setHasEmailParam(Boolean(paramEmail));
-    setType(params.get('type') || '');
-    setCiudadActiva(params.get('ciudadActiva') ?? '1');
-    setCiudadDeclarada(params.get('ciudad') || '');
-    setProvinciaDeclarada(params.get('provincia') || '');
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -85,6 +89,7 @@ export default function VerifyEmail() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting || isRedirecting) return;
     setError('');
 
     const cleanEmail = email.trim();
@@ -104,6 +109,8 @@ export default function VerifyEmail() {
     try {
       await authService.verifyEmail(cleanEmail, finalCode);
 
+      setIsRedirecting(true);
+
       if (ciudadActiva === '0') {
         const destinoParams = new URLSearchParams();
         if (ciudadDeclarada) destinoParams.set('ciudad', ciudadDeclarada);
@@ -115,14 +122,14 @@ export default function VerifyEmail() {
         toast.success(
           '¡Cuenta verificada! Iniciá sesión para consultar el estado de tu ciudad y solicitar su activación.'
         );
-        setTimeout(() => {
+        redirectTimerRef.current = setTimeout(() => {
           router.push(`/login?callbackUrl=${encodeURIComponent(rutaActivacion)}`);
         }, 1400);
         return;
       }
 
       toast.success('¡Cuenta verificada! Ya podés iniciar sesión.');
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         router.push('/login');
       }, 1500);
     } catch (submitError) {
@@ -278,8 +285,8 @@ export default function VerifyEmail() {
             type="submit"
             size="lg"
             fullWidth
-            loading={isSubmitting}
-            loadingText="Verificando..."
+            loading={isSubmitting || isRedirecting}
+            loadingText={isRedirecting ? 'Redirigiendo...' : 'Verificando...'}
             className="py-3 text-sm"
           >
             Verificar cuenta

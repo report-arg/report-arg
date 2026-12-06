@@ -27,19 +27,14 @@ import { authService } from '@/services/authService';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
-export default function ResetPassword() {
-  const [token, setToken] = useState('');
+export default function ResetPassword({ initialToken = '' }) {
+  const token = initialToken;
   const [sentEmail, setSentEmail] = useState('');
   const [changed, setChanged] = useState(false);
   const [serverError, setServerError] = useState('');
   const [unverifiedEmail, setUnverifiedEmail] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const [isResending, setIsResending] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setToken(params.get('token') || '');
-  }, []);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
