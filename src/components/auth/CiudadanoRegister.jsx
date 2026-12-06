@@ -1,28 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  EnvelopeIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  LockClosedIcon,
-  MapPinIcon,
-  UserIcon,
-  ChevronDownIcon,
-} from '@heroicons/react/20/solid';
-
-import { PROVINCIAS_AR } from '@/utils/constants';
-import { citizenRegisterSchema } from '@/utils/schemas';
-import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { User, Mail, MapPin, AlertCircle } from 'lucide-react';
+import AuthSplitLayout from '@/components/auth/AuthSplitLayout';
+import AuthPasswordFields from '@/components/auth/AuthPasswordFields';
+import AuthLocationFields from '@/components/auth/AuthLocationFields';
+import TermsModal from '@/components/auth/TermsModal';
+import StepIndicator from '@/components/ui/StepIndicator';
+import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
+import { useLocalidades } from '@/hooks/useLocalidades';
+import { FEATURE_FLAGS } from '@/utils/constants';
+import { citizenRegisterSchema } from '@/utils/schemas';
 import { authService } from '@/services/authService';
-import Image from 'next/image';
-import Combobox from '@/components/ui/Combobox';
 
-const initialForm = {
+const INITIAL_FORM = {
   nombre: '',
   apellido: '',
   email: '',
@@ -36,10 +33,7 @@ const initialForm = {
 
 export default function CiudadanoRegister() {
   const [serverError, setServerError] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [localidadesOptions, setLocalidadesOptions] = useState([]);
-  const [loadingLocalidades, setLoadingLocalidades] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const router = useRouter();
 
   const {
@@ -51,48 +45,14 @@ export default function CiudadanoRegister() {
   } = useForm({
     resolver: zodResolver(citizenRegisterSchema),
     mode: 'onTouched',
-    defaultValues: initialForm,
+    defaultValues: INITIAL_FORM,
   });
 
   const provinciaSeleccionada = watch('provincia');
   const ciudadSeleccionada = watch('ciudad');
+  const { localidades, loading: loadingLocalidades } = useLocalidades(provinciaSeleccionada);
 
-  // Cargar localidades oficiales del backend al cambiar la provincia
-  useEffect(() => {
-    if (!provinciaSeleccionada) {
-      setLocalidadesOptions([]);
-      return;
-    }
-
-    let isMounted = true;
-    setLoadingLocalidades(true);
-
-    authService
-      .getLocalidades({ provincia: provinciaSeleccionada, limit: 300 })
-      .then((res) => {
-        if (!isMounted) return;
-        const lista = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
-        const formatted = lista.map((loc) => ({
-          value: loc.nombre,
-          label: loc.nombre,
-          activa: Boolean(loc.activa),
-        }));
-        setLocalidadesOptions(formatted);
-      })
-      .catch((err) => {
-        console.error('Error al cargar localidades:', err);
-        if (isMounted) setLocalidadesOptions([]);
-      })
-      .finally(() => {
-        if (isMounted) setLoadingLocalidades(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [provinciaSeleccionada]);
-
-  const localidadElegidaObj = localidadesOptions.find(
+  const localidadElegidaObj = localidades.find(
     (l) => l.value.trim().toLowerCase() === String(ciudadSeleccionada || '').trim().toLowerCase()
   );
 
@@ -122,167 +82,194 @@ export default function CiudadanoRegister() {
         router.push(`/verify?${params.toString()}`);
       }, 1500);
     } catch (error) {
-      setServerError(error.response?.data?.error || error.message || 'Ocurrió un error al registrar ciudadano');
+      setServerError(
+        error.response?.data?.error ||
+          error.response?.data?.mensaje ||
+          error.message ||
+          'Ocurrió un error al registrar tu cuenta'
+      );
     }
   };
 
   return (
-    <div className="login-container">
-      <div className="login-left">
-        <Image src="/logo.png" alt="logo-reportarg" className="login-logo-img" width={250} height={60} unoptimized />
-        <div className="login-left-content">
-          <h1 className="login-title">
-            Construyendo una
-            <br />
-            comunidad más
-            <br />
-            segura.
-          </h1>
-          <p className="login-description">
-            Registrate como ciudadano para reportar incidentes y dar seguimiento a tus alertas.
+    <AuthSplitLayout
+      title={
+        <>
+          Construyendo una
+          <br />
+          comunidad más
+          <br />
+          conectada
+        </>
+      }
+      description="Registrate como ciudadano para reportar problemas en tu localidad y seguir el estado de cada reclamo."
+      mobileSubtitle="Registro ciudadano"
+      formClassName="login-form login-form-register"
+    >
+      <StepIndicator currentStep={2} />
+
+      <div className="mb-6">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+          Crear cuenta ciudadana
+        </h2>
+        <p className="text-sm text-text-secondary mt-1">
+          Completá tus datos personales y tu localidad de residencia.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+          <Input
+            id="nombre"
+            label="Nombre"
+            required
+            placeholder="Ej. Ana"
+            leftIcon={<User size={16} />}
+            error={errors.nombre?.message}
+            reserveErrorSpace
+            className="h-10"
+            {...register('nombre')}
+          />
+
+          <Input
+            id="apellido"
+            label="Apellido"
+            required
+            placeholder="Ej. García"
+            leftIcon={<User size={16} />}
+            error={errors.apellido?.message}
+            reserveErrorSpace
+            className="h-10"
+            {...register('apellido')}
+          />
+        </div>
+
+        <Input
+          id="email"
+          type="email"
+          label="Correo electrónico"
+          required
+          placeholder="ejemplo@correo.com"
+          leftIcon={<Mail size={16} />}
+          error={errors.email?.message}
+          reserveErrorSpace
+          className="h-10"
+          {...register('email')}
+        />
+
+        <AuthPasswordFields register={register} errors={errors} />
+
+        <AuthLocationFields
+          provincia={provinciaSeleccionada}
+          ciudad={ciudadSeleccionada}
+          onProvinciaChange={(val) => {
+            setValue('provincia', val, { shouldValidate: true, shouldDirty: true });
+            setValue('ciudad', '', { shouldValidate: true });
+          }}
+          onCiudadChange={(val) =>
+            setValue('ciudad', val, { shouldValidate: true, shouldDirty: true })
+          }
+          localidades={localidades}
+          loadingLocalidades={loadingLocalidades}
+          ciudadLabel="Ciudad de residencia"
+          errors={errors}
+        />
+
+        {ciudadSeleccionada && localidadElegidaObj && localidadElegidaObj.activa === false && (
+          <div className="mb-2 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
+            <strong>{ciudadSeleccionada}</strong> aún no se encuentra activa en ReportARG. Podés registrarte con tu residencia real y luego <strong>solicitar su activación</strong> o explorar otra ciudad activa como visitante.
+          </div>
+        )}
+
+        {FEATURE_FLAGS.SHOW_ZONA_FIELD && (
+          <Input
+            id="zona"
+            label="Zona o barrio"
+            required
+            placeholder="Ej. Centro"
+            leftIcon={<MapPin size={16} />}
+            error={errors.zona?.message}
+            reserveErrorSpace
+            className="h-10"
+            {...register('zona')}
+          />
+        )}
+
+        <div className="pt-1">
+          <label className="flex items-start gap-2.5 cursor-pointer text-xs sm:text-sm text-text-secondary">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 rounded border-border-strong accent-primary cursor-pointer"
+              {...register('acceptTerms')}
+            />
+            <span>
+              Acepto los{' '}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setTermsOpen(true);
+                }}
+                className="text-primary hover:text-primary-hover font-semibold underline underline-offset-2 cursor-pointer"
+              >
+                términos y condiciones
+              </button>{' '}
+              <span className="text-rose-500 font-bold">*</span>
+            </span>
+          </label>
+          <div className="min-h-[18px] mt-1">
+            {errors.acceptTerms && (
+              <p className="text-[11px] font-medium text-rose-600 flex items-center gap-1 leading-tight">
+                <AlertCircle size={12} className="shrink-0" />
+                <span>{errors.acceptTerms.message}</span>
+              </p>
+            )}
+          </div>
+        </div>
+
+        {serverError && (
+          <div
+            role="alert"
+            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-start gap-2"
+          >
+            <AlertCircle size={15} className="shrink-0 mt-0.5" />
+            <span>{serverError}</span>
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          size="lg"
+          fullWidth
+          loading={isSubmitting}
+          loadingText="Registrando..."
+          className="py-3 text-sm mt-2"
+        >
+          Registrarme
+        </Button>
+
+        <div className="pt-3 space-y-2 text-center text-xs sm:text-sm text-text-secondary">
+          <p>
+            ¿Representás una organización?{' '}
+            <Link href="/register/institution" className="text-primary hover:text-primary-hover font-semibold hover:underline">
+              Registrate como institución
+            </Link>
+          </p>
+          <p>
+            ¿Ya tenés cuenta?{' '}
+            <Link href="/login" className="text-primary hover:text-primary-hover font-semibold hover:underline">
+              Iniciá sesión
+            </Link>
           </p>
         </div>
-      </div>
+      </form>
 
-      <div className="login-right">
-        <div className="login-form login-form-register">
-          <div className="login-logo-mobile">
-            <Image src="/logo.png" alt="logo-reportarg" className="login-logo-mobile-img" width={180} height={40} unoptimized />
-            <p className="login-logo-mobile-subtitle">Registro ciudadano</p>
-          </div>
-
-          <div className="login-form-header">
-            <h2 className="login-form-title">Crear cuenta ciudadana</h2>
-            <p className="login-form-subtitle">Completa tus datos personales y ubicación.</p>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
-            <div className="register-grid">
-              <div className="form-group">
-                <label className="form-label" htmlFor="nombre">NOMBRE <span className="form-required">*</span></label>
-                <div className="form-input-wrapper">
-                  <input type="text" id="nombre" className="form-input" placeholder="Ej. Ana" {...register('nombre')} />
-                  <div className="form-input-icon"><UserIcon aria-hidden /></div>
-                </div>
-                {errors.nombre && <p className="register-error">{errors.nombre.message}</p>}
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="apellido">APELLIDO <span className="form-required">*</span></label>
-                <div className="form-input-wrapper">
-                  <input type="text" id="apellido" className="form-input" placeholder="Ej. García" {...register('apellido')} />
-                  <div className="form-input-icon"><UserIcon aria-hidden /></div>
-                </div>
-                {errors.apellido && <p className="register-error">{errors.apellido.message}</p>}
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label" htmlFor="email">CORREO ELECTRÓNICO <span className="form-required">*</span></label>
-              <div className="form-input-wrapper">
-                <input type="email" id="email" className="form-input" placeholder="ejemplo@correo.com" {...register('email')} />
-                <div className="form-input-icon"><EnvelopeIcon aria-hidden /></div>
-              </div>
-              {errors.email && <p className="register-error">{errors.email.message}</p>}
-            </div>
-
-            <div className="register-grid">
-              <div className="form-group">
-                <label className="form-label" htmlFor="password">CONTRASEÑA <span className="form-required">*</span></label>
-                <div className="form-input-wrapper">
-                  <div className="form-input-icon form-input-icon-left"><LockClosedIcon aria-hidden /></div>
-                  <input type={showPassword ? 'text' : 'password'} id="password" className="form-input has-left-icon" placeholder="••••••••" {...register('password')} />
-                  <button type="button" className="password-toggle" onClick={() => setShowPassword((prev) => !prev)} aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
-                    {showPassword ? <EyeSlashIcon aria-hidden /> : <EyeIcon aria-hidden />}
-                  </button>
-                </div>
-                {errors.password && <p className="register-error">{errors.password.message}</p>}
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="confirmPassword">CONFIRMAR CONTRASEÑA <span className="form-required">*</span></label>
-                <div className="form-input-wrapper">
-                  <div className="form-input-icon form-input-icon-left"><LockClosedIcon aria-hidden /></div>
-                  <input type={showConfirmPassword ? 'text' : 'password'} id="confirmPassword" className="form-input has-left-icon" placeholder="••••••••" {...register('confirmPassword')} />
-                  <button type="button" className="password-toggle" onClick={() => setShowConfirmPassword((prev) => !prev)} aria-label={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'}>
-                    {showConfirmPassword ? <EyeSlashIcon aria-hidden /> : <EyeIcon aria-hidden />}
-                  </button>
-                </div>
-                {errors.confirmPassword && <p className="register-error">{errors.confirmPassword.message}</p>}
-              </div>
-            </div>
-
-            <div className="register-grid">
-              <div className="form-group">
-                <label className="form-label" htmlFor="provincia">PROVINCIA <span className="form-required">*</span></label>
-                <div className="form-input-wrapper form-select-wrapper">
-                  <select
-                    id="provincia"
-                    className="form-input form-select"
-                    {...register('provincia', {
-                      onChange: () => setValue('ciudad', '', { shouldValidate: true }),
-                    })}
-                  >
-                    <option value="">Seleccioná una provincia</option>
-                    {PROVINCIAS_AR.map(p => <option key={p} value={p}>{p}</option>)}
-                  </select>
-                  <div className="form-input-icon"><ChevronDownIcon aria-hidden /></div>
-                </div>
-                {errors.provincia && <p className="register-error">{errors.provincia.message}</p>}
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="ciudad">CIUDAD DE RESIDENCIA <span className="form-required">*</span></label>
-                <Combobox
-                  id="ciudad"
-                  value={ciudadSeleccionada}
-                  onChange={(val) => setValue('ciudad', val, { shouldValidate: true, shouldDirty: true })}
-                  options={localidadesOptions}
-                  placeholder={provinciaSeleccionada ? 'Seleccionar o buscar localidad...' : 'Primero elegí provincia'}
-                  searchPlaceholder="Escribí para buscar localidad..."
-                  disabled={!provinciaSeleccionada}
-                  loading={loadingLocalidades}
-                  error={errors.ciudad?.message}
-                />
-              </div>
-            </div>
-
-            {ciudadSeleccionada && localidadElegidaObj && localidadElegidaObj.activa === false && (
-              <div className="mb-4 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
-                <strong>{ciudadSeleccionada}</strong> aún no se encuentra activa en ReportARG. Podés registrarte con tu residencia real y luego <strong>solicitar su activación</strong> o explorar otra ciudad activa como visitante.
-              </div>
-            )}
-
-            <div className="form-group">
-              <label className="form-label" htmlFor="zona">ZONA <span className="form-required">*</span></label>
-              <div className="form-input-wrapper">
-                <input type="text" id="zona" className="form-input" placeholder="Centro" {...register('zona')} />
-                <div className="form-input-icon"><MapPinIcon aria-hidden /></div>
-              </div>
-              {errors.zona && <p className="register-error">{errors.zona.message}</p>}
-            </div>
-
-            <label className="register-checkbox">
-              <input type="checkbox" {...register('acceptTerms')} />
-              <span>Acepto los términos y condiciones <span className="form-required">*</span></span>
-            </label>
-            {errors.acceptTerms && <p className="register-error">{errors.acceptTerms.message}</p>}
-
-            {serverError && <p className="register-error">{serverError}</p>}
-
-            <button type="submit" className="btn-primary" disabled={isSubmitting}>
-              {isSubmitting ? 'Registrando...' : 'Registrarme'}
-            </button>
-
-            <p className="login-footer">
-              ¿Representás una organización? <Link href="/register/institution">Registrate como institución</Link>
-            </p>
-            <p className="login-footer">
-              ¿Ya tienes cuenta? <Link href="/login">Inicia sesión</Link>
-            </p>
-          </form>
-        </div>
-      </div>
-    </div>
+      <TermsModal
+        isOpen={termsOpen}
+        onClose={() => setTermsOpen(false)}
+        onAccept={() => setValue('acceptTerms', true, { shouldValidate: true, shouldDirty: true })}
+      />
+    </AuthSplitLayout>
   );
 }

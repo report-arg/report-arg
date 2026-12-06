@@ -30,7 +30,7 @@ const authOptions = {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || 'Credenciales inválidas');
+          throw new Error(data.error || data.mensaje || 'Credenciales inválidas');
         }
 
         return {
@@ -95,6 +95,9 @@ const authOptions = {
       user.id = String(data.user.id);
       user.email = data.user.email || resolvedEmail;
       user.role = data.user.role;
+      user.foto = data.user.foto || null;
+      user.institucionVerificada = data.user.institucion_verificada ?? null;
+      user.institucionStatus = data.user.institucion_status ?? null;
       user.accessToken = data.accessToken;
       user.refreshToken = data.refreshToken;
 

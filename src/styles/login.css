@@ -45,7 +45,7 @@
     font-weight: 700;
     line-height: 1.2;
     margin-bottom: 1.5rem;
-    font-family: var(--font-geist-sans)
+    font-family: var(--font-family-base)
 }
 
 .login-description {
@@ -75,9 +75,9 @@
 .login-form-title {
     font-size: 2rem;
     font-weight: 700;
-    color: rgb(var(--azul));
+    color: var(--primary);
     margin-bottom: 0.5rem;
-    font-family: var(--font-geist-sans)
+    font-family: var(--font-family-base)
 }
 
 .login-form-subtitle {
@@ -96,7 +96,7 @@
     color: #666;
     margin-bottom: 0.5rem;
     letter-spacing: 0.5px;
-    font-family: var(--font-geist-sans)
+    font-family: var(--font-family-base)
 }
 
 .form-required {
@@ -116,7 +116,7 @@
     border-radius: 0.5rem;
     font-size: 1rem;
     transition: all 0.2s;
-    font-family: var(--font-geist-sans);
+    font-family: var(--font-family-base);
     color: #111;
     background: #fff
 }
@@ -132,8 +132,8 @@
 
 .form-input:focus {
     outline: none;
-    border-color: rgb(var(--azul));
-    box-shadow: 0 0 0 3px rgba(var(--azul), 0.1)
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 92, 230, 0.14)
 }
 
 .form-input-icon {
@@ -171,7 +171,7 @@
 }
 
 .password-toggle:hover {
-    color: rgb(var(--azul))
+    color: var(--primary)
 }
 
 .password-toggle svg {
@@ -180,7 +180,7 @@
 }
 
 .form-link {
-    color: rgb(var(--azul));
+    color: var(--primary);
     text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
@@ -194,7 +194,7 @@
 
 .btn-primary {
     width: 100%;
-    background: rgb(var(--azul));
+    background: var(--primary);
     color: #fff;
     padding: 0.875rem;
     border: none;
@@ -204,13 +204,13 @@
     cursor: pointer;
     transition: all 0.2s;
     margin-top: 1rem;
-    font-family: var(--font-geist-sans)
+    font-family: var(--font-family-base)
 }
 
 .btn-primary:hover {
-    background: rgb(30 50 120);
+    background: var(--primary-hover);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(var(--azul), 0.3)
+    box-shadow: 0 4px 12px rgba(0, 92, 230, 0.28)
 }
 
 .btn-secondary {
@@ -225,7 +225,7 @@
     cursor: pointer;
     transition: all 0.2s;
     margin-top: 1rem;
-    font-family: var(--font-geist-sans);
+    font-family: var(--font-family-base);
 }
 
 .btn-secondary:hover {
@@ -289,7 +289,7 @@
     transition: all 0.2s;
     font-size: 0.875rem;
     font-weight: 500;
-    font-family: var(--font-geist-sans)
+    font-family: var(--font-family-base)
 }
 
 .btn-social:hover {
@@ -310,7 +310,7 @@
 }
 
 .login-footer a {
-    color: rgb(var(--azul));
+    color: var(--primary);
     text-decoration: none;
     font-weight: 600
 }
@@ -346,12 +346,12 @@
     .login-logo-mobile-text {
         font-size: 1.5rem;
         font-weight: 700;
-        color: rgb(var(--azul));
-        font-family: var(--font-geist-sans)
+        color: var(--primary);
+        font-family: var(--font-family-base)
     }
 
     .login-logo-mobile-text span {
-        color: rgb(var(--azul))
+        color: var(--primary)
     }
 
     .login-logo-mobile-subtitle {
@@ -390,7 +390,7 @@
   }
   
   .brand-text {
-    color: rgb(var(--azul));
+    color: var(--primary);
   }
   
   .auth-link-muted {
@@ -404,7 +404,7 @@
   }
   
   .auth-primary-button {
-    background: rgb(var(--azul));
+    background: var(--primary);
     color: white;
   }
 
@@ -427,7 +427,7 @@
   }
 
   .step-item.active {
-    color: rgb(var(--azul));
+    color: var(--primary);
   }
 
   .step-number {
@@ -443,7 +443,7 @@
   }
 
   .step-item.active .step-number {
-    background: rgb(var(--azul));
+    background: var(--primary);
     color: #fff;
   }
 

@@ -28,6 +28,7 @@ const Input = forwardRef(function Input(
     rightElement,
     required = false,
     disabled = false,
+    reserveErrorSpace = false,
     id: externalId,
     type = "text",
     className = "",
@@ -89,7 +90,23 @@ const Input = forwardRef(function Input(
         )}
       </div>
 
-      {hasError ? (
+      {reserveErrorSpace ? (
+        <div className="min-h-[18px] mt-1">
+          {hasError ? (
+            <p
+              id={errorId}
+              className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 leading-tight"
+            >
+              <AlertCircle size={12} className="shrink-0" />
+              <span>{error}</span>
+            </p>
+          ) : helperText ? (
+            <p id={helperId} className="text-[11px] text-text-muted leading-tight">
+              {helperText}
+            </p>
+          ) : null}
+        </div>
+      ) : hasError ? (
         <p
           id={errorId}
           className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 mt-1"

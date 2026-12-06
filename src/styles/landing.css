@@ -75,6 +75,8 @@
 
 /* ---------- Navegación ---------- */
 .lnd-nav {
+  --lnd-nav-h: 76px;
+  --lnd-border: var(--color-brand-neutral-200);
   position: fixed;
   inset: 0 0 auto;
   z-index: 100;
@@ -624,7 +626,8 @@
 }
 
 @media (min-width: 768px) {
-  .landing { --lnd-nav-h: 82px; }
+  .landing,
+  .lnd-nav { --lnd-nav-h: 82px; }
   .lnd-nav-logo img { height: 48px; }
   .lnd-section,
   .lnd-inst { padding: 6rem 2rem; }

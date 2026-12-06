@@ -3,7 +3,6 @@
 @import "../styles/landing.css";
 @import "../styles/login.css";
 @import "../styles/institution-register.css";
-@import "../styles/reset-password.css";
 @import "../styles/auth.css";
 @import "../styles/home.css";
 @import "../styles/brand.css";
@@ -79,7 +78,7 @@
   --color-sidebar-active-text: var(--sidebar-active-text);
   --color-sidebar-border: var(--sidebar-border);
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-manrope), "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -123,10 +122,14 @@
   --status-rechazado-text: #f87171;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--background);
   color: var(--text-primary);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-family-base, var(--font-sans));
 }
 
 .estado-badge {
