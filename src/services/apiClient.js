@@ -53,7 +53,9 @@ apiClient.interceptors.request.use(
     // Inyectar el token de sesión de NextAuth si está disponible (lado del cliente)
     if (typeof window !== 'undefined') {
       const session = await getAuthSession();
-      if (session?.accessToken) {
+      if (session?.error === 'RefreshAccessTokenError') {
+        clearSessionCache();
+      } else if (session?.accessToken) {
         config.headers.Authorization = `Bearer ${session.accessToken}`;
       }
     } else {
@@ -78,7 +80,8 @@ apiClient.interceptors.response.use(
         const isAuthRoute = currentPath.startsWith('/login') ||
                             currentPath.startsWith('/register') ||
                             currentPath.startsWith('/auth') ||
-                            currentPath.startsWith('/verify');
+                            currentPath.startsWith('/verify') ||
+                            currentPath.startsWith('/reset-password');
         if (!isAuthRoute) {
           window.location.href = `/login?error=SessionExpired&callbackUrl=${encodeURIComponent(currentPath)}`;
         }
