@@ -497,8 +497,9 @@ export default function InstitucionTable() {
       <InstitucionApproveModal
         isOpen={Boolean(modalAprobar)}
         onClose={() => setModalAprobar(null)}
-        onConfirm={() => verificarInstitucion(modalAprobar)}
+        onConfirm={(opciones) => verificarInstitucion(modalAprobar, opciones)}
         institucion={modalAprobar}
+        categoriasGlobales={categoriasGlobales}
         loading={procesandoAccion}
       />
 

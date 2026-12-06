@@ -13,7 +13,6 @@ import {
   Eye,
   Clock,
   Globe2,
-  Layers,
 } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
@@ -23,6 +22,7 @@ import InstitucionAvatar from "@/components/admin/instituciones/InstitucionAvata
 import InstitucionDetailModal from "@/components/admin/instituciones/InstitucionDetailModal";
 import InstitucionApproveModal from "@/components/admin/instituciones/InstitucionApproveModal";
 import InstitucionRejectModal from "@/components/admin/instituciones/InstitucionRejectModal";
+import SolicitudesActivacionTab from "@/components/admin/ciudades/SolicitudesActivacionTab";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 
 const TABS_SOLICITUDES = [
@@ -36,15 +36,11 @@ const TABS_SOLICITUDES = [
     label: "Activación de Ciudades",
     icon: Globe2,
   },
-  {
-    key: "operaciones",
-    label: "Operaciones y Categorías",
-    icon: Layers,
-  },
 ];
 
 export default function SolicitudesPage() {
   const [tabActiva, setTabActiva] = useState("instituciones");
+  const [ciudadesStats, setCiudadesStats] = useState({ pendientes: 0 });
 
   const {
     instituciones: solicitudes,
@@ -125,6 +121,17 @@ export default function SolicitudesPage() {
                   }`}
                 >
                   {stats.pendientes}
+                </span>
+              )}
+              {tab.key === "ciudades" && Number(ciudadesStats.pendientes) > 0 && (
+                <span
+                  className={`ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    isActiva
+                      ? "bg-white/20 text-white"
+                      : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                  }`}
+                >
+                  {ciudadesStats.pendientes}
                 </span>
               )}
             </Button>
@@ -334,50 +341,7 @@ export default function SolicitudesPage() {
 
       {/* Pestaña 2: Activación / Reactivación de Ciudades */}
       {tabActiva === "ciudades" && (
-        <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-8 sm:p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
-            <Globe2 size={24} />
-          </div>
-          <h3 className="text-sm font-bold text-text-primary m-0">
-            Solicitudes de Activación y Reactivación de Ciudades
-          </h3>
-          <p className="text-xs text-text-muted max-w-md mx-auto m-0 leading-relaxed">
-            No hay solicitudes territoriales pendientes en esta bandeja. La habilitación o
-            desactivación operativa de ciudades requiere contar con una institución principal
-            verificada y activa en la localidad.
-          </p>
-          <div className="pt-2">
-            <Link href="/admin/ciudades">
-              <Button variant="outline" size="sm" leftIcon={<Globe2 size={14} />}>
-                Ir a Gestión de Ciudades
-              </Button>
-            </Link>
-          </div>
-        </div>
-      )}
-
-      {/* Pestaña 3: Operaciones y Categorías */}
-      {tabActiva === "operaciones" && (
-        <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-8 sm:p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted mx-auto">
-            <Layers size={24} />
-          </div>
-          <h3 className="text-sm font-bold text-text-primary m-0">
-            Solicitudes de Ampliación de Categorías y Operaciones
-          </h3>
-          <p className="text-xs text-text-muted max-w-md mx-auto m-0 leading-relaxed">
-            No hay solicitudes de ampliación de alcance pendientes en este momento. Podés
-            configurar de forma directa las categorías operativas autorizadas de cualquier
-            institución verificada desde su ficha de detalle.
-          </p>
-          <div className="pt-2">
-            <Link href="/admin/institutions">
-              <Button variant="outline" size="sm" leftIcon={<Building2 size={14} />}>
-                Configurar categorías en Instituciones
-              </Button>
-            </Link>
-          </div>
-        </div>
+        <SolicitudesActivacionTab onStatsChange={setCiudadesStats} />
       )}
 
       {/* Modales Compartidos */}
@@ -395,8 +359,9 @@ export default function SolicitudesPage() {
       <InstitucionApproveModal
         isOpen={Boolean(modalAprobar)}
         onClose={() => setModalAprobar(null)}
-        onConfirm={() => verificarInstitucion(modalAprobar)}
+        onConfirm={(opciones) => verificarInstitucion(modalAprobar, opciones)}
         institucion={modalAprobar}
+        categoriasGlobales={categoriasGlobales}
         loading={procesandoAccion}
       />
 

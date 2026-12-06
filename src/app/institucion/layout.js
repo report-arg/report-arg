@@ -65,13 +65,26 @@ export default function InstitucionLayout({ children }) {
     return false;
   }, [perfilInstitucion, session]);
 
+  const ciudadInactiva = useMemo(() => {
+    if (!perfilInstitucion) return false;
+    return perfilInstitucion.residencia_activa === false;
+  }, [perfilInstitucion]);
+
+  const bloqueadaOperativamente = noVerificada || ciudadInactiva;
+
   const motivoBloqueo = useMemo(() => {
     const status = perfilInstitucion?.institucion_status || session?.user?.institucionStatus;
     if (status === "rejected" || perfilInstitucion?.motivo_rechazo) {
       return "Solicitud rechazada — sin permisos operativos";
     }
-    return "Pendiente de verificación";
-  }, [perfilInstitucion, session]);
+    if (noVerificada) {
+      return "Pendiente de verificación";
+    }
+    if (ciudadInactiva) {
+      return "Ciudad operativa inactiva";
+    }
+    return "Sin permisos operativos";
+  }, [perfilInstitucion, session, noVerificada, ciudadInactiva]);
 
   const actualizarPerfilInstitucion = (nuevoPerfil) => {
     setPerfilInstitucion(nuevoPerfil);
@@ -107,23 +120,23 @@ export default function InstitucionLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!noVerificada || !pathname) return;
+    if (!bloqueadaOperativamente || !pathname) return;
     const intentaRutaRestringida = RUTAS_BLOQUEADAS_SIN_VERIFICAR.some(
       (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`)
     );
     if (intentaRutaRestringida) {
       router.replace("/institucion");
     }
-  }, [noVerificada, pathname, router]);
+  }, [bloqueadaOperativamente, pathname, router]);
 
   const navigationItems = useMemo(
     () =>
       BASE_INSTITUCION_NAVIGATION.map((item) => ({
         ...item,
-        disabled: Boolean(noVerificada && item.requiresVerification),
+        disabled: Boolean(bloqueadaOperativamente && item.requiresVerification),
         disabledReason: motivoBloqueo,
       })),
-    [noVerificada, motivoBloqueo]
+    [bloqueadaOperativamente, motivoBloqueo]
   );
 
   const sidebar = (
@@ -155,14 +168,14 @@ export default function InstitucionLayout({ children }) {
           href: "/institucion/reclamos",
           label: "Reclamos",
           icon: FileText,
-          disabled: noVerificada,
+          disabled: bloqueadaOperativamente,
           disabledReason: motivoBloqueo,
         },
         {
           href: "/institucion/informes",
           label: "Informes",
           icon: BarChart3,
-          disabled: noVerificada,
+          disabled: bloqueadaOperativamente,
           disabledReason: motivoBloqueo,
         },
         { href: "/institucion/notificaciones", label: "Alertas", icon: Bell },
@@ -174,10 +187,12 @@ export default function InstitucionLayout({ children }) {
     () => ({
       perfilInstitucion,
       noVerificada,
+      ciudadInactiva,
+      bloqueadaOperativamente,
       loadingPerfil,
       actualizarPerfilInstitucion,
     }),
-    [perfilInstitucion, noVerificada, loadingPerfil]
+    [perfilInstitucion, noVerificada, ciudadInactiva, bloqueadaOperativamente, loadingPerfil]
   );
 
   return (

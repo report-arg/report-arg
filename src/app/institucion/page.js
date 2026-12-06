@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import apiClient from "@/services/apiClient";
 import Link from "next/link";
-import { Clock, AlertTriangle, CheckCircle, Search, FileText } from "lucide-react";
+import { Clock, AlertTriangle, Search, FileText, MapPin, Star, Tag } from "lucide-react";
 import ReclamoTracking from "@/components/reclamos/ReclamoTracking";
 import ReclamoStatusBadge from "@/components/reclamos/ReclamoStatusBadge";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
-import InstitucionEstadoSolicitudView from "@/components/institucion/InstitucionEstadoSolicitudView";
+import Badge from "@/components/ui/Badge";
+import EstadoCiudadSolicitudView from "@/components/ciudades/EstadoCiudadSolicitudView";
 import { useInstitucionContext } from "@/context/InstitucionContext";
 
 export default function InstitucionHome() {
@@ -25,10 +26,14 @@ export default function InstitucionHome() {
 
   const perfilInstitucion = instCtx?.perfilInstitucion || perfilLocal;
   const noVerificada = instCtx ? instCtx.noVerificada : noVerificadaLocal;
+  const ciudadInactiva = instCtx
+    ? Boolean(instCtx.ciudadInactiva)
+    : Boolean(perfilInstitucion && perfilInstitucion.residencia_activa === false);
+  const bloqueada = noVerificada || ciudadInactiva;
 
   useEffect(() => {
-    // Si ya sabemos por contexto que no está verificada, no llamar a /institucion/reclamos/bandeja
-    if (instCtx && instCtx.noVerificada) {
+    // Si ya sabemos por contexto que no está verificada o su ciudad está inactiva, no llamar a /institucion/reclamos/bandeja
+    if (instCtx && (instCtx.noVerificada || instCtx.ciudadInactiva)) {
       setLoadingBandeja(false);
       return;
     }
@@ -69,9 +74,9 @@ export default function InstitucionHome() {
       }
     }
     fetchEstadoYBandeja();
-  }, [instCtx, instCtx?.noVerificada, instCtx?.loadingPerfil]);
+  }, [instCtx, instCtx?.noVerificada, instCtx?.ciudadInactiva, instCtx?.loadingPerfil]);
 
-  const loading = instCtx ? instCtx.loadingPerfil || (!noVerificada && loadingBandeja) : loadingBandeja;
+  const loading = instCtx ? instCtx.loadingPerfil || (!bloqueada && loadingBandeja) : loadingBandeja;
 
   if (loading && !perfilInstitucion) {
     return (
@@ -81,20 +86,22 @@ export default function InstitucionHome() {
     );
   }
 
-  if (noVerificada) {
+  if (bloqueada) {
     return (
-      <InstitucionEstadoSolicitudView
-        perfil={perfilInstitucion}
-        onPerfilActualizado={(nuevoPerfil) => {
-          if (nuevoPerfil) {
-            if (instCtx?.actualizarPerfilInstitucion) {
-              instCtx.actualizarPerfilInstitucion(nuevoPerfil);
-            } else {
-              setPerfilLocal(nuevoPerfil);
+      <div className="max-w-3xl mx-auto py-4">
+        <EstadoCiudadSolicitudView
+          embedded={true}
+          onPerfilActualizado={(nuevoPerfil) => {
+            if (nuevoPerfil) {
+              if (instCtx?.actualizarPerfilInstitucion) {
+                instCtx.actualizarPerfilInstitucion(nuevoPerfil);
+              } else {
+                setPerfilLocal(nuevoPerfil);
+              }
             }
-          }
-        }}
-      />
+          }}
+        />
+      </div>
     );
   }
 
@@ -124,6 +131,60 @@ export default function InstitucionHome() {
           </button>
         }
       />
+
+      {/* Alcance territorial y categorías asignadas (solo lectura) */}
+      {perfilInstitucion && (
+        <section
+          aria-label="Alcance operativo institucional"
+          className="mb-6 p-4 rounded-2xl bg-surface border border-border-subtle shadow-2xs flex flex-col gap-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold text-text-primary">
+                <MapPin size={14} className="text-primary shrink-0" />
+                {perfilInstitucion.ciudad_activa || perfilInstitucion.ciudad || "Jurisdicción asignada"}
+                {perfilInstitucion.provincia_activa || perfilInstitucion.provincia
+                  ? `, ${perfilInstitucion.provincia_activa || perfilInstitucion.provincia}`
+                  : ""}
+              </span>
+              {Number(perfilInstitucion.es_principal) === 1 ? (
+                <Badge variant="primary" size="sm" icon={<Star size={11} />}>
+                  Institución Principal
+                </Badge>
+              ) : (
+                <Badge variant="info" size="sm">
+                  Institución Especializada
+                </Badge>
+              )}
+            </div>
+            <span className="text-[11px] text-text-muted">
+              Gestión de reclamos y comunicados oficiales
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted mr-1">
+              <Tag size={12} />
+              Categorías autorizadas:
+            </span>
+            {Array.isArray(perfilInstitucion.categorias) && perfilInstitucion.categorias.length > 0 ? (
+              perfilInstitucion.categorias.map((cat) => (
+                <Badge key={cat.id} variant="outline" size="sm">
+                  {cat.nombre}
+                </Badge>
+              ))
+            ) : Number(perfilInstitucion.es_principal) === 1 ? (
+              <span className="text-xs text-text-secondary">
+                Cobertura general de respaldo para categorías sin institución especializada.
+              </span>
+            ) : (
+              <span className="text-xs text-text-muted">
+                Sin categorías especializadas asignadas por la administración.
+              </span>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 2. Resumen operativo rápido (3 métricas clave) */}
       <section aria-label="Resumen operativo" className="mb-8">

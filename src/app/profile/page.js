@@ -290,27 +290,27 @@ export default function ProfilePage() {
                   {esInstitucion && <FormField label="TIPO DE INSTITUCIÓN" icon={<User size={14} />} value={form.tipo} onChange={v => setForm(p => ({ ...p, tipo: v }))} />}
                   {esInstitucion && <FormField label="TELÉFONO" icon={<Mail size={14} />} value={form.telefono} onChange={v => setForm(p => ({ ...p, telefono: v }))} />}
                   <FormField
-                    label={esInstitucion ? "PROVINCIA" : "PROVINCIA DE RESIDENCIA (FIJA)"}
+                    label={esInstitucion ? "PROVINCIA OPERATIVA (FIJA)" : "PROVINCIA DE RESIDENCIA (FIJA)"}
                     icon={<MapPin size={14} />}
                     value={form.provincia}
-                    onChange={v => esInstitucion && setForm(p => ({ ...p, provincia: v }))}
-                    readOnly={!esInstitucion}
+                    onChange={() => {}}
+                    readOnly={true}
                   />
                   <FormField
-                    label={esInstitucion ? "CIUDAD" : "CIUDAD DE RESIDENCIA (FIJA)"}
+                    label={esInstitucion ? "CIUDAD OPERATIVA (FIJA)" : "CIUDAD DE RESIDENCIA (FIJA)"}
                     icon={<MapPin size={14} />}
                     value={form.ciudad}
-                    onChange={v => esInstitucion && setForm(p => ({ ...p, ciudad: v }))}
-                    readOnly={!esInstitucion}
+                    onChange={() => {}}
+                    readOnly={true}
                   />
                   <FormField label="ZONA / BARRIO" icon={<MapPin size={14} />} value={form.zona} onChange={v => setForm(p => ({ ...p, zona: v }))} />
                   {esInstitucion && <FormField label="DIRECCIÓN" icon={<MapPin size={14} />} value={form.direccion} onChange={v => setForm(p => ({ ...p, direccion: v }))} />}
                 </div>
-                {!esInstitucion && (
-                  <p style={{ marginTop: 10, marginBottom: 0, fontSize: 12, color: "#64748b" }}>
-                    La ciudad y provincia de residencia declaradas en el registro no se modifican desde el perfil. Podés consultar hasta 3 ciudades adicionales de interés desde tu panel ciudadano.
-                  </p>
-                )}
+                <p style={{ marginTop: 10, marginBottom: 0, fontSize: 12, color: "#64748b" }}>
+                  {esInstitucion
+                    ? "La ciudad y provincia operativa declaradas en el registro institucional no pueden modificarse libremente desde el perfil."
+                    : "La ciudad y provincia de residencia declaradas en el registro no se modifican desde el perfil. Podés consultar hasta 3 ciudades adicionales de interés desde tu panel ciudadano."}
+                </p>
               </div>
             </div>
 
