@@ -75,7 +75,7 @@ export const FLOW_STEPS = [
 ];
 
 export const FEATURES = [
-  { Icon: Eye, title: 'Visibilidad a tu elección', desc: 'Los públicos aparecen en el inicio, Explorar y el mapa. Los privados solo los ven vos, la institución responsable y la administración.' },
+  { Icon: Eye, title: 'Visibilidad a tu elección', desc: 'Los públicos aparecen en el inicio, Explorar y el mapa. Los privados solo son visibles para vos, la institución responsable y la administración.' },
   { Icon: MapPin, title: 'Mapa de la ciudad', desc: 'Ubicá los reclamos públicos geográficamente. Los reclamos privados nunca se muestran en el mapa.' },
   { Icon: Users, title: '“A mí también me pasa”', desc: 'Los vecinos de la ciudad pueden adherirse a reclamos públicos para mostrar su impacto comunitario.' },
   { Icon: Megaphone, title: 'Comunicados oficiales', desc: 'Alertas e información publicada por instituciones verificadas, siempre con su emisor identificado.' },
@@ -89,7 +89,7 @@ export const CATEGORY_GROUPS = [
 ];
 
 export const INST_STEPS = [
-  { Icon: Landmark, title: 'Registrás tu institución', desc: 'Datos oficiales, localidad, capacidades y categorías que querés gestionar.' },
+  { Icon: Landmark, title: 'Registrás tu institución', desc: 'Datos del responsable, razón social, CUIT, tipo de entidad y localidad de sede.' },
   { Icon: BadgeCheck, title: 'La administración verifica', desc: 'Tu cuenta queda “Pendiente de verificación” hasta que se revisa la solicitud.' },
   { Icon: ClipboardList, title: 'Operás con lo autorizado', desc: 'Gestionás reclamos y publicás comunicados según las capacidades y categorías aprobadas.' },
 ];
@@ -104,7 +104,7 @@ export const INST_FEATURES = [
 export const FAQS = [
   {
     q: '¿Quién puede ver mi reclamo?',
-    a: 'Depende de la visibilidad que elijas. Un reclamo público puede aparecer en el inicio, Explorar, búsquedas y el mapa. Uno privado solo lo ven vos, la institución responsable y la administración.',
+    a: 'Depende de la visibilidad que elijas. Un reclamo público puede aparecer en el inicio, Explorar, búsquedas y el mapa. Uno privado solo es visible para vos, la institución responsable y la administración.',
   },
   {
     q: '¿Puedo editar o cancelar un reclamo?',

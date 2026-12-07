@@ -11,6 +11,11 @@ jest.mock('next-auth/jwt', () => ({
   getToken: jest.fn(),
 }));
 
+jest.mock('next-auth/react', () => ({
+  getSession: jest.fn(),
+  signOut: jest.fn().mockResolvedValue(undefined),
+}));
+
 describe('Seguridad y Manejo de Secretos (ADMIN-01 — Etapa 1)', () => {
   describe('1. Ausencia de secretos inseguros hardcodeados', () => {
     test('middleware.js no contiene cadenas de secretos inseguros ni fallbacks hardcodeados', () => {
@@ -126,6 +131,66 @@ describe('Seguridad y Manejo de Secretos (ADMIN-01 — Etapa 1)', () => {
 
       expect(res.status).toBe(200); // NextResponse.next()
     });
+
+    test('Usuario autenticado entrando a /auth o /login es redirigido a su inicio según rol', async () => {
+      process.env.NEXTAUTH_SECRET = 'secreto-de-prueba-seguro';
+      getToken.mockResolvedValue({ role: 'admin', id: '3' });
+
+      const req = {
+        url: 'http://localhost:3000/auth',
+        nextUrl: { pathname: '/auth', searchParams: new URLSearchParams() },
+        headers: new Headers(),
+      };
+
+      const res = await middleware(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/admin');
+    });
+
+    test('En /login con ?error=SessionExpired no redirige aunque exista cookie, evitando bucle infinito', async () => {
+      process.env.NEXTAUTH_SECRET = 'secreto-de-prueba-seguro';
+      getToken.mockResolvedValue({ role: 'ciudadano', id: '1' });
+
+      const req = {
+        url: 'http://localhost:3000/login?error=SessionExpired',
+        nextUrl: { pathname: '/login', searchParams: new URLSearchParams('error=SessionExpired') },
+        headers: new Headers(),
+      };
+
+      const res = await middleware(req);
+
+      expect(res.status).toBe(200);
+    });
+
+    test('Si el token tiene RefreshAccessTokenError, middleware expulsa de ruta protegida con SessionExpired', async () => {
+      process.env.NEXTAUTH_SECRET = 'secreto-valido-test';
+      getToken.mockResolvedValueOnce({ role: 'ciudadano', error: 'RefreshAccessTokenError' });
+
+      const req = {
+        url: 'http://localhost:3000/ciudadano',
+        nextUrl: { pathname: '/ciudadano', searchParams: new URLSearchParams() },
+        headers: new Headers(),
+      };
+
+      const res = await middleware(req);
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toContain('/login?error=SessionExpired&callbackUrl=%2Fciudadano');
+    });
+
+    test('Si el token tiene RefreshAccessTokenError, middleware permite entrar a /login y /auth sin bucle', async () => {
+      process.env.NEXTAUTH_SECRET = 'secreto-valido-test';
+      getToken.mockResolvedValueOnce({ role: 'ciudadano', error: 'RefreshAccessTokenError' });
+
+      const req = {
+        url: 'http://localhost:3000/auth',
+        nextUrl: { pathname: '/auth', searchParams: new URLSearchParams() },
+        headers: new Headers(),
+      };
+
+      const res = await middleware(req);
+      expect(res.status).toBe(200);
+    });
   });
 
   describe('3. Coherencia ante revocación o expiración en cliente (apiClient)', () => {
@@ -156,9 +221,13 @@ describe('Seguridad y Manejo de Secretos (ADMIN-01 — Etapa 1)', () => {
         response: { status: 401, data: {} },
       };
 
+      const { signOut } = require('next-auth/react');
+      signOut.mockClear();
+
       const rejectionHandler = apiClient.interceptors.response.handlers[0].rejected;
       await expect(rejectionHandler(error)).rejects.toEqual(error);
 
+      expect(signOut).toHaveBeenCalledWith({ redirect: false });
       expect(global.window.location.href).toContain('/login?error=SessionExpired');
     });
 

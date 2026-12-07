@@ -1,10 +1,12 @@
 'use client';
 
+import { useSession } from 'next-auth/react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import LandingReclamoDemo from '@/components/landing/LandingReclamoDemo';
 import { HERO_HIGHLIGHTS } from '@/utils/landingData';
+import { getHomeByRole } from '@/utils/authRedirect';
 
 const EASE = [0.22, 1, 0.36, 1];
 const item = (delay) => ({
@@ -14,6 +16,10 @@ const item = (delay) => ({
 });
 
 export default function LandingHero() {
+  const { data: session, status } = useSession();
+  const isAuthenticated = status === 'authenticated' && Boolean(session?.user) && !session?.error;
+  const panelHref = getHomeByRole(session?.user?.role);
+
   return (
     <section className="lnd-hero" aria-labelledby="lnd-hero-title">
       <div className="lnd-hero-inner">
@@ -32,12 +38,20 @@ export default function LandingHero() {
           </motion.p>
 
           <motion.div className="lnd-hero-actions" {...item(0.24)}>
-            <Button href="/auth" size="lg" className="lnd-cta lnd-cta--accent" rightIcon={<ArrowRight size={18} aria-hidden />}>
-              Crear cuenta
-            </Button>
-            <Button href="/login" size="lg" className="lnd-cta lnd-cta--glass">
-              Iniciar sesión
-            </Button>
+            {isAuthenticated ? (
+              <Button href={panelHref} size="lg" className="lnd-cta lnd-cta--accent" rightIcon={<ArrowRight size={18} aria-hidden />}>
+                Ir a mi panel
+              </Button>
+            ) : (
+              <>
+                <Button href="/auth" size="lg" className="lnd-cta lnd-cta--accent" rightIcon={<ArrowRight size={18} aria-hidden />}>
+                  Crear cuenta
+                </Button>
+                <Button href="/login" size="lg" className="lnd-cta lnd-cta--glass">
+                  Iniciar sesión
+                </Button>
+              </>
+            )}
           </motion.div>
 
           <motion.ul className="lnd-hero-highlights" {...item(0.32)}>

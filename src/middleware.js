@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 
 import { getToken } from "next-auth/jwt";
+import { getHomeByRole } from "@/utils/authRedirect";
+
+const GUEST_ONLY_PATHS = ["/auth", "/login", "/register"];
+
+function isGuestOnlyPath(pathname) {
+  return GUEST_ONLY_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 export async function middleware(request) {
   const secret = process.env.NEXTAUTH_SECRET;
@@ -17,25 +24,39 @@ export async function middleware(request) {
   }
 
   const token = await getToken({ req: request, secret });
+  const { pathname } = request.nextUrl;
+  const isRefreshFailed = token?.error === "RefreshAccessTokenError";
+  const hasValidSession = Boolean(token && !isRefreshFailed);
 
-  if (!token) {
+  // Rutas exclusivas para usuarios no autenticados (redirige si hay sesión válida sin error)
+  if (isGuestOnlyPath(pathname)) {
+    if (hasValidSession && !request.nextUrl.searchParams?.has("error")) {
+      return NextResponse.redirect(new URL(getHomeByRole(token.role), request.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (!hasValidSession) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
+    if (isRefreshFailed) {
+      loginUrl.searchParams.set("error", "SessionExpired");
+    }
+    loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
   // Verificación de rol para rutas de administración
-  if (request.nextUrl.pathname.startsWith("/admin") && token.role !== "admin") {
+  if (pathname.startsWith("/admin") && token.role !== "admin") {
     return NextResponse.redirect(new URL("/ciudadano", request.url));
   }
 
   // Verificación de rol para rutas de institución
-  if (request.nextUrl.pathname.startsWith("/institucion") && token.role !== "institucion") {
+  if (pathname.startsWith("/institucion") && token.role !== "institucion") {
     return NextResponse.redirect(new URL("/ciudadano", request.url));
   }
 
   // Redirigir a las instituciones que intenten entrar al feed ciudadano
-  if (request.nextUrl.pathname.startsWith("/ciudadano") && token.role === "institucion") {
+  if (pathname.startsWith("/ciudadano") && token.role === "institucion") {
     return NextResponse.redirect(new URL("/institucion", request.url));
   }
 
@@ -43,5 +64,13 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/institucion/:path*", "/ciudadano/:path*", "/profile"],
+  matcher: [
+    "/admin/:path*",
+    "/institucion/:path*",
+    "/ciudadano/:path*",
+    "/profile",
+    "/auth",
+    "/login",
+    "/register/:path*",
+  ],
 };

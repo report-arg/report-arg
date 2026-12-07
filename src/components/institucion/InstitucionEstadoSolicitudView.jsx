@@ -26,16 +26,7 @@ import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import { formatearFecha } from "@/utils/dateFormatters";
-
-const TIPOS_INSTITUCION = [
-  { value: "municipio", label: "Municipio / Gobierno Local" },
-  { value: "hospital", label: "Hospital / Centro de salud" },
-  { value: "escuela", label: "Escuela / Institución educativa" },
-  { value: "ong", label: "ONG / Fundación" },
-  { value: "seguridad", label: "Fuerza de seguridad / Emergencias" },
-  { value: "Cooperativa", label: "Cooperativa de Servicios Públicos" },
-  { value: "otra", label: "Otra institución" },
-];
+import { INSTITUTION_TYPES } from "@/utils/constants";
 
 function calcularDiasRestantes(fechaRechazo) {
   if (!fechaRechazo) return 7;
@@ -61,7 +52,7 @@ export default function InstitucionEstadoSolicitudView({
   const [modalReenviar, setModalReenviar] = useState(false);
   const [formInstitucion, setFormInstitucion] = useState({
     nombre: perfil?.nombre || "",
-    tipo: perfil?.tipo || "municipio",
+    tipo: perfil?.tipo ? String(perfil.tipo).toLowerCase() : "municipio",
     cuit: perfil?.cuit || "",
     nombre_contacto: perfil?.nombre_contacto || "",
     telefono: perfil?.telefono || "",
@@ -403,7 +394,7 @@ export default function InstitucionEstadoSolicitudView({
               onChange={(val) =>
                 setFormInstitucion((prev) => ({ ...prev, tipo: val }))
               }
-              options={TIPOS_INSTITUCION}
+              options={INSTITUTION_TYPES}
             />
 
             <Input

@@ -2,8 +2,63 @@ import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import FacebookProvider from "next-auth/providers/facebook";
+import { getFriendlyAuthErrorMessage } from "@/utils/authErrorMessages";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const ACCESS_TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
+
+function getJwtExpirationMs(jwtToken) {
+  if (!jwtToken || typeof jwtToken !== "string") return 0;
+  try {
+    const payloadSegment = jwtToken.split(".")[1];
+    if (!payloadSegment) return 0;
+    const normalized = payloadSegment.replace(/-/g, "+").replace(/_/g, "/");
+    const decoded = JSON.parse(Buffer.from(normalized, "base64").toString("utf8"));
+    if (typeof decoded?.exp === "number") {
+      return decoded.exp * 1000;
+    }
+  } catch {
+    // Fallback abajo si el token no es un JWT estándar
+  }
+  return Date.now() + 14 * 60 * 1000;
+}
+
+async function refreshAccessToken(token) {
+  if (!token?.refreshToken) {
+    return { ...token, accessToken: null, error: "RefreshAccessTokenError" };
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/api/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token.refreshToken }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data?.accessToken) {
+      return {
+        ...token,
+        accessToken: null,
+        error: "RefreshAccessTokenError",
+      };
+    }
+
+    return {
+      ...token,
+      accessToken: data.accessToken,
+      accessTokenExpires: getJwtExpirationMs(data.accessToken),
+      error: undefined,
+    };
+  } catch (err) {
+    console.error("[AUTH] Error al renovar accessToken con backend:", err?.message || err);
+    return {
+      ...token,
+      accessToken: null,
+      error: "RefreshAccessTokenError",
+    };
+  }
+}
 
 const authOptions = {
   providers: [
@@ -18,19 +73,51 @@ const authOptions = {
           return null;
         }
 
-        const response = await fetch(`${API_URL}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: credentials.email,
-            password: credentials.password,
-          }),
-        });
+        let response;
+        try {
+          response = await fetch(`${API_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: credentials.email,
+              password: credentials.password,
+            }),
+          });
+        } catch (err) {
+          throw new Error(
+            getFriendlyAuthErrorMessage(
+              err,
+              'No pudimos conectarnos con el servidor. Intentá nuevamente en unos instantes.'
+            )
+          );
+        }
 
-        const data = await response.json();
+        let data = {};
+        try {
+          data = await response.json();
+        } catch {
+          if (!response.ok) {
+            throw new Error(
+              getFriendlyAuthErrorMessage(
+                { response: { status: response.status } },
+                'El servidor devolvió una respuesta inesperada. Intentá nuevamente.'
+              )
+            );
+          }
+          throw new Error('El servidor devolvió una respuesta inesperada. Intentá nuevamente.');
+        }
 
         if (!response.ok) {
-          throw new Error(data.error || 'Credenciales inválidas');
+          throw new Error(
+            getFriendlyAuthErrorMessage(
+              { response: { status: response.status, data } },
+              'Correo electrónico o contraseña incorrectos.'
+            )
+          );
+        }
+
+        if (!data?.user) {
+          throw new Error('No se pudo completar el inicio de sesión. Intentá nuevamente.');
         }
 
         return {
@@ -95,6 +182,9 @@ const authOptions = {
       user.id = String(data.user.id);
       user.email = data.user.email || resolvedEmail;
       user.role = data.user.role;
+      user.foto = data.user.foto || null;
+      user.institucionVerificada = data.user.institucion_verificada ?? null;
+      user.institucionStatus = data.user.institucion_status ?? null;
       user.accessToken = data.accessToken;
       user.refreshToken = data.refreshToken;
 
@@ -103,7 +193,9 @@ const authOptions = {
     async jwt({ token, user, trigger, session }) {
       if (user) {
         token.accessToken = user.accessToken;
+        token.accessTokenExpires = getJwtExpirationMs(user.accessToken);
         token.refreshToken = user.refreshToken;
+        token.error = undefined;
         token.role = user.role;
         token.userId = user.id;
         token.name = user.name || token.name;
@@ -111,13 +203,19 @@ const authOptions = {
         token.foto = user.foto || token.foto || null;
         token.institucionVerificada = user.institucionVerificada ?? token.institucionVerificada ?? null;
         token.institucionStatus = user.institucionStatus ?? token.institucionStatus ?? null;
+        return token;
       }
+
       if (trigger === "update" && session) {
         token.name = session.name ?? token.name;
         token.email = session.email ?? token.email;
         token.foto = session.foto ?? token.foto;
         token.role = session.role ?? token.role;
-        token.accessToken = session.accessToken ?? token.accessToken;
+        if (session.accessToken) {
+          token.accessToken = session.accessToken;
+          token.accessTokenExpires = getJwtExpirationMs(session.accessToken);
+          token.error = undefined;
+        }
         token.refreshToken = session.refreshToken ?? token.refreshToken;
         if (session.institucionVerificada !== undefined) {
           token.institucionVerificada = session.institucionVerificada;
@@ -125,12 +223,32 @@ const authOptions = {
         if (session.institucionStatus !== undefined) {
           token.institucionStatus = session.institucionStatus;
         }
+        return token;
       }
+
+      if (token.error === "RefreshAccessTokenError") {
+        return token;
+      }
+
+      if (
+        token.accessToken &&
+        token.accessTokenExpires &&
+        Date.now() < token.accessTokenExpires - ACCESS_TOKEN_REFRESH_BUFFER_MS
+      ) {
+        return token;
+      }
+
+      if (token.refreshToken) {
+        return await refreshAccessToken(token);
+      }
+
       return token;
     },
     async session({ session, token }) {
-      session.accessToken = token.accessToken;
-      session.refreshToken = token.refreshToken;
+      session.accessToken = token.accessToken || null;
+      if (token.error) {
+        session.error = token.error;
+      }
       session.user.id = token.userId;
       session.user.role = token.role;
       session.user.name = token.name || session.user.name;
@@ -140,6 +258,20 @@ const authOptions = {
       session.user.institucionStatus = token.institucionStatus ?? null;
       return session;
     }
+  },
+  events: {
+    async signOut({ token }) {
+      if (!token?.refreshToken) return;
+      try {
+        await fetch(`${API_URL}/api/auth/logout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: token.refreshToken }),
+        });
+      } catch (err) {
+        console.error("[AUTH] Error al revocar refreshToken en backend:", err?.message || err);
+      }
+    },
   },
   pages: {
     signIn: '/login', // Indicamos cuál es nuestra pantalla visual de login

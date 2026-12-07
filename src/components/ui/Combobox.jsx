@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useId } from "react";
-import { ChevronDown, Check, Search, X, Loader2 } from "lucide-react";
+import { ChevronDown, Check, Search, X, Loader2, AlertCircle } from "lucide-react";
 import Badge from "./Badge";
 
 /**
@@ -32,7 +32,9 @@ export default function Combobox({
   searchPlaceholder = "Escribí para buscar...",
   disabled = false,
   loading = false,
+  required = false,
   error,
+  reserveErrorSpace = false,
   className = "",
   containerClassName = "",
   id: externalId,
@@ -165,13 +167,14 @@ export default function Combobox({
         <label
           id={`${comboboxId}-label`}
           htmlFor={comboboxId}
-          className="block text-[11px] font-semibold text-text-muted mb-1"
+          className="block text-xs font-semibold text-text-primary mb-1.5"
         >
           {label}
+          {required && <span className="text-rose-500 ml-1">*</span>}
         </label>
       )}
 
-      {/* Botón Trigger idéntico a los inputs del formulario */}
+      {/* Botón Trigger alineado con Input y Select */}
       <button
         ref={triggerRef}
         id={comboboxId}
@@ -184,26 +187,20 @@ export default function Combobox({
         aria-invalid={Boolean(error)}
         disabled={disabled}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        style={{
-          minHeight: "46px",
-          padding: "0.875rem 1rem",
-          borderRadius: "0.5rem",
-          fontSize: "1rem",
-        }}
-        className={`w-full border bg-white text-left transition-all flex items-center justify-between gap-2 select-none ${
+        className={`w-full min-h-10 rounded-xl border bg-surface px-3 py-2 text-xs sm:text-sm text-left transition-all flex items-center justify-between gap-2 shadow-2xs select-none ${
           disabled
-            ? "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed"
+            ? "border-border-subtle/50 text-text-muted/60 bg-surface-subtle/50 cursor-not-allowed"
             : isOpen
-            ? "border-blue-600 ring-2 ring-blue-600/20 text-gray-900 cursor-pointer"
+            ? "border-primary ring-2 ring-primary/20 text-text-primary cursor-pointer"
             : error
-            ? "border-red-500 text-gray-900 cursor-pointer"
-            : "border-gray-200 text-gray-900 hover:border-gray-300 cursor-pointer"
+            ? "border-rose-400 text-text-primary cursor-pointer focus-visible:outline-none focus-visible:border-rose-500 focus-visible:ring-2 focus-visible:ring-rose-500/20"
+            : "border-border-subtle text-text-primary hover:border-border-strong cursor-pointer focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
         } ${className}`}
       >
         <span className="truncate flex items-center gap-2">
           {selectedOption ? (
             <>
-              <span className="truncate font-normal">{selectedOption.label}</span>
+              <span className="truncate font-medium">{selectedOption.label}</span>
               {selectedOption.activa !== undefined && (
                 <Badge
                   variant={selectedOption.activa ? "success" : "neutral"}
@@ -214,14 +211,14 @@ export default function Combobox({
               )}
             </>
           ) : (
-            <span className="text-[#aab] font-normal">{placeholder}</span>
+            <span className="text-text-muted/80 font-normal">{placeholder}</span>
           )}
         </span>
 
         <ChevronDown
-          size={18}
-          className={`shrink-0 text-gray-400 transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-blue-600" : ""
+          size={16}
+          className={`shrink-0 text-text-muted transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-primary" : ""
           }`}
           aria-hidden="true"
         />
@@ -315,7 +312,21 @@ export default function Combobox({
         </div>
       )}
 
-      {error && <p className="text-[11px] text-rose-500 mt-1">{error}</p>}
+      {reserveErrorSpace ? (
+        <div className="min-h-[18px] mt-1">
+          {error && (
+            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 leading-tight">
+              <AlertCircle size={12} className="shrink-0" />
+              <span>{error}</span>
+            </p>
+          )}
+        </div>
+      ) : error ? (
+        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 mt-1.5">
+          <AlertCircle size={12} className="shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </div>
   );
 }

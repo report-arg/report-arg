@@ -1,215 +1,307 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { LockClosedIcon } from '@heroicons/react/20/solid';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import {
+  Mail,
+  KeyRound,
+  CheckCircle2,
+  MailCheck,
+  ArrowLeft,
+  ArrowRight,
+  RotateCw,
+} from 'lucide-react';
+import AuthSplitLayout from '@/components/auth/AuthSplitLayout';
+import AuthPasswordFields from '@/components/auth/AuthPasswordFields';
+import AuthErrorAlert from '@/components/auth/AuthErrorAlert';
+import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
+import { useCooldown } from '@/hooks/useCooldown';
+import {
+  resetPasswordRequestSchema,
+  resetPasswordConfirmSchema,
+} from '@/utils/schemas';
 import { authService } from '@/services/authService';
-import Image from 'next/image';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
-export default function ResetPassword() {
-  const [token, setToken] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [sent, setSent] = useState(false);
+const RESEND_COOLDOWN_SECONDS = 60;
+
+export default function ResetPassword({ initialToken = '' }) {
+  const token = initialToken;
+  const [sentEmail, setSentEmail] = useState('');
   const [changed, setChanged] = useState(false);
-  const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
+  const [isResending, setIsResending] = useState(false);
+  const cooldown = useCooldown();
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setToken(params.get('token') || '');
-  }, []);
+  const requestForm = useForm({
+    resolver: zodResolver(resetPasswordRequestSchema),
+    mode: 'onTouched',
+    defaultValues: { email: '' },
+  });
 
-  const handleRequest = async (e) => {
-    e.preventDefault();
-    setError('');
-    setIsSubmitting(true);
+  const confirmForm = useForm({
+    resolver: zodResolver(resetPasswordConfirmSchema),
+    mode: 'onTouched',
+    defaultValues: { password: '', confirmPassword: '' },
+  });
+
+  const onRequestSubmit = async ({ email }) => {
+    setServerError('');
+    setUnverifiedEmail('');
+    const cleanEmail = email.trim();
 
     try {
-      await authService.requestPasswordReset(email);
-      setSent(true);
-    } catch (requestError) {
-      setError(requestError.response?.data?.error || requestError.message || 'Ocurrió un error');
-    } finally {
-      setIsSubmitting(false);
+      await authService.requestPasswordReset(cleanEmail);
+      setSentEmail(cleanEmail);
+      cooldown.start(RESEND_COOLDOWN_SECONDS);
+    } catch (err) {
+      const code = err.response?.data?.codigo;
+      setServerError(getFriendlyAuthErrorMessage(err, 'Ocurrió un error al enviar el enlace.'));
+      if (code === 'EMAIL_NO_VERIFICADO') {
+        setUnverifiedEmail(cleanEmail);
+      }
     }
   };
 
-  const handleReset = async (e) => {
-    e.preventDefault();
-    setError('');
-
-    if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.');
-      return;
+  const handleResendLink = async () => {
+    if (!sentEmail || isResending || cooldown.isActive) return;
+    setIsResending(true);
+    try {
+      await authService.requestPasswordReset(sentEmail);
+      toast.success('Te reenviamos el enlace de recuperación.');
+      cooldown.start(RESEND_COOLDOWN_SECONDS);
+    } catch (err) {
+      toast.error(getFriendlyAuthErrorMessage(err, 'No se pudo reenviar el enlace.'));
+    } finally {
+      setIsResending(false);
     }
+  };
 
-    setIsSubmitting(true);
-
+  const onConfirmSubmit = async ({ password }) => {
+    setServerError('');
     try {
       await authService.resetPassword(token, password);
       setChanged(true);
-    } catch (resetError) {
-      setError(resetError.response?.data?.error || resetError.message || 'No se pudo restablecer la contraseña');
-    } finally {
-      setIsSubmitting(false);
+    } catch (err) {
+      setServerError(getFriendlyAuthErrorMessage(err, 'No se pudo restablecer la contraseña.'));
     }
   };
 
-  if (token && changed) {
-    return (
-      <div className="reset-container">
-        <div className="reset-right" style={{ width: '100%' }}>
-          <div className="reset-form">
-            <div className="reset-success">
-              <div className="reset-success-icon">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h2 className="reset-success-title">Contraseña actualizada</h2>
-              <p className="reset-success-text">Ya podés iniciar sesión con tu nueva contraseña.</p>
-              <Link href="/login" className="btn-primary">Ir al login</Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (token) {
-    return (
-      <div className="reset-container">
-        <div className="reset-left">
-          <Image src="/logo.png" alt="logo-reportarg" className="reset-logo-img" width={250} height={60} unoptimized />
-          <div className="reset-left-content">
-            <h1 className="reset-title">Construyendo una<br />comunidad más<br />segura.</h1>
-            <p className="reset-description">Define el nivel institucional para la gestión y reporte inteligente de incidentes. Tecnología al servicio del ciudadano.</p>
-          </div>
-        </div>
-
-        <div className="reset-right">
-          <div className="reset-form">
-            <div className="reset-logo-mobile">
-              <Image src="/logo.png" alt="logo-reportarg" className="login-logo-mobile-img" width={180} height={40} unoptimized />
-            </div>
-
-            <div className="reset-form-header">
-              <h2 className="reset-form-title">Elegí una nueva contraseña</h2>
-              <p className="reset-form-subtitle">Ingresá y confirmá tu nueva contraseña para recuperar el acceso.</p>
-            </div>
-
-            <form onSubmit={handleReset}>
-              <div className="form-group">
-                <label className="form-label" htmlFor="password">NUEVA CONTRASEÑA</label>
-                <div className="form-input-wrapper">
-                  <div className="form-input-icon form-input-icon-left"><LockClosedIcon aria-hidden /></div>
-                  <input type="password" id="password" className="form-input has-left-icon" placeholder="********" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                </div>
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="confirmPassword">CONFIRMAR CONTRASEÑA</label>
-                <div className="form-input-wrapper">
-                  <div className="form-input-icon form-input-icon-left"><LockClosedIcon aria-hidden /></div>
-                  <input type="password" id="confirmPassword" className="form-input has-left-icon" placeholder="********" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-                </div>
-              </div>
-
-              {error && <p className="register-error">{error}</p>}
-
-              <button type="submit" className="btn-primary" disabled={isSubmitting}>
-                {isSubmitting ? 'Guardando...' : 'Guardar nueva contraseña'}
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (sent) {
-    return (
-      <div className="reset-container">
-        <div className="reset-left">
-          <Image src="/logo.png" alt="logo-reportarg" className="reset-logo-img" width={250} height={60} unoptimized />
-          <div className="reset-left-content">
-            <h1 className="reset-title">Construyendo una<br />comunidad más<br />segura.</h1>
-            <p className="reset-description">Define el nivel institucional para la gestión y reporte inteligente de incidentes. Tecnología al servicio del ciudadano.</p>
-          </div>
-        </div>
-
-        <div className="reset-right">
-          <div className="reset-form">
-            <div className="reset-logo-mobile">
-              <Image src="/logo.png" alt="logo-reportarg" className="login-logo-mobile-img" width={180} height={40} unoptimized />
-            </div>
-
-            <div className="reset-success">
-              <div className="reset-success-icon">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
-                </svg>
-              </div>
-              <h2 className="reset-success-title">Enlace enviado</h2>
-              <p className="reset-success-text">Revisa tu casilla de correo. Te enviamos las instrucciones para restablecer tu acceso.</p>
-              <div className="reset-success-actions">
-                <button onClick={() => setSent(false)} className="btn-primary">Enviar nuevamente</button>
-                <Link href="/login" className="reset-back">Volver al inicio de sesión</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="reset-container">
-      <div className="reset-left">
-        <Image src="/logo.png" alt="logo-reportarg" className="reset-logo-img" width={250} height={60} unoptimized />
-        <div className="reset-left-content">
-          <h1 className="reset-title">Construyendo una<br />comunidad más<br />segura.</h1>
-          <p className="reset-description">Define el nivel institucional para la gestión y reporte inteligente de incidentes. Tecnología al servicio del ciudadano.</p>
+    <AuthSplitLayout
+      title={
+        token ? (
+          <>
+            Protegé el acceso
+            <br />
+            a tu cuenta
+          </>
+        ) : (
+          <>
+            Recuperá el acceso
+            <br />
+            a tu comunidad
+          </>
+        )
+      }
+      description="Restablecé tu contraseña de forma segura para continuar participando y siguiendo tus reportes en ReportARG."
+      mobileSubtitle="Recuperación de contraseña"
+      formClassName="login-form"
+    >
+      {/* Estado 1: Contraseña actualizada */}
+      {token && changed ? (
+        <div className="text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+            <CheckCircle2 size={28} aria-hidden />
+          </div>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
+              Contraseña actualizada
+            </h2>
+            <p className="text-sm text-text-secondary mt-2 leading-relaxed">
+              Tu contraseña se guardó correctamente. Ya podés iniciar sesión con tu nueva clave.
+            </p>
+          </div>
+          <div className="pt-2">
+            <Button href="/login" size="lg" fullWidth rightIcon={<ArrowRight size={17} aria-hidden />} className="py-3 text-sm">
+              Ir a iniciar sesión
+            </Button>
+          </div>
         </div>
-      </div>
-
-      <div className="reset-right">
-        <div className="reset-form">
-          <div className="reset-logo-mobile">
-            <Image src="/logo.png" alt="logo-reportarg" className="login-logo-mobile-img" width={180} height={40} unoptimized />
-          </div>
-
-          <div className="reset-form-header">
-            <h2 className="reset-form-title">Recuperar contraseña</h2>
-            <p className="reset-form-subtitle">Ingresa tu email y te enviaremos un enlace para restablecer tu contraseña</p>
-          </div>
-
-          <form onSubmit={handleRequest}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="email">EMAIL</label>
-              <div className="form-input-wrapper">
-                <div className="form-input-icon">
-                  <svg fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
-                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
-                  </svg>
-                </div>
-                <input type="email" id="email" className="form-input" placeholder="ejemplo@correo.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-              </div>
+      ) : token ? (
+        /* Estado 2: Definir nueva contraseña */
+        <div>
+          <div className="mb-6">
+            <div className="w-11 h-11 rounded-2xl bg-primary-subtle text-primary border border-official-border flex items-center justify-center mb-4">
+              <KeyRound size={22} aria-hidden />
             </div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+              Elegí una nueva contraseña
+            </h2>
+            <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">
+              Ingresá y confirmá tu nueva contraseña para recuperar el acceso.
+            </p>
+          </div>
 
-            {error && <p className="register-error">{error}</p>}
+          <form onSubmit={confirmForm.handleSubmit(onConfirmSubmit)} noValidate className="space-y-2">
+            <AuthPasswordFields
+              register={confirmForm.register}
+              errors={confirmForm.formState.errors}
+              columns={1}
+              passwordLabel="Nueva contraseña"
+            />
 
-            <button type="submit" className="btn-primary" disabled={isSubmitting}>
-              {isSubmitting ? 'Enviando...' : 'Enviar enlace'}
-            </button>
+            <AuthErrorAlert message={serverError} />
+
+            <Button
+              type="submit"
+              size="lg"
+              fullWidth
+              loading={confirmForm.formState.isSubmitting}
+              loadingText="Guardando..."
+              className="py-3 text-sm mt-2"
+            >
+              Guardar nueva contraseña
+            </Button>
+
+            <div className="pt-3 text-center">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-muted hover:text-primary font-medium hover:underline"
+              >
+                <ArrowLeft size={14} aria-hidden />
+                <span>Volver al inicio de sesión</span>
+              </Link>
+            </div>
           </form>
-
-          <Link href="/login" className="reset-back">Volver al inicio de sesión</Link>
         </div>
-      </div>
-    </div>
+      ) : sentEmail ? (
+        /* Estado 3: Enlace enviado */
+        <div className="text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+            <MailCheck size={28} aria-hidden />
+          </div>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
+              Enlace enviado
+            </h2>
+            <p className="text-sm text-text-secondary mt-2 leading-relaxed">
+              Te enviamos las instrucciones para restablecer tu acceso a{' '}
+              <strong className="text-text-primary break-all">{sentEmail}</strong>. Revisá también tu carpeta de spam.
+            </p>
+          </div>
+
+          <div className="pt-2 space-y-2.5">
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              fullWidth
+              disabled={isResending || cooldown.isActive}
+              onClick={handleResendLink}
+              leftIcon={isResending ? <RotateCw size={15} className="animate-spin" /> : null}
+              className="py-3 text-sm"
+            >
+              {isResending
+                ? 'Reenviando...'
+                : cooldown.isActive
+                  ? `Reenviar enlace en ${cooldown.seconds}s`
+                  : 'Reenviar enlace'}
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="md"
+              fullWidth
+              onClick={() => {
+                setSentEmail('');
+                cooldown.reset();
+              }}
+            >
+              Usar otro correo electrónico
+            </Button>
+
+            <div className="pt-1">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-muted hover:text-primary font-medium hover:underline"
+              >
+                <ArrowLeft size={14} aria-hidden />
+                <span>Volver al inicio de sesión</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Estado 4: Solicitar recuperación */
+        <div>
+          <div className="mb-6">
+            <div className="w-11 h-11 rounded-2xl bg-primary-subtle text-primary border border-official-border flex items-center justify-center mb-4">
+              <KeyRound size={22} aria-hidden />
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+              Recuperar contraseña
+            </h2>
+            <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">
+              Ingresá tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.
+            </p>
+          </div>
+
+          <form onSubmit={requestForm.handleSubmit(onRequestSubmit)} noValidate className="space-y-2">
+            <Input
+              id="email"
+              type="email"
+              label="Correo electrónico"
+              required
+              placeholder="ejemplo@correo.com"
+              leftIcon={<Mail size={16} />}
+              error={requestForm.formState.errors.email?.message}
+              reserveErrorSpace
+              className="h-10"
+              {...requestForm.register('email')}
+            />
+
+            <AuthErrorAlert message={serverError}>
+              {unverifiedEmail && (
+                <Link
+                  href={`/verify?email=${encodeURIComponent(unverifiedEmail)}`}
+                  className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-semibold underline underline-offset-2 pl-5"
+                >
+                  <span>Verificar mi correo ahora</span>
+                  <ArrowRight size={13} aria-hidden />
+                </Link>
+              )}
+            </AuthErrorAlert>
+
+            <Button
+              type="submit"
+              size="lg"
+              fullWidth
+              loading={requestForm.formState.isSubmitting}
+              loadingText="Enviando..."
+              className="py-3 text-sm mt-2"
+            >
+              Enviar enlace
+            </Button>
+
+            <div className="pt-3 text-center">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-muted hover:text-primary font-medium hover:underline"
+              >
+                <ArrowLeft size={14} aria-hidden />
+                <span>Volver al inicio de sesión</span>
+              </Link>
+            </div>
+          </form>
+        </div>
+      )}
+    </AuthSplitLayout>
   );
 }

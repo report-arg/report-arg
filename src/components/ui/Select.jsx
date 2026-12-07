@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useId } from "react";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check, AlertCircle } from "lucide-react";
 
 /**
  * Componente Select desplegable estilizado y reutilizable para ReportARG.
@@ -26,6 +26,9 @@ export default function Select({
   options = [],
   placeholder = "Seleccionar...",
   disabled = false,
+  required = false,
+  error,
+  reserveErrorSpace = false,
   className = "",
   containerClassName = "",
   id: externalId,
@@ -138,9 +141,10 @@ export default function Select({
         <label
           id={`${selectId}-label`}
           htmlFor={selectId}
-          className="block text-[11px] font-semibold text-text-muted mb-1"
+          className="block text-xs font-semibold text-text-primary mb-1.5"
         >
           {label}
+          {required && <span className="text-rose-500 ml-1">*</span>}
         </label>
       )}
 
@@ -153,6 +157,7 @@ export default function Select({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={listboxId}
+        aria-invalid={Boolean(error)}
         aria-labelledby={label ? `${selectId}-label ${selectId}` : undefined}
         disabled={disabled}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
@@ -166,10 +171,12 @@ export default function Select({
             ? "border-border-subtle/50 text-text-muted/50 cursor-not-allowed bg-surface-subtle/40"
             : isOpen
             ? "border-primary ring-2 ring-primary/20 text-text-primary"
-            : "border-border-subtle text-text-primary hover:border-border hover:bg-surface-subtle/30 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+            : error
+            ? "border-rose-400 text-text-primary focus-visible:outline-none focus-visible:border-rose-500 focus-visible:ring-2 focus-visible:ring-rose-500/20"
+            : "border-border-subtle text-text-primary hover:border-border-strong hover:bg-surface-subtle/30 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
         } ${className}`}
       >
-        <span className="truncate font-medium">
+        <span className={`truncate font-medium ${selectedOption ? "text-text-primary" : "text-text-muted"}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
 
@@ -220,6 +227,22 @@ export default function Select({
           })}
         </div>
       )}
+
+      {reserveErrorSpace ? (
+        <div className="min-h-[18px] mt-1">
+          {error && (
+            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 leading-tight">
+              <AlertCircle size={12} className="shrink-0" />
+              <span>{error}</span>
+            </p>
+          )}
+        </div>
+      ) : error ? (
+        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 mt-1.5">
+          <AlertCircle size={12} className="shrink-0" />
+          <span>{error}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
