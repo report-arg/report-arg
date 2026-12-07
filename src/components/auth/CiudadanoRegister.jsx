@@ -20,6 +20,7 @@ import { useLocalidades } from '@/hooks/useLocalidades';
 import { FEATURE_FLAGS } from '@/utils/constants';
 import { citizenRegisterSchema } from '@/utils/schemas';
 import { authService } from '@/services/authService';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
 const INITIAL_FORM = {
   nombre: '',
@@ -51,6 +52,7 @@ export default function CiudadanoRegister() {
     handleSubmit,
     watch,
     setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(citizenRegisterSchema),
@@ -60,7 +62,12 @@ export default function CiudadanoRegister() {
 
   const provinciaSeleccionada = watch('provincia');
   const ciudadSeleccionada = watch('ciudad');
-  const { localidades, loading: loadingLocalidades } = useLocalidades(provinciaSeleccionada);
+  const {
+    localidades,
+    loading: loadingLocalidades,
+    error: localidadesError,
+    retry: retryLocalidades,
+  } = useLocalidades(provinciaSeleccionada);
 
   const localidadElegidaObj = localidades.find(
     (l) => l.value.trim().toLowerCase() === String(ciudadSeleccionada || '').trim().toLowerCase()
@@ -95,10 +102,7 @@ export default function CiudadanoRegister() {
       }, 1500);
     } catch (error) {
       setServerError(
-        error.response?.data?.error ||
-          error.response?.data?.mensaje ||
-          error.message ||
-          'Ocurrió un error al registrar tu cuenta'
+        getFriendlyAuthErrorMessage(error, 'Ocurrió un error al registrar tu cuenta.')
       );
     }
   };
@@ -176,21 +180,26 @@ export default function CiudadanoRegister() {
           ciudad={ciudadSeleccionada}
           onProvinciaChange={(val) => {
             setValue('provincia', val, { shouldValidate: true, shouldDirty: true });
-            setValue('ciudad', '', { shouldValidate: true });
+            setValue('ciudad', '', { shouldValidate: false, shouldDirty: false });
+            clearErrors('ciudad');
           }}
           onCiudadChange={(val) =>
             setValue('ciudad', val, { shouldValidate: true, shouldDirty: true })
           }
           localidades={localidades}
           loadingLocalidades={loadingLocalidades}
+          localidadesError={localidadesError}
+          onRetryLocalidades={retryLocalidades}
           ciudadLabel="Ciudad de residencia"
           errors={errors}
         />
 
         {ciudadSeleccionada && localidadElegidaObj && localidadElegidaObj.activa === false && (
-          <div className="mb-2 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
-            <strong>{ciudadSeleccionada}</strong> aún no se encuentra activa en ReportARG. Podés registrarte con tu residencia real y luego <strong>solicitar su activación</strong> o explorar otra ciudad activa como visitante.
-          </div>
+          <AuthErrorAlert variant="warning" className="mb-2">
+            <p className="leading-relaxed font-normal">
+              <strong>{ciudadSeleccionada}</strong> aún no se encuentra activa en ReportARG. Podés registrarte con tu residencia real y luego <strong>solicitar su activación</strong> o explorar otra ciudad activa como visitante.
+            </p>
+          </AuthErrorAlert>
         )}
 
         {FEATURE_FLAGS.SHOW_ZONA_FIELD && (

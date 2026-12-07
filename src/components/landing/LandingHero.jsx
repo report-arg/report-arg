@@ -17,7 +17,7 @@ const item = (delay) => ({
 
 export default function LandingHero() {
   const { data: session, status } = useSession();
-  const isAuthenticated = status === 'authenticated' && Boolean(session?.user);
+  const isAuthenticated = status === 'authenticated' && Boolean(session?.user) && !session?.error;
   const panelHref = getHomeByRole(session?.user?.role);
 
   return (

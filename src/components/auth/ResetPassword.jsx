@@ -25,6 +25,7 @@ import {
   resetPasswordConfirmSchema,
 } from '@/utils/schemas';
 import { authService } from '@/services/authService';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -60,12 +61,7 @@ export default function ResetPassword({ initialToken = '' }) {
       cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
       const code = err.response?.data?.codigo;
-      const msg =
-        err.response?.data?.error ||
-        err.response?.data?.mensaje ||
-        err.message ||
-        'Ocurrió un error al enviar el enlace.';
-      setServerError(msg);
+      setServerError(getFriendlyAuthErrorMessage(err, 'Ocurrió un error al enviar el enlace.'));
       if (code === 'EMAIL_NO_VERIFICADO') {
         setUnverifiedEmail(cleanEmail);
       }
@@ -80,7 +76,7 @@ export default function ResetPassword({ initialToken = '' }) {
       toast.success('Te reenviamos el enlace de recuperación.');
       cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
-      toast.error(err.response?.data?.error || 'No se pudo reenviar el enlace.');
+      toast.error(getFriendlyAuthErrorMessage(err, 'No se pudo reenviar el enlace.'));
     } finally {
       setIsResending(false);
     }
@@ -92,12 +88,7 @@ export default function ResetPassword({ initialToken = '' }) {
       await authService.resetPassword(token, password);
       setChanged(true);
     } catch (err) {
-      setServerError(
-        err.response?.data?.error ||
-          err.response?.data?.mensaje ||
-          err.message ||
-          'No se pudo restablecer la contraseña.'
-      );
+      setServerError(getFriendlyAuthErrorMessage(err, 'No se pudo restablecer la contraseña.'));
     }
   };
 

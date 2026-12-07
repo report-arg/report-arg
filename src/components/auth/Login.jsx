@@ -15,6 +15,7 @@ import Button from '@/components/ui/Button';
 import { loginSchema } from '@/utils/schemas';
 import { authService } from '@/services/authService';
 import { getHomeByRole } from '@/utils/authRedirect';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
 function resolvePostLoginUrl(role, rawCallbackUrl) {
   const fallback = getHomeByRole(role);
@@ -108,7 +109,10 @@ export default function Login() {
           return;
         }
 
-        const message = result?.error || 'Credenciales incorrectas';
+        const message = getFriendlyAuthErrorMessage(
+          result?.error,
+          'Correo electrónico o contraseña incorrectos.'
+        );
         setValue('password', '', { shouldValidate: false });
         setServerError(message);
         toast.error(message);
@@ -124,7 +128,7 @@ export default function Login() {
 
       setIsRedirecting(true);
       redirectTimerRef.current = setTimeout(() => {
-        router.push(targetUrl);
+        router.replace(targetUrl);
         router.refresh();
       }, 600);
     } catch {
@@ -168,15 +172,12 @@ export default function Login() {
         </p>
       </div>
 
-      {sessionNotice && (
-        <div
-          role="status"
-          className="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium flex items-start gap-2"
-        >
-          <Clock size={15} className="shrink-0 mt-0.5 text-amber-600" aria-hidden />
-          <span>{sessionNotice}</span>
-        </div>
-      )}
+      <AuthErrorAlert
+        variant="warning"
+        icon={<Clock size={15} />}
+        message={sessionNotice}
+        className="mb-5 p-3.5"
+      />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
         <Input

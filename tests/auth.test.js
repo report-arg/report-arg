@@ -8,6 +8,7 @@ import {
   resetPasswordConfirmSchema,
 } from '@/utils/schemas';
 import { getHomeByRole } from '@/utils/authRedirect';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 import VerifyEmail from '@/components/auth/VerifyEmail';
 import ResetPassword from '@/components/auth/ResetPassword';
 import Login from '@/components/auth/Login';
@@ -15,11 +16,13 @@ import { authService } from '@/services/authService';
 import { signIn } from 'next-auth/react';
 
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
 const mockRefresh = jest.fn();
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
     push: mockPush,
+    replace: mockReplace,
     refresh: mockRefresh,
   }),
 }));
@@ -235,7 +238,7 @@ describe('Auth — Schemas Zod, Redirects y Componentes (Sprint 1)', () => {
     test('muestra alerta accesible ante credenciales incorrectas', async () => {
       signIn.mockResolvedValueOnce({
         ok: false,
-        error: 'Credenciales inválidas',
+        error: 'CredentialsSignin',
       });
 
       render(<Login />);
@@ -249,8 +252,27 @@ describe('Auth — Schemas Zod, Redirects y Componentes (Sprint 1)', () => {
       fireEvent.click(screen.getByRole('button', { name: /^Ingresar$/i }));
 
       await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent(/Credenciales inválidas/i);
+        expect(screen.getByRole('alert')).toHaveTextContent(/Correo electrónico o contraseña incorrectos/i);
       });
     });
   });
+
+  describe('6. Helper getFriendlyAuthErrorMessage', () => {
+    test('traduce errores técnicos de red, JSON, NextAuth y HTTP a mensajes claros en español', () => {
+      expect(getFriendlyAuthErrorMessage('CredentialsSignin')).toMatch(/incorrectos/i);
+      expect(getFriendlyAuthErrorMessage('fetch failed')).toMatch(/conectarnos con el servidor/i);
+      expect(getFriendlyAuthErrorMessage({ message: 'Network Error' })).toMatch(/conectarnos con el servidor/i);
+      expect(getFriendlyAuthErrorMessage("Unexpected token '<', \"<html>\" is not valid JSON")).toMatch(/respuesta inesperada/i);
+      expect(
+        getFriendlyAuthErrorMessage({ message: 'Request failed with status code 503', response: { status: 503 } })
+      ).toMatch(/no está disponible/i);
+      expect(
+        getFriendlyAuthErrorMessage({ response: { status: 429, data: {} } })
+      ).toMatch(/demasiados intentos/i);
+      expect(
+        getFriendlyAuthErrorMessage({ response: { status: 400, data: { error: 'El email ya está registrado' } } })
+      ).toBe('El email ya está registrado');
+    });
+  });
 });
+

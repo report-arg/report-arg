@@ -11,6 +11,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useCooldown } from '@/hooks/useCooldown';
 import { authService } from '@/services/authService';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -128,12 +129,7 @@ export default function VerifyEmail({
         router.push('/login');
       }, 1500);
     } catch (submitError) {
-      setError(
-        submitError.response?.data?.error ||
-          submitError.response?.data?.mensaje ||
-          submitError.message ||
-          'El código ingresado no es válido.'
-      );
+      setError(getFriendlyAuthErrorMessage(submitError, 'El código ingresado no es válido.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -155,12 +151,7 @@ export default function VerifyEmail({
       toast.success('Te reenviamos un nuevo código de verificación.');
       cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (resendError) {
-      setError(
-        resendError.response?.data?.error ||
-          resendError.response?.data?.mensaje ||
-          resendError.message ||
-          'No se pudo reenviar el código.'
-      );
+      setError(getFriendlyAuthErrorMessage(resendError, 'No se pudo reenviar el código.'));
     } finally {
       setIsResending(false);
     }

@@ -1,21 +1,30 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { authService } from '@/services/authService';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
 export function useLocalidades(provincia, limit = 1500) {
   const [localidades, setLocalidades] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const retry = useCallback(() => {
+    setReloadKey((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     if (!provincia) {
       setLocalidades([]);
       setLoading(false);
+      setError('');
       return;
     }
 
     let isMounted = true;
     setLoading(true);
+    setError('');
 
     authService
       .getLocalidades({ provincia, limit })
@@ -30,8 +39,15 @@ export function useLocalidades(provincia, limit = 1500) {
           }))
         );
       })
-      .catch(() => {
-        if (isMounted) setLocalidades([]);
+      .catch((err) => {
+        if (!isMounted) return;
+        setLocalidades([]);
+        setError(
+          getFriendlyAuthErrorMessage(
+            err,
+            'No pudimos cargar las localidades de esta provincia. Intentá nuevamente.'
+          )
+        );
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -40,10 +56,9 @@ export function useLocalidades(provincia, limit = 1500) {
     return () => {
       isMounted = false;
     };
-  }, [provincia, limit]);
+  }, [provincia, limit, reloadKey]);
 
-  return { localidades, loading };
+  return { localidades, loading, error, retry };
 }
 
 export default useLocalidades;
-

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getSession } from 'next-auth/react';
+import { getSession, signOut } from 'next-auth/react';
 
 const apiClient = axios.create({
   baseURL: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api`,
@@ -12,6 +12,7 @@ const apiClient = axios.create({
 let cachedSession = null;
 let lastSessionFetch = 0;
 let pendingSessionPromise = null;
+let isHandlingUnauthorized = false;
 const SESSION_CACHE_TTL = 10000; // 10 segundos de vigencia en cliente
 
 export function clearSessionCache() {
@@ -68,7 +69,7 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
     const errorCode = error.response?.data?.codigo;
 
@@ -82,8 +83,21 @@ apiClient.interceptors.response.use(
                             currentPath.startsWith('/auth') ||
                             currentPath.startsWith('/verify') ||
                             currentPath.startsWith('/reset-password');
-        if (!isAuthRoute) {
-          window.location.href = `/login?error=SessionExpired&callbackUrl=${encodeURIComponent(currentPath)}`;
+        if (!isAuthRoute && !isHandlingUnauthorized) {
+          isHandlingUnauthorized = true;
+          try {
+            if (typeof signOut === 'function') {
+              await Promise.race([
+                signOut({ redirect: false }),
+                new Promise((resolve) => setTimeout(resolve, 600)),
+              ]);
+            }
+          } catch {
+            // Si signOut falla por red, igual forzamos la redirección a /login
+          } finally {
+            window.location.href = `/login?error=SessionExpired&callbackUrl=${encodeURIComponent(currentPath)}`;
+            isHandlingUnauthorized = false;
+          }
         }
       }
     }

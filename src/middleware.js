@@ -25,17 +25,22 @@ export async function middleware(request) {
 
   const token = await getToken({ req: request, secret });
   const { pathname } = request.nextUrl;
+  const isRefreshFailed = token?.error === "RefreshAccessTokenError";
+  const hasValidSession = Boolean(token && !isRefreshFailed);
 
-  // Rutas exclusivas para usuarios no autenticados (redirige si hay sesión activa sin error)
+  // Rutas exclusivas para usuarios no autenticados (redirige si hay sesión válida sin error)
   if (isGuestOnlyPath(pathname)) {
-    if (token && !request.nextUrl.searchParams?.has("error")) {
+    if (hasValidSession && !request.nextUrl.searchParams?.has("error")) {
       return NextResponse.redirect(new URL(getHomeByRole(token.role), request.url));
     }
     return NextResponse.next();
   }
 
-  if (!token) {
+  if (!hasValidSession) {
     const loginUrl = new URL("/login", request.url);
+    if (isRefreshFailed) {
+      loginUrl.searchParams.set("error", "SessionExpired");
+    }
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }

@@ -28,6 +28,7 @@ import { useLocalidades } from '@/hooks/useLocalidades';
 import { FEATURE_FLAGS, INSTITUTION_TYPES } from '@/utils/constants';
 import { institutionRegisterSchema } from '@/utils/schemas';
 import { authService } from '@/services/authService';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
 const INITIAL_FORM = {
   contactName: '',
@@ -70,7 +71,8 @@ export default function InstitucionRegister() {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isSubmitting },
+    clearErrors,
+    formState: { errors, isSubmitting, touchedFields },
   } = useForm({
     resolver: zodResolver(institutionRegisterSchema),
     mode: 'onTouched',
@@ -80,7 +82,12 @@ export default function InstitucionRegister() {
   const provinciaSeleccionada = watch('provincia');
   const ciudadSeleccionada = watch('ciudad');
   const tipoSeleccionado = watch('institutionType');
-  const { localidades, loading: loadingLocalidades } = useLocalidades(provinciaSeleccionada);
+  const {
+    localidades,
+    loading: loadingLocalidades,
+    error: localidadesError,
+    retry: retryLocalidades,
+  } = useLocalidades(provinciaSeleccionada);
 
   const localidadElegidaObj = localidades.find(
     (l) => l.value.trim().toLowerCase() === String(ciudadSeleccionada || '').trim().toLowerCase()
@@ -115,10 +122,7 @@ export default function InstitucionRegister() {
       }, 1500);
     } catch (submitError) {
       setServerError(
-        submitError.response?.data?.error ||
-          submitError.response?.data?.mensaje ||
-          submitError.message ||
-          'Ocurrió un error en el registro'
+        getFriendlyAuthErrorMessage(submitError, 'Ocurrió un error en el registro.')
       );
     }
   };
@@ -201,7 +205,11 @@ export default function InstitucionRegister() {
               onChange: (e) => {
                 const formatted = formatCuit(e.target.value);
                 e.target.value = formatted;
-                setValue('cuit', formatted, { shouldValidate: true });
+                const digitCount = formatted.replace(/\D/g, '').length;
+                setValue('cuit', formatted, {
+                  shouldValidate: Boolean(touchedFields.cuit || errors.cuit || digitCount === 11),
+                  shouldDirty: true,
+                });
               },
             })}
           />
@@ -253,21 +261,26 @@ export default function InstitucionRegister() {
           ciudad={ciudadSeleccionada}
           onProvinciaChange={(val) => {
             setValue('provincia', val, { shouldValidate: true, shouldDirty: true });
-            setValue('ciudad', '', { shouldValidate: true });
+            setValue('ciudad', '', { shouldValidate: false, shouldDirty: false });
+            clearErrors('ciudad');
           }}
           onCiudadChange={(val) =>
             setValue('ciudad', val, { shouldValidate: true, shouldDirty: true })
           }
           localidades={localidades}
           loadingLocalidades={loadingLocalidades}
+          localidadesError={localidadesError}
+          onRetryLocalidades={retryLocalidades}
           ciudadLabel="Ciudad de sede"
           errors={errors}
         />
 
         {ciudadSeleccionada && localidadElegidaObj && localidadElegidaObj.activa === false && (
-          <div className="mb-2 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs leading-relaxed">
-            <strong>{ciudadSeleccionada}</strong> aún no se encuentra activa en ReportARG. Podés completar el registro igualmente: tu solicitud quedará <strong>pendiente de verificación y activación administrativa</strong> antes de comenzar a operar.
-          </div>
+          <AuthErrorAlert variant="warning" className="mb-2">
+            <p className="leading-relaxed font-normal">
+              <strong>{ciudadSeleccionada}</strong> aún no se encuentra activa en ReportARG. Podés completar el registro igualmente: tu solicitud quedará <strong>pendiente de verificación y activación administrativa</strong> antes de comenzar a operar.
+            </p>
+          </AuthErrorAlert>
         )}
 
         {FEATURE_FLAGS.SHOW_ZONA_FIELD && (

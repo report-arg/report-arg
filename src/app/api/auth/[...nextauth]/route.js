@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import FacebookProvider from "next-auth/providers/facebook";
+import { getFriendlyAuthErrorMessage } from "@/utils/authErrorMessages";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 const ACCESS_TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
@@ -72,19 +73,51 @@ const authOptions = {
           return null;
         }
 
-        const response = await fetch(`${API_URL}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: credentials.email,
-            password: credentials.password,
-          }),
-        });
+        let response;
+        try {
+          response = await fetch(`${API_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: credentials.email,
+              password: credentials.password,
+            }),
+          });
+        } catch (err) {
+          throw new Error(
+            getFriendlyAuthErrorMessage(
+              err,
+              'No pudimos conectarnos con el servidor. Intentá nuevamente en unos instantes.'
+            )
+          );
+        }
 
-        const data = await response.json();
+        let data = {};
+        try {
+          data = await response.json();
+        } catch {
+          if (!response.ok) {
+            throw new Error(
+              getFriendlyAuthErrorMessage(
+                { response: { status: response.status } },
+                'El servidor devolvió una respuesta inesperada. Intentá nuevamente.'
+              )
+            );
+          }
+          throw new Error('El servidor devolvió una respuesta inesperada. Intentá nuevamente.');
+        }
 
         if (!response.ok) {
-          throw new Error(data.error || data.mensaje || 'Credenciales inválidas');
+          throw new Error(
+            getFriendlyAuthErrorMessage(
+              { response: { status: response.status, data } },
+              'Correo electrónico o contraseña incorrectos.'
+            )
+          );
+        }
+
+        if (!data?.user) {
+          throw new Error('No se pudo completar el inicio de sesión. Intentá nuevamente.');
         }
 
         return {

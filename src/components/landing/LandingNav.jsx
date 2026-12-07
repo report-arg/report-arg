@@ -12,7 +12,7 @@ import { getHomeByRole } from '@/utils/authRedirect';
 export default function LandingNav() {
   const [open, setOpen] = useState(false);
   const { data: session, status } = useSession();
-  const isAuthenticated = status === 'authenticated' && Boolean(session?.user);
+  const isAuthenticated = status === 'authenticated' && Boolean(session?.user) && !session?.error;
   const panelHref = getHomeByRole(session?.user?.role);
 
   useEffect(() => {
