@@ -85,9 +85,10 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
             <Image
               src="/logo.png"
               alt="ReportARG"
-              width={105}
-              height={36}
-              className="h-7 w-auto object-contain brightness-110"
+              width={1920}
+              height={1080}
+              style={{ width: "auto", height: "28px" }}
+              className="object-contain brightness-110"
               priority
             />
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-primary/20 text-primary-subtle border border-primary/30">

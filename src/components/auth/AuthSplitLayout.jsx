@@ -25,7 +25,15 @@ export default function AuthSplitLayout({
             transition={{ duration: 0.45, ease: EASE }}
           >
             <Link href="/" aria-label="ReportARG, volver al inicio" className="inline-flex items-center">
-              <Image src="/logo.png" alt="ReportARG" className="login-logo-img" width={250} height={60} unoptimized />
+              <Image
+                src="/logo.png"
+                alt="ReportARG"
+                className="login-logo-img"
+                width={1920}
+                height={1080}
+                style={{ width: 'auto' }}
+                unoptimized
+              />
             </Link>
           </motion.div>
 
@@ -50,7 +58,15 @@ export default function AuthSplitLayout({
           >
             <div className="login-logo-mobile">
               <Link href="/" aria-label="ReportARG, volver al inicio" className="inline-flex items-center">
-                <Image src="/logo.png" alt="ReportARG" className="login-logo-mobile-img" width={180} height={40} unoptimized />
+                <Image
+                  src="/logo.png"
+                  alt="ReportARG"
+                  className="login-logo-mobile-img"
+                  width={1920}
+                  height={1080}
+                  style={{ width: 'auto' }}
+                  unoptimized
+                />
               </Link>
               {mobileSubtitle && (
                 <p className="login-logo-mobile-subtitle">{mobileSubtitle}</p>

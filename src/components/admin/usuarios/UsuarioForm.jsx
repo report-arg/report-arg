@@ -99,8 +99,8 @@ export default function UsuarioForm() {
 
     if (!form.password) {
       errs.password = "La contraseña es obligatoria para nuevos usuarios.";
-    } else if (form.password.length < 6) {
-      errs.password = "La contraseña debe tener al menos 6 caracteres.";
+    } else if (form.password.length < 8) {
+      errs.password = "La contraseña debe tener al menos 8 caracteres.";
     }
 
     return errs;
@@ -270,7 +270,7 @@ export default function UsuarioForm() {
               name="password"
               value={form.password}
               onChange={(e) => handleInputChange("password", e.target.value)}
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               error={errors.password}
               className="text-xs"
             />

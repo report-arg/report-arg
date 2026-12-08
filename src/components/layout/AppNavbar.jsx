@@ -14,7 +14,7 @@ export default function AppNavbar({
   onMenuClick = () => {},
   showLocation = true,
   roleName = "Usuario",
-  profileLink = "/perfil",
+  profileLink = "/profile",
   notificationsLink = "/notificaciones",
 }) {
   const router = useRouter();
