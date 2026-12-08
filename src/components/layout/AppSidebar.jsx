@@ -33,7 +33,7 @@ export default function AppSidebar({
               width={1920}
               height={1080}
               style={{ objectFit: "contain", width: "125px", height: "auto" }}
-              priority
+              loading="eager"
             />
             {subtitle && (
               <p className="home-sidebar-logo-sub" style={{ marginTop: 4 }}>{subtitle}</p>

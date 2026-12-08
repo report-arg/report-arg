@@ -89,7 +89,7 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
               height={1080}
               style={{ width: "auto", height: "28px" }}
               className="object-contain brightness-110"
-              priority
+              loading="eager"
             />
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-primary/20 text-primary-subtle border border-primary/30">
               <Shield size={10} className="text-primary" /> Admin

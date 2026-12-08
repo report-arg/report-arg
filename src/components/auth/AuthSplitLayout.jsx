@@ -32,6 +32,7 @@ export default function AuthSplitLayout({
                 width={1920}
                 height={1080}
                 style={{ width: 'auto' }}
+                loading="eager"
                 unoptimized
               />
             </Link>
@@ -65,6 +66,7 @@ export default function AuthSplitLayout({
                   width={1920}
                   height={1080}
                   style={{ width: 'auto' }}
+                  loading="eager"
                   unoptimized
                 />
               </Link>
