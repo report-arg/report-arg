@@ -4,10 +4,18 @@ import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Search, X } from "lucide-react";
 import FeedCard from "@/components/feed/FeedCard";
-import { EmptyState, CategoriaDropdown, StatusDropdown } from "@/components/ui";
+import {
+  EmptyState,
+  CategoriaDropdown,
+  StatusDropdown,
+  Button,
+  FeedCardSkeleton,
+  FetchingContainer,
+  ErrorStateBanner,
+} from "@/components/ui";
 import apiClient from "@/services/apiClient";
-import { toast } from "sonner";
 import useCategorias from "@/hooks/useCategorias";
+import useDebounce from "@/hooks/useDebounce";
 import PageHeader from "@/components/layout/PageHeader";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 
@@ -20,19 +28,39 @@ export default function ExploreView() {
 
   const queryInicial = searchParams.get("q") || "";
   const catInicial = searchParams.get("categoria") ? Number(searchParams.get("categoria")) : null;
+  const tipoInicial = searchParams.get("tipo") || "todos";
+  const estadoInicial = searchParams.get("estado") || "Todos";
 
   const [busqueda, setBusqueda] = useState(queryInicial);
-  const [tipo, setTipo] = useState("todos");
-  const [estado, setEstado] = useState("Todos");
+  const debouncedBusqueda = useDebounce(busqueda, 250);
+  const [tipo, setTipo] = useState(tipoInicial);
+  const [estado, setEstado] = useState(estadoInicial);
   const [categoriaId, setCategoriaId] = useState(catInicial);
   const { categorias } = useCategorias("todas");
   const [feed, setFeed] = useState([]);
+  const [pagina, setPagina] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
 
-  const fetchExplorar = useCallback(async () => {
-    setLoading(true);
+  useEffect(() => {
+    const qs = new URLSearchParams();
+    if (debouncedBusqueda.trim()) qs.set("q", debouncedBusqueda.trim());
+    if (tipo !== "todos") qs.set("tipo", tipo);
+    if (categoriaId) qs.set("categoria", String(categoriaId));
+    if (tipo === "reclamo" && estado !== "Todos") qs.set("estado", estado);
+    const next = qs.toString();
+    router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+  }, [debouncedBusqueda, tipo, categoriaId, estado, pathname, router]);
+
+  const fetchExplorar = useCallback(async (pageToFetch = 1, append = false) => {
+    if (append) setLoadingMore(true);
+    else setLoading(true);
+    setError("");
     try {
-      const params = new URLSearchParams({ limite: 40 });
+      const params = new URLSearchParams({ limite: 15, pagina: String(pageToFetch) });
       if (idCiudadConsulta) params.set("id_ciudad", String(idCiudadConsulta));
       if (tipo !== "todos") params.set("tipo", tipo);
       if (categoriaId) params.set("categoria", categoriaId);
@@ -44,8 +72,8 @@ export default function ExploreView() {
       const data = res.data;
       if (data.ok) {
         let items = data.data || [];
-        if (busqueda.trim()) {
-          const q = busqueda.toLowerCase().trim();
+        if (debouncedBusqueda.trim()) {
+          const q = debouncedBusqueda.toLowerCase().trim();
           items = items.filter(i =>
             (i.titulo && i.titulo.toLowerCase().includes(q)) ||
             (i.descripcion && i.descripcion.toLowerCase().includes(q)) ||
@@ -54,17 +82,23 @@ export default function ExploreView() {
             (i.autorNombre && i.autorNombre.toLowerCase().includes(q))
           );
         }
-        setFeed(items);
+        setFeed(prev => (append ? [...prev, ...items] : items));
+        setPagina(Number(data.pagina || pageToFetch));
+        setTotalPaginas(Number(data.totalPaginas || 1));
+        setTotal(Number(data.total ?? items.length));
+      } else {
+        setError(data.mensaje || "No pudimos cargar las publicaciones.");
       }
     } catch {
-      toast.error("Error al cargar publicaciones en Explorar");
+      setError("Error al cargar publicaciones en Explorar. Intentá nuevamente.");
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
-  }, [tipo, estado, categoriaId, busqueda, idCiudadConsulta]);
+  }, [tipo, estado, categoriaId, debouncedBusqueda, idCiudadConsulta]);
 
   useEffect(() => {
-    fetchExplorar();
+    fetchExplorar(1, false);
   }, [fetchExplorar]);
 
   function limpiarFiltros() {
@@ -238,15 +272,10 @@ export default function ExploreView() {
 
       {/* Lista de Publicaciones */}
       <div>
-        {loading ? (
-          <div className="space-y-3.5">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="p-4 rounded-xl bg-surface border border-border-subtle animate-pulse">
-                <div className="w-1/3 h-4 bg-border-subtle rounded mb-2.5" />
-                <div className="w-full h-10 bg-surface-subtle rounded" />
-              </div>
-            ))}
-          </div>
+        {loading && feed.length === 0 ? (
+          <FeedCardSkeleton count={3} withMedia={true} />
+        ) : error ? (
+          <ErrorStateBanner message={error} onRetry={() => fetchExplorar(1, false)} />
         ) : feed.length === 0 ? (
           <EmptyState
             title={emptyTitle}
@@ -255,16 +284,30 @@ export default function ExploreView() {
             onAction={hayFiltros ? limpiarFiltros : null}
           />
         ) : (
-          <div className="space-y-3.5">
-            {feed.map((item, index) => (
-              <FeedCard
-                key={`${item.tipo}-${item.id}`}
-                item={item}
-                priorityImage={index === 0}
-                onEliminado={(id) => setFeed(prev => prev.filter(x => x.id !== id))}
-              />
-            ))}
-          </div>
+          <FetchingContainer isFetching={loading}>
+            <div className="space-y-3.5">
+              {feed.map((item, index) => (
+                <FeedCard
+                  key={`${item.tipo}-${item.id}`}
+                  item={item}
+                  priorityImage={index === 0}
+                  onEliminado={(id) => setFeed(prev => prev.filter(x => x.id !== id))}
+                />
+              ))}
+            </div>
+            {pagina < totalPaginas && !debouncedBusqueda.trim() && (
+              <div className="mt-5 flex flex-col items-center gap-1.5">
+                <Button
+                  variant="outline"
+                  size="md"
+                  loading={loadingMore}
+                  onClick={() => fetchExplorar(pagina + 1, true)}
+                >
+                  Cargar más publicaciones ({feed.length} de {total})
+                </Button>
+              </div>
+            )}
+          </FetchingContainer>
         )}
       </div>
     </div>

@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { ArrowLeft, Loader2, Tag, Hash } from "lucide-react";
+import { ArrowLeft, Tag, Hash } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
+import { FormCardSkeleton } from "@/components/ui";
 import apiClient from "@/services/apiClient";
 
 const OPCIONES_TIPO = [
@@ -98,12 +99,7 @@ export default function EditarCategoriaPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 text-text-muted gap-2 text-xs">
-        <Loader2 size={24} className="animate-spin text-primary" />
-        <span>Cargando categoría...</span>
-      </div>
-    );
+    return <FormCardSkeleton fields={4} />;
   }
 
   return (

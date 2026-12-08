@@ -12,6 +12,7 @@ import apiClient from "@/services/apiClient";
 import ReclamoVisibilityBadge from "@/components/reclamos/ReclamoVisibilityBadge";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ImageViewer from "@/components/ui/ImageViewer";
+import { ReclamoDetailSkeleton } from "@/components/ui";
 import { getCategoryIcon } from "@/components/brand/icons";
 import { formatearFecha } from "@/utils/dateFormatters";
 import { toast } from "sonner";
@@ -295,7 +296,7 @@ export default function InstitucionReclamoDetallePage() {
     setMostrarFormActualizacion(false);
   }
 
-  if (loading) return <div className="max-w-3xl mx-auto p-8 text-center text-text-muted text-sm">Cargando reclamo...</div>;
+  if (loading) return <ReclamoDetailSkeleton />;
   if (error) return (
     <div className="max-w-lg mx-auto my-10 p-6 rounded-2xl bg-red-50 border border-red-200 text-center text-red-900">
       <AlertTriangle size={36} className="mx-auto mb-2 text-red-600" />

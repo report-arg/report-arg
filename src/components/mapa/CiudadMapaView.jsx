@@ -3,17 +3,18 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { MapPin, Loader2, X } from "lucide-react";
+import { MapPin, X } from "lucide-react";
 import apiClient from "@/services/apiClient";
 
 import ReclamoStatusBadge from "@/components/reclamos/ReclamoStatusBadge";
+import { Skeleton, ErrorStateBanner } from "@/components/ui";
 import { CLAIM_STATUSES } from "@/utils/reclamoStatus";
 import PageHeader from "@/components/layout/PageHeader";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 
 const MapaReclamos = dynamic(
   () => import("./MapaReclamos"),
-  { ssr: false, loading: () => <div className="mapa-loading"><Loader2 size={24} className="spin" /> Cargando mapa…</div> }
+  { ssr: false, loading: () => <Skeleton variant="rectangular" className="h-[500px] w-full" /> }
 );
 
 const FILTROS = [
@@ -27,18 +28,28 @@ export default function CiudadMapaView() {
   const idCiudadConsulta = ciudadSeleccionada?.id || null;
   const [reclamos, setReclamos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [filtro, setFiltro] = useState("");
   const [seleccionado, setSeleccionado] = useState(null);
 
-  useEffect(() => {
+  const cargarMapa = () => {
     setLoading(true);
+    setError("");
     setSeleccionado(null);
     const query = idCiudadConsulta ? `?id_ciudad=${idCiudadConsulta}` : "";
     apiClient.get(`/reclamos/mapa${query}`)
       .then(r => r.data)
-      .then(d => { if (d.ok) setReclamos(d.data); })
-      .catch(() => { })
+      .then(d => {
+        if (d.ok) setReclamos(d.data || []);
+        else setError("No se pudieron cargar los puntos del mapa.");
+      })
+      .catch(() => setError("No se pudieron cargar los puntos del mapa."))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    cargarMapa();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idCiudadConsulta]);
 
   const visibles = filtro ? reclamos.filter(r => r.estado === filtro) : reclamos;
@@ -69,7 +80,7 @@ export default function CiudadMapaView() {
               <span className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold ${
                 isActive ? "bg-white/20 text-white" : "bg-primary-subtle text-primary"
               }`}>
-                {count}
+                {loading ? "—" : count}
               </span>
             </button>
           );
@@ -77,10 +88,12 @@ export default function CiudadMapaView() {
       </div>
 
       <div className={`grid gap-4 ${seleccionado ? "grid-cols-1 lg:grid-cols-[1fr_300px]" : "grid-cols-1"}`}>
-        <div className="relative isolate z-0 rounded-xl overflow-hidden h-[500px] border border-border-subtle shadow-xs">
+        <div className="relative isolate z-0 rounded-xl overflow-hidden h-[500px] border border-border-subtle shadow-xs bg-surface">
           {loading ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-surface text-text-muted text-sm gap-2 font-medium z-[1000]">
-              <Loader2 size={24} className="animate-spin text-primary" /> Cargando datos…
+            <Skeleton variant="rectangular" className="h-full w-full" />
+          ) : error ? (
+            <div className="h-full w-full flex items-center justify-center p-4">
+              <ErrorStateBanner message={error} onRetry={cargarMapa} className="w-full max-w-md" />
             </div>
           ) : (
             <>

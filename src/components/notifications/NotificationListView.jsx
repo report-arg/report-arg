@@ -3,12 +3,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Bell, CheckCheck, ArrowRight, Loader2 } from "lucide-react";
+import { Bell, CheckCheck, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/services/apiClient";
 import EmptyState from "@/components/ui/EmptyState";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import { NotificationListSkeleton } from "@/components/ui";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
 import { useNotifications } from "@/context/NotificationContext";
@@ -161,10 +162,7 @@ export default function NotificationListView({
       </div>
 
       {loading && notificacionesFiltradas.length === 0 ? (
-        <div className="py-16 flex flex-col items-center justify-center text-[var(--home-muted)] gap-2">
-          <Loader2 size={24} className="animate-spin text-[var(--home-primary)]" />
-          <span className="text-xs">Cargando notificaciones...</span>
-        </div>
+        <NotificationListSkeleton count={5} />
       ) : notificacionesFiltradas.length === 0 ? (
         <EmptyState
           title={

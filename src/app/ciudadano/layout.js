@@ -74,15 +74,6 @@ function CiudadanoShellContent({ children }) {
     ? [{ href: "/admin", label: "Volver al Panel Admin", icon: Shield }]
     : [];
 
-  // No renderizar /ciudadano mientras se verifica el contexto territorial o cuando corresponde redirigir a /solicitud-activacion
-  if (!isAdmin && (loadingCiudad || debeIrASolicitud)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
   const sidebar = (
     <AppSidebar
       open={sidebarOpen}
@@ -108,10 +99,25 @@ function CiudadanoShellContent({ children }) {
     <AppBottomNav tabs={navigationItems} />
   );
 
+  // Mantener siempre visible el AppShell (Sidebar + Navbar + BottomNav) y mostrar skeleton en el área de contenido
+  // mientras se verifica el contexto territorial o se redirige a /solicitud-activacion
+  const bloqueandoContenido = !isAdmin && (loadingCiudad || debeIrASolicitud);
+
   return (
     <AppShell sidebar={sidebar} navbar={navbar} bottomNav={bottomNav}>
       <CiudadanoCiudadPanel />
-      {children}
+      {bloqueandoContenido ? (
+        <div className="w-full space-y-6" aria-busy="true" aria-label="Preparando tu ciudad">
+          <div className="space-y-2">
+            <div className="h-7 w-48 rounded-lg bg-border-subtle/75 animate-pulse motion-reduce:animate-none" />
+            <div className="h-4 w-72 rounded-md bg-border-subtle/60 animate-pulse motion-reduce:animate-none" />
+          </div>
+          <div className="h-11 w-full rounded-xl bg-surface border border-border-subtle animate-pulse motion-reduce:animate-none" />
+          <div className="h-[280px] sm:h-[320px] w-full rounded-2xl bg-surface border border-border-subtle animate-pulse motion-reduce:animate-none" />
+        </div>
+      ) : (
+        children
+      )}
     </AppShell>
   );
 }

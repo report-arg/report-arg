@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { MapPin, ChevronRight, Building2, Eye, ShieldAlert, Filter, Globe, Home } from "lucide-react";
 import apiClient from "@/services/apiClient";
@@ -12,6 +12,7 @@ import ReclamoFilters from "@/components/reclamos/ReclamoFilters";
 import useCategorias from "@/hooks/useCategorias";
 import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
+import { ReclamoCardSkeleton, FetchingContainer, ErrorStateBanner } from "@/components/ui";
 import { getCategoryIcon, ReportProblemIcon } from "@/components/brand/icons";
 import { tiempoRelativo, fechaExacta } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
@@ -27,9 +28,11 @@ function getTextoTemporalCiudadano(r) {
   return `${r.estado} desde ${tiempo.toLowerCase()}`;
 }
 
-export default function MisReclamosPage() {
+function MisReclamosContent() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
   const isAdmin = session?.user?.role === "admin";
   const {
     ciudadResidencia,
@@ -41,12 +44,22 @@ export default function MisReclamosPage() {
 
   const [reclamos, setReclamos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [reloadTick, setReloadTick] = useState(0);
 
-  const [estado, setEstado] = useState("Todos");
-  const [categoria, setCategoria] = useState("Todas");
-  const [orden, setOrden] = useState("recientes");
+  const [estado, setEstado] = useState(() => searchParams.get("estado") || "Todos");
+  const [categoria, setCategoria] = useState(() => searchParams.get("categoria") || "Todas");
+  const [orden, setOrden] = useState(() => searchParams.get("orden") || "recientes");
   const [error, setError] = useState("");
   const { categorias } = useCategorias("reclamo");
+
+  useEffect(() => {
+    const qs = new URLSearchParams();
+    if (estado !== "Todos") qs.set("estado", estado);
+    if (categoria !== "Todas") qs.set("categoria", categoria);
+    if (orden !== "recientes") qs.set("orden", orden);
+    const next = qs.toString();
+    router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+  }, [estado, categoria, orden, pathname, router]);
 
   const hayFiltrosActivos = useMemo(() => {
     return estado !== "Todos" || categoria !== "Todas" || orden !== "recientes";
@@ -70,7 +83,7 @@ export default function MisReclamosPage() {
       .catch(err => { if (vigente) setError(err.response?.data?.mensaje || "No se pudieron cargar tus reclamos. Intentá nuevamente."); })
       .finally(() => { if (vigente) setLoading(false); });
     return () => { vigente = false; };
-  }, [session, status, estado, categoria, orden, isAdmin, esVisitante]);
+  }, [session, status, estado, categoria, orden, isAdmin, esVisitante, reloadTick]);
 
   if (!isAdmin && esVisitante) {
     return (
@@ -156,21 +169,16 @@ export default function MisReclamosPage() {
       />
 
       {error && (
-        <div className="mb-4 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 text-xs text-rose-700 dark:text-rose-300">
-          <p role="alert">{error}</p>
+        <div className="mb-4">
+          <ErrorStateBanner
+            message={error}
+            onRetry={() => setReloadTick((t) => t + 1)}
+          />
         </div>
       )}
 
-      {loading && (
-        <div className="space-y-3">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="p-4 rounded-2xl bg-surface border border-border-subtle animate-pulse">
-              <div className="w-1/3 h-4 bg-border-subtle rounded mb-2.5" />
-              <div className="w-2/3 h-4 bg-surface-subtle rounded mb-2.5" />
-              <div className="w-full h-3 bg-surface-subtle rounded" />
-            </div>
-          ))}
-        </div>
+      {loading && reclamos.length === 0 && (
+        <ReclamoCardSkeleton count={3} />
       )}
 
       {!loading && !error && reclamos.length === 0 && (
@@ -192,8 +200,9 @@ export default function MisReclamosPage() {
         )
       )}
 
-      {!loading && !error && reclamos.length > 0 && (
-        <div className="space-y-3">
+      {!error && reclamos.length > 0 && (
+        <FetchingContainer isFetching={loading}>
+          <div className="space-y-3">
           {reclamos.map(r => {
             const CategoryIcon = getCategoryIcon(r.categoriaCodigo || r.categoriaNombre, r.categoriaNombre);
             const fechaTooltip = fechaExacta(r.fecha_ultimo_cambio_estado || r.fecha_creacion);
@@ -294,8 +303,17 @@ export default function MisReclamosPage() {
               </Link>
             );
           })}
-        </div>
+          </div>
+        </FetchingContainer>
       )}
     </div>
+  );
+}
+
+export default function MisReclamosPage() {
+  return (
+    <Suspense fallback={<ReclamoCardSkeleton count={3} />}>
+      <MisReclamosContent />
+    </Suspense>
   );
 }

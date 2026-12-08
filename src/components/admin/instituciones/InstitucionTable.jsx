@@ -18,6 +18,7 @@ import {
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import { TableSkeleton, FetchingContainer } from "@/components/ui";
 import { useInstituciones } from "@/hooks/admin/useInstituciones";
 import { formatInstitutionType } from "@/utils/constants";
 import InstitucionAvatar from "./InstitucionAvatar";
@@ -103,12 +104,9 @@ export default function InstitucionTable() {
           </div>
         )}
 
-        {/* Loading */}
-        {loading && !error && (
-          <div className="py-20 flex flex-col items-center justify-center text-text-muted text-xs gap-2">
-            <Loader2 size={24} className="animate-spin text-primary" />
-            <span>Consultando instituciones registradas...</span>
-          </div>
+        {/* Loading inicial */}
+        {loading && !error && instituciones.length === 0 && (
+          <TableSkeleton columns={5} rows={6} />
         )}
 
         {/* Vacío */}
@@ -143,8 +141,8 @@ export default function InstitucionTable() {
         )}
 
         {/* Tabla desktop y cards mobile */}
-        {!loading && !error && instituciones.length > 0 && (
-          <>
+        {!error && instituciones.length > 0 && (
+          <FetchingContainer isFetching={loading}>
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
@@ -478,7 +476,7 @@ export default function InstitucionTable() {
                 </div>
               </div>
             )}
-          </>
+          </FetchingContainer>
         )}
       </div>
 

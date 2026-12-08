@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import Button from "@/components/ui/Button";
+import { TableSkeleton, FetchingContainer } from "@/components/ui";
 import { useDebounce } from "@/hooks/useDebounce";
 import UsuarioAvatar from "./UsuarioAvatar";
 import UsuarioFilterBar from "./UsuarioFilterBar";
@@ -303,12 +304,9 @@ export default function UsuarioTable() {
           </div>
         )}
 
-        {/* Loading */}
-        {loading && !error && (
-          <div className="py-20 flex flex-col items-center justify-center text-text-muted text-xs gap-2">
-            <Loader2 size={24} className="animate-spin text-primary" />
-            <span>Consultando usuarios del sistema...</span>
-          </div>
+        {/* Loading inicial */}
+        {loading && !error && usuarios.length === 0 && (
+          <TableSkeleton columns={5} rows={6} />
         )}
 
         {/* Vacío */}
@@ -337,8 +335,8 @@ export default function UsuarioTable() {
         )}
 
         {/* Listado de Usuarios */}
-        {!loading && !error && usuarios.length > 0 && (
-          <>
+        {!error && usuarios.length > 0 && (
+          <FetchingContainer isFetching={loading}>
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
@@ -627,7 +625,7 @@ export default function UsuarioTable() {
                 </div>
               </div>
             )}
-          </>
+          </FetchingContainer>
         )}
       </div>
 

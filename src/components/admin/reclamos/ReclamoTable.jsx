@@ -8,11 +8,11 @@ import {
   ArrowRightLeft,
   ChevronLeft,
   ChevronRight,
-  Loader2,
   Inbox,
   AlertTriangle,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
+import { TableSkeleton, FetchingContainer } from "@/components/ui";
 import ReclamoStatusBadge from "@/components/reclamos/ReclamoStatusBadge";
 import { getCategoryIcon } from "@/components/brand/icons";
 import { tiempoRelativo } from "@/utils/dateFormatters";
@@ -26,16 +26,11 @@ export default function ReclamoTable({
   onVerDetalle,
   onReasignar,
 }) {
-  if (loading) {
-    return (
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs py-20 flex flex-col items-center justify-center text-text-muted gap-3">
-        <Loader2 size={24} className="animate-spin text-primary" />
-        <p className="text-sm m-0">Cargando reclamos de la plataforma...</p>
-      </div>
-    );
+  if (loading && reclamos.length === 0) {
+    return <TableSkeleton columns={7} rows={6} />;
   }
 
-  if (reclamos.length === 0) {
+  if (!loading && reclamos.length === 0) {
     return (
       <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs py-16 px-4 text-center">
         <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center mx-auto mb-3 text-text-muted">
@@ -50,7 +45,8 @@ export default function ReclamoTable({
   }
 
   return (
-    <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
+    <FetchingContainer isFetching={loading}>
+      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
       {/* Tabla Desktop */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">
@@ -254,6 +250,7 @@ export default function ReclamoTable({
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </FetchingContainer>
   );
 }

@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
-import { CategoriaDropdown } from "@/components/ui";
+import { CategoriaDropdown, FeedCardSkeleton, ErrorStateBanner } from "@/components/ui";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import RichTextContent from "@/components/ui/RichTextContent";
 import { isRichTextEmpty, sanitizeRichText } from "@/utils/richText";
@@ -36,6 +36,7 @@ export default function ComunicadosInstitucionPage() {
   const [comunicados, setComunicados] = useState([]);
   const { categorias } = useCategorias("comunicado");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [filtroCategoria, setFiltroCategoria] = useState("todas");
 
   // Estado para Edición de Comunicado
@@ -55,12 +56,15 @@ export default function ComunicadosInstitucionPage() {
     if (status === "loading") return;
     if (!session?.user?.id) return;
 
+    setLoading(true);
+    setError("");
     apiClient.get(`/comunicados/mis-comunicados?usuario=${session.user.id}`)
       .then(r => r.data)
       .then(comData => {
-        if (comData.ok) setComunicados(comData.data);
+        if (comData.ok) setComunicados(comData.data || []);
+        else setError("No se pudieron cargar los comunicados.");
       })
-      .catch(() => { })
+      .catch(() => setError("No se pudieron cargar los comunicados. Intentá nuevamente."))
       .finally(() => setLoading(false));
   }, [session?.user?.id, status]);
 
@@ -248,7 +252,9 @@ export default function ComunicadosInstitucionPage() {
       </div>
 
       {loading ? (
-        <div className="inst-loading">Cargando comunicados...</div>
+        <FeedCardSkeleton count={3} />
+      ) : error ? (
+        <ErrorStateBanner message={error} onRetry={() => window.location.reload()} />
       ) : filtrados.length === 0 ? (
         <EmptyState
           icon={Megaphone}

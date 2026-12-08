@@ -4,10 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { CalendarDays, Download, Loader2, UsersRound } from "lucide-react";
+import { CalendarDays, Download, UsersRound } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import PageHeader from "@/components/layout/PageHeader";
-import { Select, Button } from "@/components/ui";
+import {
+  Select,
+  Button,
+  KpiGridSkeleton,
+  ChartCardSkeleton,
+  FetchingContainer,
+  ErrorStateBanner,
+} from "@/components/ui";
 import KpiCard from "@/components/informes/KpiCard";
 import StatusDonutChart from "@/components/informes/StatusDonutChart";
 import ClaimTrendChart from "@/components/informes/ClaimTrendChart";
@@ -151,12 +158,18 @@ export default function InformesInstitucionPage() {
         {informe?.periodo && <p className="mb-0 mt-3 flex items-center gap-1 text-xs text-text-muted"><CalendarDays size={14} /> Cohorte: {informe.periodo.desde} al {informe.periodo.hasta} (Argentina)</p>}
       </section>
 
-      {loading ? (
-        <div className="flex flex-col items-center py-20 text-text-muted"><Loader2 size={28} className="animate-spin text-primary" /><p className="mt-2 text-sm">Generando informe…</p></div>
+      {loading && !informe ? (
+        <div className="space-y-6" aria-busy="true" aria-label="Generando informe">
+          <KpiGridSkeleton count={5} columnsClass="grid-cols-1 sm:grid-cols-2 xl:grid-cols-5" />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <ChartCardSkeleton />
+            <ChartCardSkeleton />
+          </div>
+        </div>
       ) : error ? (
-        <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>
+        <ErrorStateBanner message={error} />
       ) : informe ? (
-        <>
+        <FetchingContainer isFetching={loading}>
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Indicadores principales">
             <KpiCard label="Reclamos recibidos" value={formatNumber(kpis.recibidos)} />
             <KpiCard label="Reclamos resueltos" value={formatNumber(kpis.resueltos)} />
@@ -180,7 +193,7 @@ export default function InformesInstitucionPage() {
               </ol>
             )}
           </section>
-        </>
+        </FetchingContainer>
       ) : null}
 
       {showPdfPreview && informe && <InformePdfPreviewModal informe={informe} institucion={session?.user?.name} exporting={exporting} onClose={() => setShowPdfPreview(false)} onDownload={downloadPdf} />}

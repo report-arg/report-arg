@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { RefreshCw } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import Button from "@/components/ui/Button";
+import { Skeleton, KpiGridSkeleton, ChartCardSkeleton } from "@/components/ui";
 import DashboardKpis from "./DashboardKpis";
 import DashboardAttentionBanner from "./DashboardAttentionBanner";
 import DashboardStatusDistribution from "./DashboardStatusDistribution";
@@ -111,28 +112,12 @@ export default function DashboardStats() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        {/* Skeleton Fila 1: 5 cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-28 rounded-2xl bg-surface border border-border-subtle p-5 animate-pulse">
-              <div className="h-4 w-24 bg-surface-subtle rounded mb-3" />
-              <div className="h-8 w-16 bg-surface-subtle rounded mb-2" />
-              <div className="h-3 w-32 bg-surface-subtle rounded" />
-            </div>
-          ))}
-        </div>
-
-        {/* Skeleton Sección Atención */}
-        <div className="h-24 rounded-2xl bg-surface border border-border-subtle p-5 animate-pulse">
-          <div className="h-4 w-40 bg-surface-subtle rounded mb-2" />
-          <div className="h-4 w-3/4 bg-surface-subtle rounded" />
-        </div>
-
-        {/* Skeleton Gráficos */}
+      <div className="space-y-6" aria-busy="true" aria-label="Cargando indicadores del dashboard">
+        <KpiGridSkeleton count={5} columnsClass="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5" />
+        <Skeleton variant="rounded" className="h-24 w-full rounded-2xl" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="h-72 rounded-2xl bg-surface border border-border-subtle p-6 animate-pulse" />
-          <div className="h-72 rounded-2xl bg-surface border border-border-subtle p-6 animate-pulse" />
+          <ChartCardSkeleton />
+          <ChartCardSkeleton />
         </div>
       </div>
     );

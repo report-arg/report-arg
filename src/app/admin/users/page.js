@@ -6,11 +6,13 @@ import { UserPlus, Users, UserCheck, UserX, Shield } from "lucide-react";
 import UsuarioTable from "@/components/admin/usuarios/UsuarioTable";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui";
 import apiClient from "@/services/apiClient";
 
 export default function UsersPage() {
   const router = useRouter();
   const [stats, setStats] = useState({ total: 0, activos: 0, inactivos: 0, admins: 0 });
+  const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -23,6 +25,9 @@ export default function UsersPage() {
       })
       .catch((error) => {
         console.error("No se pudieron cargar las estadísticas de usuarios", error);
+      })
+      .finally(() => {
+        if (isMounted) setLoadingStats(false);
       });
 
     return () => {
@@ -66,9 +71,13 @@ export default function UsersPage() {
                 <span className="text-xs font-semibold text-text-muted">{item.label}</span>
                 <Icon size={16} className={item.color} />
               </div>
-              <p className="text-2xl font-bold text-text-primary m-0">
-                {Number(item.value || 0).toLocaleString("es-AR")}
-              </p>
+              {loadingStats ? (
+                <Skeleton variant="text" className="h-8 w-14" />
+              ) : (
+                <p className="text-2xl font-bold text-text-primary m-0">
+                  {Number(item.value || 0).toLocaleString("es-AR")}
+                </p>
+              )}
             </div>
           );
         })}

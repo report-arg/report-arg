@@ -7,6 +7,7 @@ import { LogIn } from "lucide-react";
 import PublicNavbar from "@/components/layout/PublicNavbar";
 import AppNavbar from "@/components/layout/AppNavbar";
 import Button from "@/components/ui/Button";
+import { FormCardSkeleton } from "@/components/ui";
 import EstadoCiudadSolicitudView from "@/components/ciudades/EstadoCiudadSolicitudView";
 
 function SolicitudActivacionContent() {
@@ -66,13 +67,7 @@ export default function SolicitudActivacionPage() {
           session?.user ? "pt-8 sm:pt-10" : "pt-24 sm:pt-28"
         }`}
       >
-        <Suspense
-          fallback={
-            <div className="rounded-2xl bg-surface border border-border-subtle p-10 flex justify-center">
-              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-            </div>
-          }
-        >
+        <Suspense fallback={<FormCardSkeleton fields={4} />}>
           <SolicitudActivacionContent />
         </Suspense>
       </main>

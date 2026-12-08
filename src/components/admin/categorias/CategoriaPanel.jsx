@@ -15,6 +15,7 @@ import {
 import apiClient from "@/services/apiClient";
 import Button from "@/components/ui/Button";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { TableSkeleton, FetchingContainer } from "@/components/ui";
 import { getCategoryIcon } from "@/components/brand/icons";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -224,11 +225,8 @@ export default function CategoriaPanel() {
           </div>
         )}
 
-        {loading && !error && (
-          <div className="py-20 flex flex-col items-center justify-center text-text-muted text-xs gap-2">
-            <Loader2 size={24} className="animate-spin text-primary" />
-            <span>Consultando categorías...</span>
-          </div>
+        {loading && !error && categorias.length === 0 && (
+          <TableSkeleton columns={5} rows={5} hasMobileCards={false} />
         )}
 
         {!loading && !error && categorias.length === 0 && (
@@ -254,8 +252,9 @@ export default function CategoriaPanel() {
           </div>
         )}
 
-        {!loading && !error && categorias.length > 0 && (
-          <div className="overflow-x-auto">
+        {!error && categorias.length > 0 && (
+          <FetchingContainer isFetching={loading}>
+            <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
@@ -381,7 +380,8 @@ export default function CategoriaPanel() {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </FetchingContainer>
         )}
       </div>
 

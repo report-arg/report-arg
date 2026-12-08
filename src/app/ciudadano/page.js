@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowRight, ChevronRight, MapPin, Loader2 } from "lucide-react";
+import { ArrowRight, ChevronRight, MapPin } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { Skeleton, ReclamoCardSkeleton, ErrorStateBanner } from "@/components/ui";
 import { ReportProblemIcon, getCategoryIcon } from "@/components/brand/icons";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
@@ -17,12 +18,7 @@ const MapaReclamos = dynamic(
   () => import("@/components/mapa/MapaReclamos"),
   {
     ssr: false,
-    loading: () => (
-      <div className="h-full w-full flex items-center justify-center text-xs text-text-muted gap-2 bg-surface">
-        <Loader2 size={18} className="animate-spin text-primary" />
-        <span>Cargando mapa…</span>
-      </div>
-    ),
+    loading: () => <Skeleton variant="rectangular" className="h-full w-full" />,
   }
 );
 
@@ -36,57 +32,64 @@ export default function CiudadanoHomePage() {
     puedeOperarEnCiudadActual,
   } = useCiudadanoCiudad();
 
-  const [perfil, setPerfil] = useState(null);
   const [misReclamos, setMisReclamos] = useState([]);
   const [loadingReclamos, setLoadingReclamos] = useState(true);
+  const [errorReclamos, setErrorReclamos] = useState("");
   const [reclamosMapa, setReclamosMapa] = useState([]);
   const [loadingMapa, setLoadingMapa] = useState(true);
+  const [errorMapa, setErrorMapa] = useState("");
   const [tendencias, setTendencias] = useState([]);
+  const [loadingTendencias, setLoadingTendencias] = useState(true);
   const [novedadReciente, setNovedadReciente] = useState(null);
 
   const idCiudadConsulta = ciudadSeleccionada?.id || null;
 
-  // 1. Cargar perfil del ciudadano
-  useEffect(() => {
-    if (!session?.user?.id) return;
-    apiClient.get(`/auth/me`)
-      .then(r => r.data)
-      .then(d => { if (d.ok) setPerfil(d.data); })
-      .catch(() => {});
-  }, [session?.user?.id]);
-
-  // 2. Cargar reclamos personales del ciudadano
-  useEffect(() => {
+  const cargarMisReclamos = () => {
     if (!session?.user?.id) return;
     setLoadingReclamos(true);
+    setErrorReclamos("");
     apiClient.get('/reclamos/mis-reclamos')
       .then(r => r.data)
-      .then(d => { if (d.ok) setMisReclamos(d.data || []); })
-      .catch(() => {})
+      .then(d => { if (d.ok) setMisReclamos(d.data || []); else setErrorReclamos("No se pudieron cargar tus reclamos."); })
+      .catch(() => setErrorReclamos("No se pudieron cargar tus reclamos."))
       .finally(() => setLoadingReclamos(false));
-  }, [session?.user?.id]);
+  };
 
-  // 3. Cargar reclamos públicos para la preview del mapa según la ciudad seleccionada
-  useEffect(() => {
+  const cargarMapa = () => {
     setLoadingMapa(true);
+    setErrorMapa("");
     const query = idCiudadConsulta ? `?id_ciudad=${idCiudadConsulta}` : '';
     apiClient.get(`/reclamos/mapa${query}`)
       .then(r => r.data)
-      .then(d => { if (d.ok) setReclamosMapa(d.data || []); })
-      .catch(() => {})
+      .then(d => { if (d.ok) setReclamosMapa(d.data || []); else setErrorMapa("No se pudo cargar el mapa de la ciudad."); })
+      .catch(() => setErrorMapa("No se pudo cargar el mapa de la ciudad."))
       .finally(() => setLoadingMapa(false));
+  };
+
+  // 1. Cargar reclamos personales del ciudadano
+  useEffect(() => {
+    cargarMisReclamos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id]);
+
+  // 2. Cargar reclamos públicos para la preview del mapa según la ciudad seleccionada
+  useEffect(() => {
+    cargarMapa();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idCiudadConsulta]);
 
-  // 4. Cargar temas más reportados (tendencias por ciudad seleccionada)
+  // 3. Cargar temas más reportados (tendencias por ciudad seleccionada)
   useEffect(() => {
+    setLoadingTendencias(true);
     const query = idCiudadConsulta ? `?id_ciudad=${idCiudadConsulta}` : '';
     apiClient.get(`/feed/tendencias${query}`)
       .then(r => r.data)
       .then(d => { if (d.ok) setTendencias(d.data || []); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingTendencias(false));
   }, [idCiudadConsulta]);
 
-  // 5. Cargar novedad importante no leída (si existe)
+  // 4. Cargar novedad importante no leída (si existe)
   useEffect(() => {
     if (!session?.user?.id) return;
     apiClient.get('/notificaciones?filtro=no_leidas&limite=1')
@@ -102,10 +105,10 @@ export default function CiudadanoHomePage() {
   }, [session?.user?.id]);
 
   // Datos del encabezado
-  const nombreUsuario = perfil?.nombre || session?.user?.name || "Ciudadano";
+  const nombreUsuario = session?.user?.name || "Ciudadano";
   const primerNombre = nombreUsuario.split(" ")[0];
-  const ciudad = ciudadSeleccionada?.nombre || perfil?.ciudad_activa || perfil?.ciudad_declarada || null;
-  const provincia = ciudadSeleccionada?.provincia || perfil?.provincia_activa || perfil?.provincia_declarada || null;
+  const ciudad = ciudadSeleccionada?.nombre || ciudadResidencia?.nombre || null;
+  const provincia = ciudadSeleccionada?.provincia || ciudadResidencia?.provincia || null;
   const ubicacionTexto = ciudad
     ? `${ciudad}${provincia ? `, ${provincia}` : ""}`
     : "tu ciudad";
@@ -191,19 +194,25 @@ export default function CiudadanoHomePage() {
 
       {/* 3. RESUMEN PERSONAL COMPACTO (solo en ciudad de residencia activa) */}
       {!esVisitante && (
-        <div className="py-3 px-4 rounded-xl bg-surface border border-border-subtle shadow-xs flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-text-secondary">
-          <span className="font-semibold text-text-primary">
-            {conteoActivos} {conteoActivos === 1 ? "reclamo activo" : "reclamos activos"}
-          </span>
-          <span className="text-text-muted">•</span>
-          <span className={conteoNovedades > 0 ? "font-semibold text-primary" : "text-text-secondary"}>
-            {conteoNovedades} con novedades
-          </span>
-          <span className="text-text-muted">•</span>
-          <span>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{conteoResueltos}</span>{" "}
-            {conteoResueltos === 1 ? "resuelto" : "resueltos"}
-          </span>
+        <div className="py-3 px-4 rounded-xl bg-surface border border-border-subtle shadow-xs flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-text-secondary min-h-[44px]">
+          {loadingReclamos ? (
+            <Skeleton variant="text" className="h-4 w-64 max-w-full" />
+          ) : (
+            <>
+              <span className="font-semibold text-text-primary">
+                {conteoActivos} {conteoActivos === 1 ? "reclamo activo" : "reclamos activos"}
+              </span>
+              <span className="text-text-muted">•</span>
+              <span className={conteoNovedades > 0 ? "font-semibold text-primary" : "text-text-secondary"}>
+                {conteoNovedades} con novedades
+              </span>
+              <span className="text-text-muted">•</span>
+              <span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{conteoResueltos}</span>{" "}
+                {conteoResueltos === 1 ? "resuelto" : "resueltos"}
+              </span>
+            </>
+          )}
         </div>
       )}
 
@@ -228,9 +237,10 @@ export default function CiudadanoHomePage() {
 
         <div className="rounded-2xl overflow-hidden border border-border-subtle bg-surface shadow-xs h-[280px] sm:h-[320px] relative isolate z-0">
           {loadingMapa ? (
-            <div className="h-full w-full flex items-center justify-center text-xs text-text-muted gap-2">
-              <Loader2 size={18} className="animate-spin text-primary" />
-              <span>Cargando mapa…</span>
+            <Skeleton variant="rectangular" className="h-full w-full" />
+          ) : errorMapa ? (
+            <div className="h-full w-full flex items-center justify-center p-4">
+              <ErrorStateBanner message={errorMapa} onRetry={cargarMapa} className="w-full max-w-md" />
             </div>
           ) : reclamosMapa.length === 0 ? (
             <div className="h-full w-full flex flex-col items-center justify-center text-center p-6 text-text-muted">
@@ -245,7 +255,7 @@ export default function CiudadanoHomePage() {
       </section>
 
       {/* 5. TEMAS MÁS REPORTADOS */}
-      {tendencias.length > 0 && (
+      {(loadingTendencias || tendencias.length > 0) && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight m-0">
@@ -259,25 +269,33 @@ export default function CiudadanoHomePage() {
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {tendencias.map((t) => {
-              const CategoryIcon = getCategoryIcon(t.codigo || t.nombre, t.nombre);
-              const catId = t.id || t.id_categoria;
-              return (
-                <Link
-                  key={t.id || t.nombre}
-                  href={catId ? `/ciudadano/explorar?categoria=${catId}` : "/ciudadano/explorar"}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-border-subtle hover:border-primary/50 text-xs sm:text-sm font-medium text-text-secondary hover:text-primary transition-all shadow-xs group"
-                >
-                  <CategoryIcon size={15} className="text-primary shrink-0" />
-                  <span className="font-semibold text-text-primary group-hover:text-primary">{t.nombre}</span>
-                  <span className="bg-surface-subtle px-1.5 py-0.5 rounded-md text-[11px] font-bold text-text-muted">
-                    {t.total}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
+          {loadingTendencias ? (
+            <div className="flex flex-wrap items-center gap-2" aria-hidden="true">
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} variant="rounded" className="h-9 w-32 rounded-xl" />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {tendencias.map((t) => {
+                const CategoryIcon = getCategoryIcon(t.codigo || t.nombre, t.nombre);
+                const catId = t.id || t.id_categoria;
+                return (
+                  <Link
+                    key={t.id || t.nombre}
+                    href={catId ? `/ciudadano/explorar?categoria=${catId}` : "/ciudadano/explorar"}
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-border-subtle hover:border-primary/50 text-xs sm:text-sm font-medium text-text-secondary hover:text-primary transition-all shadow-xs group"
+                  >
+                    <CategoryIcon size={15} className="text-primary shrink-0" />
+                    <span className="font-semibold text-text-primary group-hover:text-primary">{t.nombre}</span>
+                    <span className="bg-surface-subtle px-1.5 py-0.5 rounded-md text-[11px] font-bold text-text-muted">
+                      {t.total}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
@@ -299,15 +317,9 @@ export default function CiudadanoHomePage() {
         </div>
 
         {loadingReclamos ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {[1, 2].map(i => (
-              <div key={i} className="p-4 rounded-xl bg-surface border border-border-subtle animate-pulse space-y-2.5">
-                <div className="h-4 w-20 bg-border-subtle rounded" />
-                <div className="h-5 w-3/4 bg-border-subtle rounded" />
-                <div className="h-3 w-40 bg-surface-subtle rounded" />
-              </div>
-            ))}
-          </div>
+          <ReclamoCardSkeleton count={2} className="grid grid-cols-1 md:grid-cols-2 gap-3.5" />
+        ) : errorReclamos ? (
+          <ErrorStateBanner message={errorReclamos} onRetry={cargarMisReclamos} />
         ) : reclamosDestacados.length === 0 ? (
           <div className="p-6 rounded-2xl bg-surface border border-border-subtle text-center">
             <p className="text-sm font-semibold text-text-secondary m-0">No tenés reclamos registrados actualmente</p>

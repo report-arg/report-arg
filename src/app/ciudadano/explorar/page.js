@@ -2,10 +2,11 @@
 
 import { Suspense } from "react";
 import ExploreView from "@/components/explorar/ExploreView";
+import { FeedCardSkeleton } from "@/components/ui";
 
 export default function ExplorarPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-text-muted">Cargando explorador…</div>}>
+    <Suspense fallback={<FeedCardSkeleton count={3} withMedia={true} />}>
       <ExploreView />
     </Suspense>
   );

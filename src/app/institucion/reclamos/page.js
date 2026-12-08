@@ -6,7 +6,8 @@ import apiClient from "@/services/apiClient";
 import EmptyState from "@/components/ui/EmptyState";
 import InstitucionReclamoTable from "@/components/reclamos/InstitucionReclamoTable";
 import InstitucionReclamoFilterBar from "@/components/reclamos/InstitucionReclamoFilterBar";
-import { Loader2, Filter, Inbox, CalendarX } from "lucide-react";
+import { TableSkeleton, FetchingContainer, ErrorStateBanner } from "@/components/ui";
+import { Filter, Inbox, CalendarX } from "lucide-react";
 import {
   esRangoFechasInvalido,
   MENSAJE_RANGO_FECHAS_INVALIDO,
@@ -370,15 +371,10 @@ function BandejaReclamos() {
           actionLabel="Limpiar fechas"
           onAction={handleLimpiarFechas}
         />
-      ) : loading ? (
-        <div className="flex flex-col items-center justify-center py-20 text-text-muted">
-          <Loader2 className="animate-spin mb-2 text-primary" size={28} />
-          <p className="text-xs font-medium">Cargando bandeja de reclamos...</p>
-        </div>
+      ) : loading && reclamos.length === 0 ? (
+        <TableSkeleton columns={6} rows={6} />
       ) : error ? (
-        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 text-xs text-rose-700 dark:text-rose-300">
-          <p role="alert">{error}</p>
-        </div>
+        <ErrorStateBanner message={error} />
       ) : reclamos.length === 0 ? (
         hayFiltrosActivos ? (
           <EmptyState
@@ -396,13 +392,15 @@ function BandejaReclamos() {
           />
         )
       ) : (
-        <InstitucionReclamoTable
-          reclamos={reclamos}
-          pagina={pagina}
-          limite={limite}
-          total={total}
-          onCambiarPagina={setPagina}
-        />
+        <FetchingContainer isFetching={loading}>
+          <InstitucionReclamoTable
+            reclamos={reclamos}
+            pagina={pagina}
+            limite={limite}
+            total={total}
+            onCambiarPagina={setPagina}
+          />
+        </FetchingContainer>
       )}
     </div>
   );
@@ -410,13 +408,7 @@ function BandejaReclamos() {
 
 export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center text-text-muted text-xs">
-          <Loader2 className="animate-spin mx-auto text-primary" size={24} />
-        </div>
-      }
-    >
+    <Suspense fallback={<TableSkeleton columns={6} rows={6} />}>
       <BandejaReclamos />
     </Suspense>
   );

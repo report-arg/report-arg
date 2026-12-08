@@ -12,6 +12,7 @@ import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import { Skeleton, KpiGridSkeleton, ReclamoCardSkeleton } from "@/components/ui";
 import EstadoCiudadSolicitudView from "@/components/ciudades/EstadoCiudadSolicitudView";
 import { useInstitucionContext } from "@/context/InstitucionContext";
 
@@ -113,8 +114,13 @@ export default function InstitucionHome() {
 
   if (loading && !perfilInstitucion) {
     return (
-      <div className="p-6 md:p-10 max-w-5xl mx-auto flex justify-center items-center h-64">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-full space-y-6" aria-busy="true" aria-label="Cargando inicio institucional">
+        <div className="space-y-2">
+          <Skeleton variant="text" className="h-7 w-56" />
+          <Skeleton variant="text" className="h-4 w-80 max-w-full" />
+        </div>
+        <KpiGridSkeleton count={3} columnsClass="grid-cols-1 sm:grid-cols-3" />
+        <ReclamoCardSkeleton count={3} />
       </div>
     );
   }

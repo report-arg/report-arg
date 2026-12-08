@@ -9,6 +9,7 @@ import { Camera, User, Mail, MapPin, Lock, LogOut, Save, X, Eye, EyeOff, ArrowLe
 import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import { FormCardSkeleton } from "@/components/ui";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PERSON_NAME_REGEX = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]+$/;
@@ -219,8 +220,11 @@ export default function ProfilePage() {
   const esInstitucion = perfil?.rol === "institucion";
 
   if (loading) return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh" }}>
-      <p style={{ color: "#888" }}>Cargando perfil...</p>
+    <div style={{ minHeight: "100vh", background: "#f4f6fb" }}>
+      <div style={{ background: "#fff", borderBottom: "1px solid #e5e9f5", padding: "14px 24px", height: 52 }} />
+      <div style={{ maxWidth: 860, margin: "32px auto", padding: "0 20px" }}>
+        <FormCardSkeleton fields={6} />
+      </div>
     </div>
   );
 

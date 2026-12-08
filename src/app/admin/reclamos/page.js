@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
+import { TableSkeleton } from "@/components/ui";
 import { RefreshCw, AlertCircle, ArrowLeft, MapPin } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import { toast } from "sonner";
@@ -479,7 +480,7 @@ function AdminReclamosContent() {
 
 export default function AdminReclamosPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-text-muted text-sm">Cargando supervisión...</div>}>
+    <Suspense fallback={<TableSkeleton columns={7} rows={6} />}>
       <AdminReclamosContent />
     </Suspense>
   );

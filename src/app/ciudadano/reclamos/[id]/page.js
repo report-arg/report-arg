@@ -18,6 +18,7 @@ import {
   Badge,
   StatusBadge,
   ImageViewer,
+  ReclamoDetailSkeleton,
 } from "@/components/ui";
 import { getCategoryIcon } from "@/components/brand/icons";
 import { formatearFecha, formatearFechaCorta, tiempoRelativo } from "@/utils/dateFormatters";
@@ -228,12 +229,7 @@ export default function ReclamoDetallePage() {
   }
 
   if (loading) {
-    return (
-      <div className="max-w-3xl mx-auto py-16 text-center text-text-muted text-sm">
-        <Loader2 size={24} className="animate-spin mx-auto mb-3 text-primary" />
-        <p>Cargando información del reclamo...</p>
-      </div>
-    );
+    return <ReclamoDetailSkeleton />;
   }
 
   if (error) {
