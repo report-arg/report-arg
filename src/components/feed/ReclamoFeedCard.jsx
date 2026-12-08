@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, Share2, Building2, Eye, Users, MessageSquare, ChevronDown, ChevronUp, Loader2, X, User } from "lucide-react";
 import ReclamoStatusBadge from "@/components/reclamos/ReclamoStatusBadge";
-import { ReportProblemIcon, getCategoryIcon } from "@/components/brand/icons";
+import { OfficialCommIcon, getCategoryIcon } from "@/components/brand/icons";
 import { tiempoRelativo, fechaExacta } from "@/utils/dateFormatters";
 import BaseFeedCard from "./BaseFeedCard";
 
@@ -349,7 +349,7 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
 
   const HeaderActions = (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary border border-border-subtle text-[10px] font-semibold shrink-0">
-      <ReportProblemIcon size={10} className="text-primary shrink-0" />
+      <OfficialCommIcon size={10} className="text-primary shrink-0" />
       <span>Reclamo</span>
     </span>
   );

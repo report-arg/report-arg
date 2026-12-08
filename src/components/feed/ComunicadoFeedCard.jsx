@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Share2, X, Building2 } from "lucide-react";
-import { OfficialCommIcon, getCategoryIcon } from "@/components/brand/icons";
+import { Share2, X, Building2, Megaphone } from "lucide-react";
+import { getCategoryIcon } from "@/components/brand/icons";
 import { fechaExacta } from "@/utils/dateFormatters";
 import { toast } from "sonner";
 import BaseFeedCard from "./BaseFeedCard";
@@ -62,7 +62,7 @@ export default function ComunicadoFeedCard({ item, priorityImage }) {
   // Identificación única y clara de Comunicado oficial en cabecera
   const HeaderActions = (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/20 text-[10px] font-semibold shrink-0">
-      <OfficialCommIcon size={10} />
+      <Megaphone size={10} />
       <span>Comunicado oficial</span>
     </span>
   );
@@ -137,7 +137,7 @@ export default function ComunicadoFeedCard({ item, priorityImage }) {
                       {item.autorNombre || "Institución Oficial"}
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/20 text-[10px] font-semibold">
-                      <OfficialCommIcon size={10} />
+                      <Megaphone size={10} />
                       <span>Oficial</span>
                     </span>
                   </div>
