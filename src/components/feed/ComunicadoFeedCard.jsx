@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Eye, Share2, X, Building2 } from "lucide-react";
+import { Share2, X, Building2 } from "lucide-react";
 import { OfficialCommIcon, getCategoryIcon } from "@/components/brand/icons";
 import { fechaExacta } from "@/utils/dateFormatters";
 import { toast } from "sonner";
@@ -68,30 +68,21 @@ export default function ComunicadoFeedCard({ item, priorityImage }) {
   );
 
   const Badges = item.categoriaNombre && (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface text-text-secondary text-[10px] font-semibold border border-border-subtle">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-subtle text-text-secondary text-[10px] font-semibold border border-border-subtle">
       <CategoryIcon size={11} className="text-primary shrink-0" />
       <span>{item.categoriaNombre}</span>
     </span>
   );
 
   const Footer = (
-    <div className="flex items-center justify-between w-full">
-      <button
-        type="button"
-        onClick={() => setModalAbierto(true)}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary hover:bg-primary-subtle transition-colors cursor-pointer"
-      >
-        <Eye size={14} />
-        <span>Ver comunicado</span>
-      </button>
-
+    <div className="flex items-center justify-end w-full">
       <button
         type="button"
         onClick={(e) => {
           e.stopPropagation();
           compartirComunicado({ titulo: item.titulo, descripcion: item.descripcion, id: item.id });
         }}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-text-secondary hover:bg-surface transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-text-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
         title="Compartir comunicado"
       >
         <Share2 size={13} />
@@ -103,7 +94,6 @@ export default function ComunicadoFeedCard({ item, priorityImage }) {
   return (
     <>
       <BaseFeedCard
-        customSurfaceClass="bg-official-surface/60 border-official-border shadow-xs hover:shadow-sm"
         avatarSrc={item.autorFoto}
         avatarFallback={iniciales(item.autorNombre)}
         title={item.autorNombre || "Institución Oficial"}
