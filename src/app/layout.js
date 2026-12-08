@@ -2,6 +2,7 @@ import { Manrope } from "next/font/google";
 import DynamicHeroProvider from "@/components/providers/DynamicHeroProvider";
 import AuthProvider from "@/components/providers/AuthProvider";
 import ThemeProvider from "@/components/providers/ThemeProvider";
+import { NotificationProvider } from "@/context/NotificationContext";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -34,10 +35,12 @@ export default function RootLayout({ children }) {
       >
         <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false} disableTransitionOnChange>
           <AuthProvider>
-            <DynamicHeroProvider>
-              {children}
-              <Toaster position="top-right" richColors />
-            </DynamicHeroProvider>
+            <NotificationProvider>
+              <DynamicHeroProvider>
+                {children}
+                <Toaster position="top-right" richColors />
+              </DynamicHeroProvider>
+            </NotificationProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>
