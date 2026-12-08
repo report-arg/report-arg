@@ -47,7 +47,7 @@ function validarPerfil(form, esInstitucion) {
   return null;
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
   const { data: session, status, update } = useSession();
   const router = useRouter();
   const fileRef = useRef(null);
@@ -138,7 +138,10 @@ export default function ProfilePage() {
     setSaving(true);
     setMsg({ type: "", text: "" });
     try {
-      const res = await apiClient.patch("/auth/me/perfil", formNormalizado);
+      // El correo es la identidad de acceso: su modificación requiere un
+      // flujo de verificación específico y no viaja en este formulario.
+      const { email: _email, ...datosActualizables } = formNormalizado;
+      const res = await apiClient.patch("/auth/me/perfil", datosActualizables);
       const data = res.data;
       if (data.ok) {
         const nombreActualizado = perfil?.rol === "institucion"
@@ -147,14 +150,14 @@ export default function ProfilePage() {
 
         setMsg({ type: "ok", text: "Perfil actualizado correctamente" });
         setForm(formNormalizado);
-        setPerfil(prev => ({ ...prev, ...formNormalizado, nombre: nombreActualizado }));
+        setPerfil(prev => ({ ...prev, ...datosActualizables, nombre: nombreActualizado }));
 
         // Actualiza la sesión que consume la barra de navegación sin requerir
         // cerrar sesión ni recargar la página.
         try {
           await update({
             name: nombreActualizado,
-            email: formNormalizado.email,
+            email: perfil?.email,
             foto: formNormalizado.foto,
           });
         } catch {
@@ -220,28 +223,28 @@ export default function ProfilePage() {
   const esInstitucion = perfil?.rol === "institucion";
 
   if (loading) return (
-    <div style={{ minHeight: "100vh", background: "#f4f6fb" }}>
-      <div style={{ background: "#fff", borderBottom: "1px solid #e5e9f5", padding: "14px 24px", height: 52 }} />
-      <div style={{ maxWidth: 860, margin: "32px auto", padding: "0 20px" }}>
+    <div style={{ minHeight: embedded ? "auto" : "100vh", background: "#f4f6fb" }}>
+      {!embedded && <div style={{ background: "#fff", borderBottom: "1px solid #e5e9f5", padding: "14px 24px", height: 52 }} />}
+      <div style={{ maxWidth: 860, margin: embedded ? "0 auto" : "32px auto", padding: "0 20px" }}>
         <FormCardSkeleton fields={6} />
       </div>
     </div>
   );
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f4f6fb", fontFamily: "'Inter', Arial, sans-serif" }}>
+    <div style={{ minHeight: embedded ? "auto" : "100vh", background: "#f4f6fb", fontFamily: "'Inter', Arial, sans-serif" }}>
 
       {/* Header */}
-      <div style={{ background: "#fff", borderBottom: "1px solid #e5e9f5", padding: "14px 24px", display: "flex", alignItems: "center", gap: 12 }}>
-        <button onClick={() => router.back()}
+      {!embedded && <div style={{ background: "#fff", borderBottom: "1px solid #e5e9f5", padding: "14px 24px", display: "flex", alignItems: "center", gap: 12 }}>
+        <button onClick={() => router.push(fallbackHref)}
           style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, color: "#2D3A8C", fontSize: 13, fontWeight: 600 }}>
           <ArrowLeft size={16} /> Volver
         </button>
         <span style={{ color: "#e5e9f5" }}>|</span>
         <span style={{ fontSize: 14, fontWeight: 600, color: "#1a1a2e" }}>Edición de Perfil</span>
-      </div>
+      </div>}
 
-      <div style={{ maxWidth: 860, margin: "32px auto", padding: "0 20px", display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ maxWidth: 860, margin: embedded ? "0 auto" : "32px auto", padding: "0 20px", display: "flex", flexDirection: "column", gap: 20 }}>
 
         {/* Tarjeta principal */}
         <div style={{ background: "#fff", border: "1px solid #e5e9f5", borderRadius: 12, padding: 32 }}>
@@ -290,7 +293,7 @@ export default function ProfilePage() {
                 <div className="profile-form-grid">
                   <FormField label={esInstitucion ? "NOMBRE DE LA INSTITUCIÓN" : "NOMBRE"} icon={<User size={14} />} value={form.nombre} onChange={v => setForm(p => ({ ...p, nombre: v }))} />
                   {!esInstitucion && <FormField label="APELLIDO" icon={<User size={14} />} value={form.apellido} onChange={v => setForm(p => ({ ...p, apellido: v }))} />}
-                  <FormField label="EMAIL" icon={<Mail size={14} />} value={form.email} onChange={v => setForm(p => ({ ...p, email: v }))} type="email" />
+                  <FormField label="EMAIL (VERIFICADO)" icon={<Mail size={14} />} value={form.email} onChange={() => {}} type="email" readOnly />
                   {esInstitucion && <FormField label="TIPO DE INSTITUCIÓN" icon={<User size={14} />} value={form.tipo} onChange={v => setForm(p => ({ ...p, tipo: v }))} />}
                   {esInstitucion && <FormField label="TELÉFONO" icon={<Mail size={14} />} value={form.telefono} onChange={v => setForm(p => ({ ...p, telefono: v }))} />}
                   <FormField

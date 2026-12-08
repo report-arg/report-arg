@@ -210,7 +210,7 @@ export default function InstitucionLayout({ children }) {
       navigation={navigationItems}
       subtitle="PORTAL INSTITUCIONAL"
       logoHref="/institucion"
-      footerLinks={[{ href: "/profile", label: "Mi Institución", icon: null }]}
+      footerLinks={[{ href: "/institucion/profile", label: "Mi Institución", icon: null }]}
     />
   );
 
@@ -219,7 +219,7 @@ export default function InstitucionLayout({ children }) {
       onMenuClick={() => setSidebarOpen(true)}
       showLocation={true}
       roleName="Institución"
-      profileLink="/profile"
+      profileLink="/institucion/profile"
       notificationsLink="/institucion/notificaciones"
     />
   );

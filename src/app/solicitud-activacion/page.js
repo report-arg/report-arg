@@ -42,7 +42,13 @@ export default function SolicitudActivacionPage() {
             showBrand={true}
             showLocation={false}
             roleName={roleName}
-            profileLink="/profile"
+            profileLink={
+              role === "institucion"
+                ? "/institucion/profile"
+                : role === "admin"
+                ? "/admin/profile"
+                : "/ciudadano/profile"
+            }
             notificationsLink={null}
           />
         </div>

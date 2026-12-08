@@ -90,7 +90,7 @@ function CiudadanoShellContent({ children }) {
       onMenuClick={() => setSidebarOpen(true)}
       showLocation={true}
       roleName={isAdmin ? "Administrador" : "Ciudadano"}
-      profileLink="/profile"
+      profileLink={isAdmin ? "/admin/profile" : "/ciudadano/profile"}
       notificationsLink={residenciaInactiva ? null : "/ciudadano/notificaciones"}
     />
   );

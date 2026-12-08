@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import ProfilePage from "@/app/profile/page";
 
-export default function AdminProfileRedirect() {
-  redirect("/profile");
+export default function AdminProfilePage() {
+  return <ProfilePage embedded fallbackHref="/admin" />;
 }

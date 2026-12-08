@@ -189,7 +189,7 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
       showLocation={false}
       showAdminShortcut={false}
       roleName="Administrador"
-      profileLink="/profile"
+      profileLink="/admin/profile"
       notificationsLink="/admin/notificaciones"
       leftContent={leftContent}
       rightContent={searchNode}
