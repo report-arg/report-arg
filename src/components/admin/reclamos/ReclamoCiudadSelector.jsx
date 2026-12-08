@@ -5,6 +5,7 @@ import { Search, MapPin, Building2, ArrowRight, AlertTriangle, FileText, CheckCi
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import { Skeleton } from "@/components/ui";
 
 export default function ReclamoCiudadSelector({
   ciudades = [],
@@ -45,8 +46,23 @@ export default function ReclamoCiudadSelector({
 
       {/* Grid responsivo de tarjetas territoriales */}
       {loading ? (
-        <div className="p-12 text-center text-text-muted text-sm bg-surface rounded-2xl border border-border-subtle">
-          Cargando catálogo territorial...
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-hidden="true">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="p-5 rounded-2xl bg-surface border border-border-subtle space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-1.5 flex-1">
+                  <Skeleton variant="text" className="h-5 w-36" />
+                  <Skeleton variant="text" className="h-3 w-24" />
+                </div>
+                <Skeleton variant="rounded" className="h-5 w-16 rounded-full" />
+              </div>
+              <Skeleton variant="rounded" className="h-10 w-full rounded-xl" />
+              <div className="flex items-center justify-between pt-1">
+                <Skeleton variant="text" className="h-3.5 w-24" />
+                <Skeleton variant="rounded" className="h-8 w-24" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : filtradas.length === 0 ? (
         <div className="p-10 text-center rounded-2xl bg-surface border border-border-subtle text-text-muted">

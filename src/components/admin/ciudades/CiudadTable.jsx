@@ -6,12 +6,12 @@ import {
   Building2,
   Users,
   FileText,
-  Loader2,
   Power,
   PowerOff,
 } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import { TableSkeleton } from "@/components/ui";
 
 export default function CiudadTable({
   ciudades = [],
@@ -38,10 +38,7 @@ export default function CiudadTable({
       </div>
 
       {loading ? (
-        <div className="py-16 flex flex-col items-center justify-center text-text-muted text-xs gap-2">
-          <Loader2 size={24} className="animate-spin text-primary" />
-          <span>Consultando datos territoriales...</span>
-        </div>
+        <TableSkeleton columns={5} rows={6} hasMobileCards={false} />
       ) : error ? (
         <div className="py-12 px-4 text-center">
           <p className="text-xs text-rose-600 font-semibold mb-3">{error}</p>

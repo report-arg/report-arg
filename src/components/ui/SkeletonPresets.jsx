@@ -273,6 +273,46 @@ export function FormCardSkeleton({ fields = 5, className = "" }) {
 }
 
 /**
+ * Skeleton para grilla de comunicados institucionales (.inst-comunicados-list).
+ * Replica exactamente la geometría de las cards en /institucion/comunicados.
+ */
+export function ComunicadoGridSkeleton({ count = 3 }) {
+  return (
+    <div className="inst-comunicados-list" aria-hidden="true">
+      {Array.from({ length: count }).map((_, idx) => (
+        <div key={idx} className="inst-com-card flex flex-col justify-between space-y-3">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Skeleton variant="rounded" className="h-5 w-20 rounded-full" />
+                <Skeleton variant="rounded" className="h-5 w-24 rounded-full" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Skeleton variant="rounded" className="h-6 w-6" />
+                <Skeleton variant="rounded" className="h-6 w-6" />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Skeleton variant="text" className="h-5 w-5/6" />
+              <Skeleton variant="text" className="h-5 w-2/3" />
+            </div>
+            <Skeleton variant="rounded" className="h-40 w-full rounded-lg" />
+            <div className="space-y-1.5">
+              <Skeleton variant="text" className="h-3.5 w-full" />
+              <Skeleton variant="text" className="h-3.5 w-4/5" />
+            </div>
+          </div>
+          <div className="pt-3 border-t border-border-subtle flex items-center justify-between">
+            <Skeleton variant="text" className="h-3.5 w-20" />
+            <Skeleton variant="text" className="h-3.5 w-12" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
  * Banner de error recuperable para reemplazar fallos silenciosos.
  */
 export function ErrorStateBanner({

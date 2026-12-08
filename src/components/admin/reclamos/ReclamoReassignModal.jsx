@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRightLeft, Loader2, AlertTriangle } from "lucide-react";
+import { ArrowRightLeft, AlertTriangle } from "lucide-react";
+import { Skeleton } from "@/components/ui";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -69,9 +70,9 @@ export default function ReclamoReassignModal({
         {/* Selector de nueva institución */}
         <div>
           {loadingInstituciones ? (
-            <div className="flex items-center gap-2 py-2 text-xs text-text-muted">
-              <Loader2 size={14} className="animate-spin text-primary" />
-              <span>Cargando instituciones elegibles...</span>
+            <div className="space-y-1.5" aria-hidden="true">
+              <Skeleton variant="text" className="h-3.5 w-44" />
+              <Skeleton variant="rounded" className="h-10 w-full" />
             </div>
           ) : institucionesElegibles.length === 0 ? (
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2">

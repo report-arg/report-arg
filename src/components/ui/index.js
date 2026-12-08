@@ -24,5 +24,6 @@ export {
   NotificationListSkeleton,
   ChartCardSkeleton,
   FormCardSkeleton,
+  ComunicadoGridSkeleton,
   ErrorStateBanner,
 } from "./SkeletonPresets";

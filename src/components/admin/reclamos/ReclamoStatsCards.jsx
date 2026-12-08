@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader2, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { Skeleton } from "@/components/ui";
 
 export default function ReclamoStatsCards({
   stats = {},
@@ -16,7 +17,7 @@ export default function ReclamoStatsCards({
       <div className="p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs">
         <p className="text-xs font-semibold text-text-muted m-0">Total Reclamos</p>
         <h3 className="text-2xl font-black text-text-primary mt-1 m-0">
-          {loading ? <Loader2 size={18} className="animate-spin text-text-muted" /> : stats.total || 0}
+          {loading ? <Skeleton variant="text" className="h-8 w-14 mt-1" /> : stats.total || 0}
         </h3>
         <p className="text-[11px] text-text-secondary mt-1 m-0">Reportes registrados</p>
       </div>
@@ -33,7 +34,7 @@ export default function ReclamoStatsCards({
       >
         <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 m-0">Pendientes</p>
         <h3 className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 m-0">
-          {loading ? <Loader2 size={18} className="animate-spin text-text-muted" /> : stats.pendientes || 0}
+          {loading ? <Skeleton variant="text" className="h-8 w-14 mt-1" /> : stats.pendientes || 0}
         </h3>
         <p className="text-[11px] text-text-secondary mt-1 m-0">
           {Number(stats.pendienteMasAntiguoDias || 0) > 0
@@ -55,7 +56,7 @@ export default function ReclamoStatsCards({
         <p className="text-xs font-semibold text-sky-700 dark:text-sky-400 m-0">En Proceso</p>
         <h3 className="text-2xl font-black text-sky-600 dark:text-sky-400 mt-1 m-0">
           {loading ? (
-            <Loader2 size={18} className="animate-spin text-text-muted" />
+            <Skeleton variant="text" className="h-8 w-14 mt-1" />
           ) : (
             (stats.enProceso || 0) + (stats.enRevision || 0)
           )}
@@ -75,7 +76,7 @@ export default function ReclamoStatsCards({
       >
         <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 m-0">Resueltos</p>
         <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 m-0">
-          {loading ? <Loader2 size={18} className="animate-spin text-text-muted" /> : stats.resueltos || 0}
+          {loading ? <Skeleton variant="text" className="h-8 w-14 mt-1" /> : stats.resueltos || 0}
         </h3>
         <p className="text-[11px] text-text-secondary mt-1 m-0">Completados con éxito</p>
       </div>
@@ -95,7 +96,7 @@ export default function ReclamoStatsCards({
           <AlertTriangle size={14} className="text-rose-500 shrink-0" />
         </div>
         <h3 className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1 m-0">
-          {loading ? <Loader2 size={18} className="animate-spin text-text-muted" /> : stats.sinAsignar || 0}
+          {loading ? <Skeleton variant="text" className="h-8 w-14 mt-1" /> : stats.sinAsignar || 0}
         </h3>
         <p className="text-[11px] text-text-secondary mt-1 m-0">Requieren reasignación</p>
       </div>

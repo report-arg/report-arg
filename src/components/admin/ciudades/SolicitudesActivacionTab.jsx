@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import apiClient from "@/services/apiClient";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import { TableSkeleton } from "@/components/ui";
 import CiudadActivarModal from "./CiudadActivarModal";
 import SolicitudActivacionDetalleModal from "./SolicitudActivacionDetalleModal";
 import { tiempoRelativo } from "@/utils/dateFormatters";
@@ -170,10 +171,7 @@ export default function SolicitudesActivacionTab({
       </div>
 
       {loading ? (
-        <div className="py-16 flex flex-col items-center justify-center text-text-muted text-xs gap-2">
-          <Loader2 size={24} className="animate-spin text-primary" />
-          <span>Consultando solicitudes de activación territorial...</span>
-        </div>
+        <TableSkeleton columns={4} rows={4} />
       ) : error ? (
         <div className="py-12 px-4 text-center space-y-3">
           <p className="text-xs text-rose-600 font-semibold m-0">{error}</p>

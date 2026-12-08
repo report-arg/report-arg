@@ -1,6 +1,7 @@
 "use client";
 
-import { Layers, CheckCircle2, PowerOff, Loader2 } from "lucide-react";
+import { Layers, CheckCircle2, PowerOff } from "lucide-react";
+import { Skeleton } from "@/components/ui";
 
 export default function CategoriaStatsCards({
   total = 0,
@@ -17,7 +18,7 @@ export default function CategoriaStatsCards({
         <div>
           <p className="text-xs font-semibold text-text-muted m-0">Total Categorías</p>
           <h3 className="text-2xl font-black text-text-primary mt-1 m-0">
-            {loading ? <Loader2 size={20} className="animate-spin text-text-muted mt-1" /> : total}
+            {loading ? <Skeleton variant="text" className="h-8 w-14 mt-1" /> : total}
           </h3>
           <p className="text-[11px] text-text-secondary mt-1 m-0">Clasificaciones del sistema</p>
         </div>
@@ -37,7 +38,7 @@ export default function CategoriaStatsCards({
         <div>
           <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 m-0">Activas</p>
           <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 m-0">
-            {loading ? <Loader2 size={20} className="animate-spin text-text-muted mt-1" /> : activas}
+            {loading ? <Skeleton variant="text" className="h-8 w-14 mt-1" /> : activas}
           </h3>
           <p className="text-[11px] text-text-secondary mt-1 m-0">Disponibles para reportes</p>
         </div>
@@ -57,7 +58,7 @@ export default function CategoriaStatsCards({
         <div>
           <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 m-0">Inactivas</p>
           <h3 className="text-2xl font-black text-amber-700 dark:text-amber-400 mt-1 m-0">
-            {loading ? <Loader2 size={20} className="animate-spin text-text-muted mt-1" /> : inactivas}
+            {loading ? <Skeleton variant="text" className="h-8 w-14 mt-1" /> : inactivas}
           </h3>
           <p className="text-[11px] text-text-secondary mt-1 m-0">Dadas de baja lógica</p>
         </div>

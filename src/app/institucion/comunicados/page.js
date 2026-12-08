@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
-import { CategoriaDropdown, FeedCardSkeleton, ErrorStateBanner } from "@/components/ui";
+import { CategoriaDropdown, ComunicadoGridSkeleton, ErrorStateBanner } from "@/components/ui";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import RichTextContent from "@/components/ui/RichTextContent";
 import { isRichTextEmpty, sanitizeRichText } from "@/utils/richText";
@@ -252,7 +252,7 @@ export default function ComunicadosInstitucionPage() {
       </div>
 
       {loading ? (
-        <FeedCardSkeleton count={3} />
+        <ComunicadoGridSkeleton count={3} />
       ) : error ? (
         <ErrorStateBanner message={error} onRetry={() => window.location.reload()} />
       ) : filtrados.length === 0 ? (
