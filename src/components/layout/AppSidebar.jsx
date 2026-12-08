@@ -30,10 +30,10 @@ export default function AppSidebar({
             <Image
               src="/logo.png"
               alt="ReportARG"
-              width={125}
-              height={42}
-              style={{ objectFit: "contain", height: "auto" }}
-              priority
+              width={1920}
+              height={1080}
+              style={{ objectFit: "contain", width: "125px", height: "auto" }}
+              loading="eager"
             />
             {subtitle && (
               <p className="home-sidebar-logo-sub" style={{ marginTop: 4 }}>{subtitle}</p>

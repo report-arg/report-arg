@@ -1,3 +1,17 @@
+export const FEATURE_FLAGS = {
+  SHOW_ZONA_FIELD: false,
+};
+
+export const INSTITUTION_TYPES = [
+  { value: 'municipio', label: 'Municipio / Gobierno Local' },
+  { value: 'hospital', label: 'Hospital / Centro de salud' },
+  { value: 'escuela', label: 'Escuela / Institución educativa' },
+  { value: 'ong', label: 'ONG / Fundación' },
+  { value: 'seguridad', label: 'Fuerza de seguridad / Emergencias' },
+  { value: 'cooperativa', label: 'Cooperativa de Servicios Públicos' },
+  { value: 'otra', label: 'Otra institución' },
+];
+
 export const PROVINCIAS_AR = [
   'Buenos Aires','Catamarca','Chaco','Chubut','Ciudad Autónoma de Buenos Aires',
   'Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja',

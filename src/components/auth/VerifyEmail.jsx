@@ -1,43 +1,58 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { authService } from '@/services/authService';
-import Image from 'next/image';
+import { MailCheck, Mail, AlertCircle, RotateCw } from 'lucide-react';
+import AuthSplitLayout from '@/components/auth/AuthSplitLayout';
+import StepIndicator from '@/components/ui/StepIndicator';
+import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import { useCooldown } from '@/hooks/useCooldown';
+import { authService } from '@/services/authService';
+import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
-export default function VerifyEmail() {
+const RESEND_COOLDOWN_SECONDS = 60;
+
+export default function VerifyEmail({
+  initialEmail = '',
+  initialType = '',
+  initialCiudadActiva = '1',
+  initialCiudad = '',
+  initialProvincia = '',
+}) {
   const [code, setCode] = useState(['', '', '', '', '', '']);
-  const [email, setEmail] = useState('');
-  const [type, setType] = useState('');
-  const [ciudadActiva, setCiudadActiva] = useState('1');
-  const [ciudadDeclarada, setCiudadDeclarada] = useState('');
-  const [provinciaDeclarada, setProvinciaDeclarada] = useState('');
-  const [verificadoCiudadInactiva, setVerificadoCiudadInactiva] = useState(false);
+  const [email, setEmail] = useState(initialEmail);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const cooldown = useCooldown();
   const inputsRef = useRef([]);
+  const redirectTimerRef = useRef(null);
   const router = useRouter();
 
+  const hasEmailParam = Boolean(initialEmail);
+  const type = initialType;
+  const ciudadActiva = initialCiudadActiva;
+  const ciudadDeclarada = initialCiudad;
+  const provinciaDeclarada = initialProvincia;
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setEmail(params.get('email') || '');
-    setType(params.get('type') || '');
-    setCiudadActiva(params.get('ciudadActiva') ?? '1');
-    setCiudadDeclarada(params.get('ciudad') || '');
-    setProvinciaDeclarada(params.get('provincia') || '');
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
   }, []);
 
   const handleChange = (event, index) => {
-    const value = event.target.value;
-    if (/[^0-9]/.test(value)) return;
-
+    const digit = event.target.value.replace(/\D/g, '').slice(-1);
     const nextCode = [...code];
-    nextCode[index] = value;
+    nextCode[index] = digit;
     setCode(nextCode);
+    if (error) setError('');
 
-    if (value && index < 5) {
+    if (digit && index < 5) {
       inputsRef.current[index + 1]?.focus();
     }
   };
@@ -45,144 +60,248 @@ export default function VerifyEmail() {
   const handleKeyDown = (event, index) => {
     if (event.key === 'Backspace' && !code[index] && index > 0) {
       inputsRef.current[index - 1]?.focus();
+    } else if (event.key === 'ArrowLeft' && index > 0) {
+      inputsRef.current[index - 1]?.focus();
+    } else if (event.key === 'ArrowRight' && index < 5) {
+      inputsRef.current[index + 1]?.focus();
     }
+  };
+
+  const handlePaste = (event) => {
+    event.preventDefault();
+    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+
+    const nextCode = ['', '', '', '', '', ''];
+    for (let i = 0; i < pasted.length; i += 1) {
+      nextCode[i] = pasted[i];
+    }
+    setCode(nextCode);
+    if (error) setError('');
+
+    const focusIndex = Math.min(pasted.length, 5);
+    inputsRef.current[focusIndex]?.focus();
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting || isRedirecting) return;
     setError('');
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError('Ingresá tu correo electrónico para verificar la cuenta.');
+      return;
+    }
 
     const finalCode = code.join('');
     if (finalCode.length < 6) {
-      setError('Ingresa los 6 dígitos completos.');
+      setError('Ingresá los 6 dígitos completos del código.');
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await authService.verifyEmail(email, finalCode);
+      await authService.verifyEmail(cleanEmail, finalCode);
 
-      if (type === 'citizen' && ciudadActiva === '0') {
-        toast.success('¡Cuenta verificada! Tu ciudad de residencia aún no se encuentra activa.');
-        setVerificadoCiudadInactiva(true);
+      setIsRedirecting(true);
+
+      if (ciudadActiva === '0') {
+        const destinoParams = new URLSearchParams();
+        if (ciudadDeclarada) destinoParams.set('ciudad', ciudadDeclarada);
+        if (provinciaDeclarada) destinoParams.set('provincia', provinciaDeclarada);
+        const rutaActivacion = destinoParams.toString()
+          ? `/solicitud-activacion?${destinoParams.toString()}`
+          : '/solicitud-activacion';
+
+        toast.success(
+          '¡Cuenta verificada! Iniciá sesión para consultar el estado de tu ciudad y solicitar su activación.'
+        );
+        redirectTimerRef.current = setTimeout(() => {
+          router.push(`/login?callbackUrl=${encodeURIComponent(rutaActivacion)}`);
+        }, 1400);
         return;
       }
 
       toast.success('¡Cuenta verificada! Ya podés iniciar sesión.');
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         router.push('/login');
       }, 1500);
     } catch (submitError) {
-      setError(submitError.response?.data?.error || submitError.message || 'El código ingresado no es válido.');
+      setError(getFriendlyAuthErrorMessage(submitError, 'El código ingresado no es válido.'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleResend = async () => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError('Ingresá tu correo electrónico para reenviar el código.');
+      return;
+    }
+    if (isResending || cooldown.isActive) return;
+
     setError('');
+    setIsResending(true);
 
     try {
-      await authService.resendVerificationCode(email);
+      await authService.resendVerificationCode(cleanEmail);
+      toast.success('Te reenviamos un nuevo código de verificación.');
+      cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (resendError) {
-      setError(resendError.response?.data?.error || resendError.message || 'No se pudo reenviar el código');
+      setError(getFriendlyAuthErrorMessage(resendError, 'No se pudo reenviar el código.'));
+    } finally {
+      setIsResending(false);
     }
   };
 
+  const esInstitucion = type === 'institution';
+
   return (
-    <div className="login-container">
-      <div className="login-left">
-        <Image src="/logo.png" alt="logo-reportarg" className="login-logo-img" width={250} height={60} unoptimized />
-        <div className="login-left-content">
-          <h1 className="login-title">Construyendo una<br />comunidad más<br />segura.</h1>
-          <p className="login-description">Únete al portal institucional para la gestión y reporte inteligente de incidentes. Tecnología al servicio del ciudadano.</p>
+    <AuthSplitLayout
+      title={
+        esInstitucion ? (
+          <>
+            Confirmá tu
+            <br />
+            correo institucional
+          </>
+        ) : (
+          <>
+            Un último paso
+            <br />
+            para activar tu cuenta
+          </>
+        )
+      }
+      description={
+        esInstitucion
+          ? 'Validá tu dirección de correo para enviar tu solicitud institucional a verificación administrativa.'
+          : 'Confirmá tu dirección de correo para empezar a reportar problemas y seguir el estado de tu comunidad.'
+      }
+      mobileSubtitle="Verificación de cuenta"
+      formClassName="login-form"
+    >
+      <StepIndicator currentStep={3} />
+
+      <div className="text-center mb-6">
+        <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary border border-official-border flex items-center justify-center mx-auto mb-4">
+          <MailCheck size={24} aria-hidden />
         </div>
-      </div>
-
-      <div className="login-right">
-        <div className="login-form login-form-register">
-          <div className="login-logo-mobile">
-            <Image src="/logo.png" alt="ReportARG" className="login-logo-mobile-img" width={180} height={40} unoptimized />
-            <p className="login-logo-mobile-subtitle">Verificación de cuenta</p>
-          </div>
-
-          <div className="login-form-header text-center">
-            <h2 className="login-form-title">Código de verificación</h2>
-            <p className="login-form-subtitle">Enviamos un código de 6 dígitos a <strong>{email || 'tu correo'}</strong></p>
-            {type === 'institution' && <p className="login-form-subtitle">Completa la verificación para continuar con el alta institucional.</p>}
-          </div>
-
-          {verificadoCiudadInactiva ? (
-            <div className="space-y-4 text-left p-5 rounded-2xl border border-amber-200 bg-amber-50/70">
-              <h3 className="text-base font-bold text-slate-900">
-                Estado de tu ciudad de residencia: {ciudadDeclarada || 'Localidad declarada'}
-                {provinciaDeclarada ? `, ${provinciaDeclarada}` : ''}
-              </h3>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Tu correo fue verificado y tu ciudad de residencia quedó asociada a tu perfil, pero actualmente no se encuentra activa en ReportARG. Podés solicitar la activación de tu localidad o iniciar sesión para continuar como visitante seleccionando otra ciudad activa.
-              </p>
-              <div className="flex flex-col gap-2.5 pt-2">
-                <Button
-                  href={`/solicitud-activacion?ciudad=${encodeURIComponent(ciudadDeclarada)}&provincia=${encodeURIComponent(provinciaDeclarada)}`}
-                  variant="primary"
-                  size="md"
-                >
-                  Solicitar activación de mi ciudad
-                </Button>
-                <Button
-                  href="/login"
-                  variant="outline"
-                  size="md"
-                >
-                  Continuar como visitante (Iniciar sesión)
-                </Button>
-              </div>
-            </div>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+          Verificá tu correo
+        </h2>
+        <p className="text-sm text-text-secondary mt-2 leading-relaxed">
+          {hasEmailParam ? (
+            <>
+              Enviamos un código de 6 dígitos a{' '}
+              <strong className="text-text-primary break-all">{email}</strong>.
+            </>
           ) : (
-          <form onSubmit={handleSubmit} noValidate>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 10, margin: '32px 0' }}>
-              {code.map((digit, index) => (
-                <input
-                  key={index}
-                  ref={(element) => { inputsRef.current[index] = element; }}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(event) => handleChange(event, index)}
-                  onKeyDown={(event) => handleKeyDown(event, index)}
-                  style={{
-                    width: 48,
-                    height: 56,
-                    textAlign: 'center',
-                    fontSize: 24,
-                    fontWeight: 600,
-                    border: '2px solid #e5e7eb',
-                    borderRadius: 12,
-                    outline: 'none',
-                    color: 'rgb(var(--azul))',
-                  }}
-                />
-              ))}
-            </div>
-
-            {error && <p className="register-error">{error}</p>}
-
-            <button type="submit" className="btn-primary" disabled={isSubmitting}>
-              {isSubmitting ? 'Verificando...' : 'Verificar correo y registrarme'}
-            </button>
-
-            <div className="text-center mt-6 text-sm text-gray-600" style={{ marginTop: 20, textAlign: 'center' }}>
-              ¿No recibiste el código?{' '}
-              <button type="button" onClick={handleResend} className="form-link" style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-                Reenviar código
-              </button>
-            </div>
-          </form>
+            'Ingresá tu correo electrónico y el código de 6 dígitos que recibiste.'
           )}
-        </div>
+        </p>
+        {esInstitucion && (
+          <p className="text-xs text-text-muted mt-1.5">
+            Completá este paso para continuar con el alta institucional.
+          </p>
+        )}
       </div>
-    </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {!hasEmailParam && (
+            <Input
+              id="verify-email"
+              type="email"
+              label="Correo electrónico"
+              required
+              placeholder="ejemplo@correo.com"
+              leftIcon={<Mail size={16} />}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError('');
+              }}
+              className="h-10"
+            />
+          )}
+
+          <div
+            className="grid grid-cols-6 gap-2 sm:gap-2.5 max-w-[360px] mx-auto pt-2"
+            onPaste={handlePaste}
+          >
+            {code.map((digit, index) => (
+              <input
+                key={index}
+                ref={(el) => {
+                  inputsRef.current[index] = el;
+                }}
+                type="text"
+                inputMode="numeric"
+                autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                aria-label={`Dígito ${index + 1} del código de verificación`}
+                maxLength={1}
+                value={digit}
+                onChange={(event) => handleChange(event, index)}
+                onKeyDown={(event) => handleKeyDown(event, index)}
+                className={`w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-bold rounded-xl border-2 bg-surface text-primary transition-all focus:outline-none focus:ring-2 ${
+                  error
+                    ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
+                    : 'border-border-subtle hover:border-border-strong focus:border-primary focus:ring-primary/20'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="min-h-[20px] flex items-center justify-center">
+            {error && (
+              <p
+                role="alert"
+                className="text-xs font-medium text-rose-600 flex items-center gap-1.5 text-center"
+              >
+                <AlertCircle size={14} className="shrink-0" />
+                <span>{error}</span>
+              </p>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            loading={isSubmitting || isRedirecting}
+            loadingText={isRedirecting ? 'Redirigiendo...' : 'Verificando...'}
+            className="py-3 text-sm"
+          >
+            Verificar cuenta
+          </Button>
+
+          <div className="pt-2 text-center space-y-2 text-xs sm:text-sm text-text-secondary">
+            <p className="flex flex-wrap items-center justify-center gap-1.5">
+              <span>¿No recibiste el código?</span>
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={isResending || cooldown.isActive}
+                className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-semibold hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline cursor-pointer"
+              >
+                {isResending && <RotateCw size={13} className="animate-spin" aria-hidden />}
+                {isResending
+                  ? 'Reenviando...'
+                  : cooldown.isActive
+                    ? `Reenviar en ${cooldown.seconds}s`
+                    : 'Reenviar código'}
+              </button>
+            </p>
+            <p>
+              <Link href="/login" className="text-text-muted hover:text-primary font-medium hover:underline">
+                Volver a iniciar sesión
+              </Link>
+            </p>
+          </div>
+        </form>
+    </AuthSplitLayout>
   );
 }

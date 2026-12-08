@@ -66,14 +66,6 @@ export const authService = {
   },
 
   /**
-   * Obtiene las provincias oficiales de Argentina
-   */
-  getProvincias: async () => {
-    const response = await apiClient.get('/ciudades/provincias');
-    return response.data;
-  },
-
-  /**
    * Obtiene localidades oficiales por provincia con estado de activación en ReportARG
    * @param {Object} params
    * @param {string} params.provincia
