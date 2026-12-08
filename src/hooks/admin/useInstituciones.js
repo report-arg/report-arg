@@ -212,13 +212,27 @@ export function useInstituciones({
       if (opciones.es_principal !== undefined) {
         payload.es_principal = Boolean(opciones.es_principal);
       }
+      if (opciones.activar_ciudad === true) {
+        payload.activar_ciudad = true;
+      }
+      if (
+        opciones.puede_gestionar_reclamos === false ||
+        opciones.puede_publicar_comunicados === false
+      ) {
+        payload.puede_gestionar_reclamos = Boolean(opciones.puede_gestionar_reclamos ?? true);
+        payload.puede_publicar_comunicados = Boolean(opciones.puede_publicar_comunicados ?? true);
+      }
 
       const hasPayload = Object.keys(payload).length > 0;
       const res = hasPayload
         ? await apiClient.put(`/admin/instituciones/${institucion.id}/verificar`, payload)
         : await apiClient.put(`/admin/instituciones/${institucion.id}/verificar`);
       if (res.data?.ok) {
-        toast.success(`Institución "${institucion.nombre}" verificada correctamente.`);
+        toast.success(
+          res.data.ciudad_activada
+            ? `Institución "${institucion.nombre}" verificada y ciudad activada correctamente.`
+            : `Institución "${institucion.nombre}" verificada correctamente.`
+        );
         if (isMountedRef.current) {
           setModalAprobar(null);
           if (modalDetalle?.id === institucion.id && res.data.data) {
@@ -227,6 +241,9 @@ export function useInstituciones({
         }
         await cargarInstituciones(pagina, debouncedBusqueda, filtroEstado, filtroCiudad);
         await cargarStats();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("admin:solicitudes-updated"));
+        }
         return true;
       } else {
         toast.error(res.data?.mensaje || "Error al verificar la institución.");
@@ -267,6 +284,9 @@ export function useInstituciones({
         }
         await cargarInstituciones(pagina, debouncedBusqueda, filtroEstado, filtroCiudad);
         await cargarStats();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("admin:solicitudes-updated"));
+        }
         return { ok: true };
       } else {
         const msg = res.data?.mensaje || "Error al rechazar la institución.";
@@ -369,6 +389,39 @@ export function useInstituciones({
     }
   };
 
+  // Acción: Actualizar operaciones habilitadas (reclamos / comunicados)
+  const actualizarOperacionesInstitucion = async (institucion, operaciones) => {
+    if (!institucion?.id) return { ok: false, error: "ID de institución inválido" };
+    setProcesandoAccion(true);
+    try {
+      const res = await apiClient.put(`/admin/instituciones/${institucion.id}/operaciones`, {
+        puede_gestionar_reclamos: Boolean(operaciones?.puede_gestionar_reclamos),
+        puede_publicar_comunicados: Boolean(operaciones?.puede_publicar_comunicados),
+      });
+      if (res.data?.ok) {
+        toast.success(res.data.mensaje || "Operaciones institucionales actualizadas correctamente.");
+        if (isMountedRef.current && modalDetalle?.id === institucion.id && res.data.data) {
+          setModalDetalle(res.data.data);
+        }
+        await cargarInstituciones(pagina, debouncedBusqueda, filtroEstado, filtroCiudad);
+        return { ok: true, data: res.data.data };
+      } else {
+        const msg = res.data?.mensaje || "No se pudieron actualizar las operaciones.";
+        toast.error(msg);
+        return { ok: false, error: msg };
+      }
+    } catch (err) {
+      const msg =
+        err.response?.data?.mensaje || "Error al actualizar las operaciones institucionales.";
+      toast.error(msg);
+      return { ok: false, error: msg };
+    } finally {
+      if (isMountedRef.current) {
+        setProcesandoAccion(false);
+      }
+    }
+  };
+
   // Acción: Designar institución como principal de su ciudad
   const designarPrincipalInstitucion = async (institucion) => {
     if (!institucion?.id) return false;
@@ -441,6 +494,7 @@ export function useInstituciones({
     rechazarInstitucion,
     cambiarEstadoInstitucion,
     actualizarCategoriasInstitucion,
+    actualizarOperacionesInstitucion,
     designarPrincipalInstitucion,
   };
 }

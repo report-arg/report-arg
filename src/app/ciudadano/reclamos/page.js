@@ -4,16 +4,18 @@ import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MapPin, ChevronRight, Building2, Eye, ShieldAlert, Filter } from "lucide-react";
+import { MapPin, ChevronRight, Building2, Eye, ShieldAlert, Filter, Globe, Home } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import StatusBadge from "@/components/ui/StatusBadge";
 import ReclamoProgress from "@/components/reclamos/ReclamoProgress";
 import ReclamoFilters from "@/components/reclamos/ReclamoFilters";
 import useCategorias from "@/hooks/useCategorias";
 import EmptyState from "@/components/ui/EmptyState";
+import Button from "@/components/ui/Button";
 import { getCategoryIcon, ReportProblemIcon } from "@/components/brand/icons";
 import { tiempoRelativo, fechaExacta } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
+import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 
 function getTextoTemporalCiudadano(r) {
   const fechaRef = r.fecha_ultimo_cambio_estado || r.fecha_creacion;
@@ -28,6 +30,14 @@ function getTextoTemporalCiudadano(r) {
 export default function MisReclamosPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const isAdmin = session?.user?.role === "admin";
+  const {
+    ciudadResidencia,
+    ciudadSeleccionada,
+    esVisitante,
+    procesando,
+    seleccionarCiudad,
+  } = useCiudadanoCiudad();
 
   const [reclamos, setReclamos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -44,6 +54,10 @@ export default function MisReclamosPage() {
 
   useEffect(() => {
     if (status === "loading" || !session?.user?.id) return;
+    if (!isAdmin && esVisitante) {
+      setLoading(false);
+      return;
+    }
     let vigente = true;
     setLoading(true);
     setError("");
@@ -56,7 +70,55 @@ export default function MisReclamosPage() {
       .catch(err => { if (vigente) setError(err.response?.data?.mensaje || "No se pudieron cargar tus reclamos. Intentá nuevamente."); })
       .finally(() => { if (vigente) setLoading(false); });
     return () => { vigente = false; };
-  }, [session, status, estado, categoria, orden]);
+  }, [session, status, estado, categoria, orden, isAdmin, esVisitante]);
+
+  if (!isAdmin && esVisitante) {
+    return (
+      <div className="w-full space-y-6">
+        <PageHeader
+          title="Mis reclamos"
+          description="Tus reclamos personales pertenecen exclusivamente a tu ciudad de residencia."
+        />
+
+        <div className="max-w-xl mx-auto rounded-2xl bg-surface border border-border-subtle shadow-xs p-6 sm:p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary border border-primary/20 flex items-center justify-center mx-auto">
+            <Globe size={22} />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-base sm:text-lg font-bold text-text-primary m-0">
+              Estás explorando {ciudadSeleccionada?.nombre || "otra ciudad"} como visitante
+            </h2>
+            <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+              {ciudadResidencia?.activa && ciudadResidencia?.id
+                ? `Para no mezclar información entre ciudades, volvé a ${ciudadResidencia.nombre} para consultar y gestionar tus reclamos.`
+                : "Tu ciudad de residencia todavía no se encuentra activa en ReportARG. Cuando sea habilitada, vas a poder crear y seguir tus reclamos aquí."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+            {ciudadResidencia?.activa && ciudadResidencia?.id ? (
+              <Button
+                variant="primary"
+                size="md"
+                loading={procesando}
+                leftIcon={<Home size={14} />}
+                onClick={() => seleccionarCiudad(ciudadResidencia.id)}
+              >
+                Volver a {ciudadResidencia.nombre} para ver mis reclamos
+              </Button>
+            ) : (
+              <Button href="/solicitud-activacion" variant="primary" size="md">
+                Ver estado de mi ciudad
+              </Button>
+            )}
+            <Button href="/ciudadano" variant="outline" size="md">
+              Seguir explorando
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   function handleLimpiarFiltros() {
     setEstado("Todos");

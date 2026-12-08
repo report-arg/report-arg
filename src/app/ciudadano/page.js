@@ -32,6 +32,7 @@ export default function CiudadanoHomePage() {
   const {
     ciudadSeleccionada,
     ciudadResidencia,
+    esVisitante,
     puedeOperarEnCiudadActual,
   } = useCiudadanoCiudad();
 
@@ -149,21 +150,23 @@ export default function CiudadanoHomePage() {
           </>
         }
         action={
-          <button
-            onClick={() => router.push("/ciudadano/reclamos/nuevo")}
-            disabled={ciudadResidencia && !ciudadResidencia.activa}
-            title={
-              ciudadResidencia && !ciudadResidencia.activa
-                ? "Tu ciudad de residencia no está activa para crear reclamos"
-                : !puedeOperarEnCiudadActual
-                ? `Se registrará en tu ciudad de residencia (${ciudadResidencia?.nombre})`
-                : "Reportar un problema en mi ciudad"
-            }
-            className="btn-primary-report shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <ReportProblemIcon size={16} />
-            <span>Reportar un problema</span>
-          </button>
+          !esVisitante ? (
+            <button
+              onClick={() => router.push("/ciudadano/reclamos/nuevo")}
+              disabled={ciudadResidencia && !ciudadResidencia.activa}
+              title={
+                ciudadResidencia && !ciudadResidencia.activa
+                  ? "Tu ciudad de residencia no está activa para crear reclamos"
+                  : !puedeOperarEnCiudadActual
+                  ? `Se registrará en tu ciudad de residencia (${ciudadResidencia?.nombre})`
+                  : "Reportar un problema en mi ciudad"
+              }
+              className="btn-primary-report shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ReportProblemIcon size={16} />
+              <span>Reportar un problema</span>
+            </button>
+          ) : null
         }
       />
 
@@ -186,21 +189,23 @@ export default function CiudadanoHomePage() {
         </div>
       )}
 
-      {/* 3. RESUMEN PERSONAL COMPACTO */}
-      <div className="py-3 px-4 rounded-xl bg-surface border border-border-subtle shadow-xs flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-text-secondary">
-        <span className="font-semibold text-text-primary">
-          {conteoActivos} {conteoActivos === 1 ? "reclamo activo" : "reclamos activos"}
-        </span>
-        <span className="text-text-muted">•</span>
-        <span className={conteoNovedades > 0 ? "font-semibold text-primary" : "text-text-secondary"}>
-          {conteoNovedades} con novedades
-        </span>
-        <span className="text-text-muted">•</span>
-        <span>
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">{conteoResueltos}</span>{" "}
-          {conteoResueltos === 1 ? "resuelto" : "resueltos"}
-        </span>
-      </div>
+      {/* 3. RESUMEN PERSONAL COMPACTO (solo en ciudad de residencia activa) */}
+      {!esVisitante && (
+        <div className="py-3 px-4 rounded-xl bg-surface border border-border-subtle shadow-xs flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-text-secondary">
+          <span className="font-semibold text-text-primary">
+            {conteoActivos} {conteoActivos === 1 ? "reclamo activo" : "reclamos activos"}
+          </span>
+          <span className="text-text-muted">•</span>
+          <span className={conteoNovedades > 0 ? "font-semibold text-primary" : "text-text-secondary"}>
+            {conteoNovedades} con novedades
+          </span>
+          <span className="text-text-muted">•</span>
+          <span>
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">{conteoResueltos}</span>{" "}
+            {conteoResueltos === 1 ? "resuelto" : "resueltos"}
+          </span>
+        </div>
+      )}
 
       {/* 4. QUÉ ESTÁ PASANDO CERCA (PREVIEW DEL MAPA) */}
       <section className="space-y-3">
@@ -276,7 +281,8 @@ export default function CiudadanoHomePage() {
         </section>
       )}
 
-      {/* 6. TUS RECLAMOS (MÁXIMO 2 COMPACTOS) */}
+      {/* 6. TUS RECLAMOS (solo en ciudad de residencia activa; en visitante no se mezclan) */}
+      {!esVisitante && (
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight m-0">
@@ -362,6 +368,7 @@ export default function CiudadanoHomePage() {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

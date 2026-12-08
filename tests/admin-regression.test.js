@@ -103,7 +103,7 @@ describe("ADMIN-01 - Pruebas de Regresión y Flujos Funcionales (Etapa 3)", () =
       fireEvent.click(btnVerificar);
 
       // Confirmar en el modal
-      expect(screen.getByText(/¿Verificar institución\?/i)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Verificar institución/i })).toBeInTheDocument();
       const btnConfirmar = screen.getByRole("button", { name: "Verificar institución" });
       fireEvent.click(btnConfirmar);
 
@@ -136,15 +136,16 @@ describe("ADMIN-01 - Pruebas de Regresión y Flujos Funcionales (Etapa 3)", () =
 
       expect(screen.getByText(/Rechazar solicitud institucional/i)).toBeInTheDocument();
 
-      // Intentar confirmar sin motivo -> muestra validación
+      // Sin motivo el botón confirmar permanece deshabilitado
       const btnConfirmar = screen.getByRole("button", { name: "Confirmar rechazo" });
+      expect(btnConfirmar).toBeDisabled();
       fireEvent.click(btnConfirmar);
-      expect(screen.getByText(/El motivo de rechazo es obligatorio/i)).toBeInTheDocument();
       expect(apiClient.put).not.toHaveBeenCalled();
 
-      // Ingresar motivo y confirmar
+      // Ingresar motivo -> habilita botón y permite confirmar
       const textarea = screen.getByPlaceholderText(/Ej\. La documentación adjunta/i);
       fireEvent.change(textarea, { target: { value: "Falta personería jurídica" } });
+      expect(btnConfirmar).not.toBeDisabled();
       fireEvent.click(btnConfirmar);
 
       await waitFor(() => {

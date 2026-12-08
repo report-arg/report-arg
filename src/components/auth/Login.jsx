@@ -14,6 +14,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { loginSchema } from '@/utils/schemas';
 import { authService } from '@/services/authService';
+import { clearSessionCache } from '@/services/apiClient';
 import { getHomeByRole } from '@/utils/authRedirect';
 import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
@@ -68,6 +69,7 @@ export default function Login() {
     setCallbackUrl(cb);
 
     if (err === 'SessionExpired') {
+      clearSessionCache();
       setSessionNotice('Tu sesión expiró o fue cerrada. Volvé a iniciar sesión para continuar.');
     } else if (err) {
       setServerError('No se pudo completar el inicio de sesión. Intentá nuevamente.');
@@ -119,12 +121,33 @@ export default function Login() {
         return;
       }
 
+      clearSessionCache();
       toast.success('Inicio de sesión exitoso');
 
       const { getSession } = await import('next-auth/react');
       const session = await getSession();
       const role = session?.user?.role || 'ciudadano';
-      const targetUrl = resolvePostLoginUrl(role, callbackUrl);
+      const ciudadInactivaAlIngresar =
+        (role === 'ciudadano' || role === 'institucion') &&
+        session?.user?.ciudadActiva === false;
+
+      // Limpiar cualquier ciudad visitante previa en sessionStorage al iniciar sesión
+      if (typeof window !== 'undefined') {
+        try {
+          const keys = [];
+          for (let i = 0; i < window.sessionStorage.length; i += 1) {
+            const k = window.sessionStorage.key(i);
+            if (k && k.startsWith('reportarg_ciudad_contexto_')) keys.push(k);
+          }
+          keys.forEach((k) => window.sessionStorage.removeItem(k));
+        } catch {
+          // Ignorar errores de sessionStorage
+        }
+      }
+
+      const targetUrl = ciudadInactivaAlIngresar
+        ? (callbackUrl.startsWith('/solicitud-activacion') ? callbackUrl : '/solicitud-activacion')
+        : resolvePostLoginUrl(role, callbackUrl);
 
       setIsRedirecting(true);
       redirectTimerRef.current = setTimeout(() => {

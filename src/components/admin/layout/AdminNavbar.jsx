@@ -1,16 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
 import {
-  Menu,
   Search,
-  Globe,
-  User,
-  LogOut,
-  ChevronDown,
   X,
   Loader2,
   FileText,
@@ -22,7 +15,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import useDebounce from "@/hooks/useDebounce";
-import NotificationBell from "@/components/notifications/NotificationBell";
+import AppNavbar from "@/components/layout/AppNavbar";
 
 const SECTION_TITLES = {
   "/admin": "Dashboard General",
@@ -37,10 +30,14 @@ const SECTION_TITLES = {
   "/admin/notificaciones": "Notificaciones",
 };
 
+/**
+ * Barra superior del panel de administración.
+ * Reutiliza AppNavbar (y NotificationBell con SSE) para mantener identidad visual uniforme
+ * en toda la aplicación, sumando el título contextual de sección y la búsqueda global.
+ */
 export default function AdminNavbar({ onOpenSidebar = () => {} }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const { data: session } = useSession();
+  const pathname = usePathname() || "/admin";
 
   // Búsqueda global
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,26 +47,18 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef(null);
 
-  // Menú de perfil
-  const [profileOpen, setProfileOpen] = useState(false);
-  const profileRef = useRef(null);
-
-  // Determinar título contextual
   const currentTitle =
     SECTION_TITLES[pathname] ||
     (pathname.startsWith("/admin/users/") ? "Detalle de Usuario" : "Panel de Administración");
 
-  // Cerrar paneles al hacer clic fuera
   useEffect(() => {
     function handleClickOutside(e) {
       if (searchRef.current && !searchRef.current.contains(e.target)) setSearchOpen(false);
-      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Búsqueda con debounce hook reutilizable
   useEffect(() => {
     const term = debouncedQuery.trim();
     if (!term) {
@@ -101,185 +90,109 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
     };
   }, [debouncedQuery]);
 
-  return (
-    <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-4 sm:px-6 lg:px-8">
-      {/* Lado izquierdo: Hamburguesa + Título contextual */}
-      <div className="flex items-center gap-3 min-w-0">
-        <button
-          onClick={onOpenSidebar}
-          className="md:hidden p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
-          aria-label="Abrir menú de navegación"
-        >
-          <Menu size={20} />
-        </button>
+  const leftContent = (
+    <div className="min-w-0 leading-tight">
+      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-300/80 m-0 hidden sm:block">
+        Panel de Administración
+      </p>
+      <h2 className="text-sm font-bold text-white m-0 truncate">
+        {currentTitle}
+      </h2>
+    </div>
+  );
 
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted m-0 hidden sm:block">
-            Panel de Administración
-          </p>
-          <h2 className="text-sm sm:base font-bold text-text-primary m-0 truncate">
-            {currentTitle}
-          </h2>
-        </div>
-      </div>
-
-      {/* Lado derecho: Buscador global + Ver Comunidad + Notificaciones + Perfil */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Buscador global con dropdown */}
-        <div ref={searchRef} className="relative hidden md:block w-56 lg:w-72">
-          <div className="relative flex items-center">
-            <Search size={15} className="absolute left-3 text-text-muted pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => searchQuery.trim() && setSearchOpen(true)}
-              placeholder="Buscar usuarios, reclamos, ciudades..."
-              className="w-full text-xs py-2 pl-9 pr-7 rounded-xl bg-surface-subtle border border-border-subtle focus:bg-surface focus:border-primary text-text-primary placeholder:text-text-muted outline-hidden transition-all"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 text-text-muted hover:text-text-primary cursor-pointer"
-                aria-label="Limpiar búsqueda"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          {/* Resultados de búsqueda flotantes */}
-          {searchOpen && (
-            <div className="absolute top-full mt-1.5 left-0 right-0 bg-surface rounded-xl border border-border-subtle shadow-md z-50 max-h-80 overflow-y-auto p-1.5">
-              {searchLoading ? (
-                <div className="flex items-center justify-center py-6 text-text-muted text-xs gap-2">
-                  <Loader2 size={15} className="animate-spin text-primary" />
-                  <span>Buscando...</span>
-                </div>
-              ) : searchResults.length === 0 ? (
-                <p className="py-4 text-center text-xs text-text-muted m-0">
-                  No se encontraron resultados para &quot;{debouncedQuery}&quot;
-                </p>
-              ) : (
-                <div className="space-y-1">
-                  {searchResults.map((item, idx) => {
-                    const iconMap = {
-                      Usuario: UsersIcon,
-                      Reporte: FileText,
-                      Categoría: Tag,
-                      Institución: Building2,
-                      Ciudad: MapPin,
-                    };
-                    const ItemIcon = iconMap[item.tipo] || FileText;
-
-                    return (
-                      <button
-                        key={`${item.tipo}-${idx}`}
-                        onClick={() => {
-                          setSearchOpen(false);
-                          setSearchQuery("");
-                          router.push(item.href || "/admin");
-                        }}
-                        className="w-full text-left p-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center justify-between gap-2 cursor-pointer group"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="p-1.5 rounded-md bg-surface-subtle text-text-muted group-hover:text-primary group-hover:bg-primary/10 transition-colors shrink-0">
-                            <ItemIcon size={13} />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-text-primary truncate m-0 group-hover:text-primary transition-colors">
-                              {item.label}
-                            </p>
-                            <p className="text-[10px] text-text-muted truncate m-0">
-                              {item.tipo} · {item.sub}
-                            </p>
-                          </div>
-                        </div>
-                        <ArrowRight size={12} className="text-text-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Campanita de notificaciones sincronizada vía SSE */}
-        <NotificationBell
-          notificationsLink="/admin/notificaciones"
-          buttonClassName="p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer relative"
+  const searchNode = (
+    <div ref={searchRef} className="relative hidden md:block w-56 lg:w-72">
+      <div className="relative flex items-center">
+        <Search size={14} className="absolute left-3 text-slate-300 pointer-events-none" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onFocus={() => searchQuery.trim() && setSearchOpen(true)}
+          placeholder="Buscar usuarios, reclamos, ciudades..."
+          className="w-full text-xs py-2 pl-9 pr-7 rounded-xl bg-white/10 border border-white/15 focus:bg-white/15 focus:border-blue-400 text-white placeholder:text-slate-300 outline-hidden transition-all"
         />
-
-        {/* Menú de Perfil */}
-        <div ref={profileRef} className="relative">
+        {searchQuery && (
           <button
-            onClick={() => setProfileOpen((prev) => !prev)}
-            className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-surface-subtle transition-colors cursor-pointer"
-            aria-label="Menú de perfil"
+            type="button"
+            onClick={() => setSearchQuery("")}
+            className="absolute right-2.5 text-slate-300 hover:text-white cursor-pointer"
+            aria-label="Limpiar búsqueda"
           >
-            <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 text-primary font-bold text-xs flex items-center justify-center shrink-0">
-              {session?.user?.name
-                ? session.user.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()
-                : "AD"}
-            </div>
-            <ChevronDown size={14} className="text-text-muted hidden sm:block" />
+            <X size={13} />
           </button>
+        )}
+      </div>
 
-          {/* Dropdown de perfil */}
-          {profileOpen && (
-            <div className="absolute right-0 top-full mt-2 w-56 bg-surface rounded-2xl border border-border-subtle shadow-lg z-50 p-2">
-              <div className="px-3 py-2 border-b border-border-subtle mb-1">
-                <p className="text-xs font-bold text-text-primary m-0 truncate">
-                  {session?.user?.name || "Administrador"}
-                </p>
-                <p className="text-[10px] text-text-muted m-0 truncate">
-                  {session?.user?.email || "admin@reportarg.gob.ar"}
-                </p>
-                <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary/10 text-primary">
-                  Rol: Administrador
-                </span>
-              </div>
+      {searchOpen && (
+        <div className="absolute top-full mt-2 left-0 right-0 bg-surface rounded-xl border border-border-subtle shadow-lg z-50 max-h-80 overflow-y-auto p-1.5">
+          {searchLoading ? (
+            <div className="flex items-center justify-center py-6 text-text-muted text-xs gap-2">
+              <Loader2 size={15} className="animate-spin text-primary" />
+              <span>Buscando...</span>
+            </div>
+          ) : searchResults.length === 0 ? (
+            <p className="py-4 text-center text-xs text-text-muted m-0">
+              No se encontraron resultados para &quot;{debouncedQuery}&quot;
+            </p>
+          ) : (
+            <div className="space-y-1">
+              {searchResults.map((item, idx) => {
+                const iconMap = {
+                  Usuario: UsersIcon,
+                  Reporte: FileText,
+                  Categoría: Tag,
+                  Institución: Building2,
+                  Ciudad: MapPin,
+                };
+                const ItemIcon = iconMap[item.tipo] || FileText;
 
-              <Link
-                href="/profile"
-                onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-text-primary hover:bg-surface-subtle transition-colors no-underline cursor-pointer"
-              >
-                <User size={14} className="text-text-muted" />
-                Mi Perfil
-              </Link>
-
-              <Link
-                href="/ciudadano"
-                onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-text-primary hover:bg-surface-subtle transition-colors no-underline cursor-pointer"
-              >
-                <Globe size={14} className="text-text-muted" />
-                Ir a la Comunidad
-              </Link>
-
-              <div className="border-t border-border-subtle my-1" />
-
-              <button
-                onClick={async () => {
-                  await signOut({ redirect: false });
-                  window.location.href = "/login";
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:dark:bg-rose-950/20 transition-colors cursor-pointer"
-              >
-                <LogOut size={14} />
-                Cerrar Sesión
-              </button>
+                return (
+                  <button
+                    key={`${item.tipo}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setSearchQuery("");
+                      router.push(item.href || "/admin");
+                    }}
+                    className="w-full text-left p-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center justify-between gap-2 cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="p-1.5 rounded-md bg-surface-subtle text-text-muted group-hover:text-primary group-hover:bg-primary/10 transition-colors shrink-0">
+                        <ItemIcon size={13} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-text-primary truncate m-0 group-hover:text-primary transition-colors">
+                          {item.label}
+                        </p>
+                        <p className="text-[10px] text-text-muted truncate m-0">
+                          {item.tipo} · {item.sub}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight size={12} className="text-text-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
-      </div>
-    </header>
+      )}
+    </div>
+  );
+
+  return (
+    <AppNavbar
+      onMenuClick={onOpenSidebar}
+      showLocation={false}
+      showAdminShortcut={false}
+      roleName="Administrador"
+      profileLink="/profile"
+      notificationsLink="/admin/notificaciones"
+      leftContent={leftContent}
+      rightContent={searchNode}
+    />
   );
 }

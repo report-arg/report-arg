@@ -3,16 +3,38 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { Bell, MapPin, ChevronDown, Settings, LogOut, Menu, Sun, Moon, Shield } from "lucide-react";
-import { useTheme } from "next-themes";
+import { MapPin, ChevronDown, Settings, LogOut, Menu, Shield, Globe } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import Image from "next/image";
+import Link from "next/link";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 
+function limpiarContextoTemporalSesion() {
+  if (typeof window === "undefined") return;
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < window.sessionStorage.length; i += 1) {
+      const k = window.sessionStorage.key(i);
+      if (k && (k.startsWith("reportarg_ciudad_contexto_") || k === "reportarg_inst_perfil")) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => window.sessionStorage.removeItem(k));
+  } catch {
+    // Ignorar errores de acceso a sessionStorage
+  }
+}
+
 export default function AppNavbar({
   onMenuClick = () => {},
+  showMenuButton = true,
+  showBrand = false,
   showLocation = true,
+  showAdminShortcut = true,
+  leftContent = null,
+  rightContent = null,
+  notificationsNode = null,
   roleName = "Usuario",
   profileLink = "/profile",
   notificationsLink = "/notificaciones",
@@ -23,10 +45,6 @@ export default function AppNavbar({
 
   const [perfil, setPerfil] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!session?.user?.id) return;
@@ -72,19 +90,40 @@ export default function AppNavbar({
     : (provincia || null);
 
   return (
-    <header className="home-navbar">
-      {/* Hamburger — solo mobile */}
-      <button className="home-hamburger" onClick={onMenuClick} aria-label="Abrir menú">
-        <Menu size={22} />
-      </button>
+    <header className="home-navbar w-full">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        {/* Hamburger — solo mobile cuando hay sidebar */}
+        {showMenuButton && (
+          <button className="home-hamburger shrink-0" onClick={onMenuClick} aria-label="Abrir menú">
+            <Menu size={22} />
+          </button>
+        )}
 
-      <div className="home-navbar-search opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto invisible">
-        {/* Espacio reservado para buscador en el futuro */}
+        {leftContent ? (
+          <div className="min-w-0 flex-1">{leftContent}</div>
+        ) : showBrand ? (
+          <Link href="/" className="inline-flex items-center shrink-0" aria-label="ReportARG, inicio">
+            <Image
+              src="/logo.png"
+              alt="ReportARG"
+              width={1920}
+              height={1080}
+              style={{ objectFit: "contain", width: "125px", height: "auto" }}
+              loading="eager"
+            />
+          </Link>
+        ) : (
+          <div className="home-navbar-search opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto invisible">
+            {/* Espacio reservado para buscador en el futuro */}
+          </div>
+        )}
       </div>
 
-      <div className="home-navbar-right">
-        {/* Botón destacado Volver al Admin si es Administrador */}
-        {isAdmin && (
+      <div className="home-navbar-right shrink-0">
+        {rightContent}
+
+        {/* Botón destacado Volver al Admin si es Administrador fuera de /admin */}
+        {isAdmin && showAdminShortcut && (
           <button
             onClick={() => router.push("/admin")}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover shadow-xs transition-colors cursor-pointer"
@@ -101,30 +140,31 @@ export default function AppNavbar({
             <button
               type="button"
               onClick={() => setModalAbierto(true)}
-              className="home-location-badge hidden sm:flex cursor-pointer hover:opacity-90 transition-opacity"
+              className="home-location-badge flex cursor-pointer hover:opacity-90 transition-opacity"
               title={isAdmin ? "Cambiar ciudad activa para operar en la comunidad" : "Cambiar ciudad consultada o gestionar ciudades de interés"}
             >
-              <MapPin size={14} className="pin-icon" />
-              <span>{ubicacionTexto}</span>
+              <MapPin size={14} className="pin-icon shrink-0" />
+              <span className="sm:hidden truncate">{ciudad || ubicacionTexto}</span>
+              <span className="hidden sm:inline">{ubicacionTexto}</span>
               {esVisitante && (
-                <span className="ml-1 px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold">
+                <span className="hidden sm:inline ml-1 px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold">
                   Visitante
                 </span>
               )}
-              <ChevronDown size={12} className="ml-0.5 opacity-80" />
+              <ChevronDown size={12} className="ml-0.5 opacity-80 shrink-0" />
             </button>
           ) : (
             <div className="home-location-badge hidden sm:flex" title="Ubicación">
-              <MapPin size={14} className="pin-icon" />
-              <span>{ubicacionTexto}</span>
+              <MapPin size={14} className="pin-icon shrink-0" />
+              <span className="truncate">{ubicacionTexto}</span>
             </div>
           )
         )}
 
-        {/* Notificaciones funcionales con badge y dropdown (HU-22) */}
-        {notificationsLink && (
+        {/* Notificaciones (personalizadas o estándar con NotificationBell) */}
+        {notificationsNode || (notificationsLink && (
           <NotificationBell notificationsLink={notificationsLink} />
-        )}
+        ))}
 
         {/* Dropdown de perfil */}
         <div ref={profileRef} style={{ position: "relative" }}>
@@ -165,7 +205,7 @@ export default function AppNavbar({
               </div>
 
               <div className="home-profile-dropdown-body">
-                {isAdmin && (
+                {isAdmin && showAdminShortcut && (
                   <button
                     onClick={() => { setProfileOpen(false); router.push("/admin"); }}
                     className="home-profile-dropdown-item"
@@ -173,6 +213,16 @@ export default function AppNavbar({
                   >
                     <Shield size={15} />
                     Panel de Administración
+                  </button>
+                )}
+
+                {isAdmin && !showAdminShortcut && (
+                  <button
+                    onClick={() => { setProfileOpen(false); router.push("/ciudadano"); }}
+                    className="home-profile-dropdown-item"
+                  >
+                    <Globe size={15} style={{ color: "var(--home-primary)" }} />
+                    Ir a la Comunidad
                   </button>
                 )}
 
@@ -190,6 +240,7 @@ export default function AppNavbar({
 
                 <button
                   onClick={async () => {
+                    limpiarContextoTemporalSesion();
                     await signOut({ redirect: false });
                     window.location.href = "/login";
                   }}

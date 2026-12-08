@@ -149,7 +149,11 @@ export default function CiudadesPage() {
   // Handlers para abrir modales
   const abrirModalActivar = (ciudad) => {
     const elegibles = Array.isArray(ciudad.instituciones_elegibles) ? ciudad.instituciones_elegibles : [];
-    const defaultInst = ciudad.id_institucion_principal || (elegibles.length > 0 ? String(elegibles[0].id) : "");
+    const postulante = elegibles.find((inst) => inst.postula_principal);
+    const defaultInst =
+      ciudad.id_institucion_principal ||
+      (postulante ? String(postulante.id) : "") ||
+      (elegibles.length > 0 ? String(elegibles[0].id) : "");
     setInstPrincipalSeleccionada(defaultInst ? String(defaultInst) : "");
     setModalActivar(ciudad);
   };
@@ -185,6 +189,9 @@ export default function CiudadesPage() {
         toast.success(res.data.mensaje || `La ciudad ${modalActivar.nombre} fue activada correctamente.`);
         setModalActivar(null);
         await cargarCiudades();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("admin:solicitudes-updated"));
+        }
       }
     } catch (err) {
       toast.error(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Inbox,
@@ -13,8 +13,9 @@ import {
   Eye,
   Clock,
   Globe2,
-  Layers,
+  Star,
 } from "lucide-react";
+import apiClient from "@/services/apiClient";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
@@ -23,6 +24,7 @@ import InstitucionAvatar from "@/components/admin/instituciones/InstitucionAvata
 import InstitucionDetailModal from "@/components/admin/instituciones/InstitucionDetailModal";
 import InstitucionApproveModal from "@/components/admin/instituciones/InstitucionApproveModal";
 import InstitucionRejectModal from "@/components/admin/instituciones/InstitucionRejectModal";
+import SolicitudesActivacionTab from "@/components/admin/ciudades/SolicitudesActivacionTab";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 
 const TABS_SOLICITUDES = [
@@ -36,15 +38,33 @@ const TABS_SOLICITUDES = [
     label: "Activación de Ciudades",
     icon: Globe2,
   },
-  {
-    key: "operaciones",
-    label: "Operaciones y Categorías",
-    icon: Layers,
-  },
 ];
 
 export default function SolicitudesPage() {
   const [tabActiva, setTabActiva] = useState("instituciones");
+  const [ciudadesStats, setCiudadesStats] = useState({
+    ciudades_pendientes: 0,
+    ciudades_aprobadas: 0,
+    pendientes: 0,
+  });
+  const [refreshCiudadesKey, setRefreshCiudadesKey] = useState(0);
+
+  const cargarStatsCiudades = useCallback(async () => {
+    try {
+      const res = await apiClient.get(
+        "/admin/ciudades/solicitudes-activacion?estado=pendiente&agrupado=1"
+      );
+      if (res.data?.ok && res.data.stats) {
+        setCiudadesStats(res.data.stats);
+      }
+    } catch {
+      // Error silencioso en contador inicial de pestaña secundaria
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarStatsCiudades();
+  }, [cargarStatsCiudades, refreshCiudadesKey]);
 
   const {
     instituciones: solicitudes,
@@ -66,6 +86,7 @@ export default function SolicitudesPage() {
     verificarInstitucion,
     rechazarInstitucion,
     actualizarCategoriasInstitucion,
+    actualizarOperacionesInstitucion,
   } = useInstituciones({
     filtroInicialEstado: "pendiente",
     fetchStats: true,
@@ -88,6 +109,7 @@ export default function SolicitudesPage() {
               onClick={() => {
                 cargarStats();
                 cargarInstituciones();
+                setRefreshCiudadesKey((k) => k + 1);
               }}
               variant="outline"
               size="sm"
@@ -125,6 +147,18 @@ export default function SolicitudesPage() {
                   }`}
                 >
                   {stats.pendientes}
+                </span>
+              )}
+              {tab.key === "ciudades" &&
+                Number(ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes ?? 0) > 0 && (
+                <span
+                  className={`ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    isActiva
+                      ? "bg-white/20 text-white"
+                      : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                  }`}
+                >
+                  {ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes}
                 </span>
               )}
             </Button>
@@ -249,9 +283,16 @@ export default function SolicitudesPage() {
                               nombre={inst.nombre}
                               size="md"
                             />
-                            <p className="font-bold text-text-primary m-0 truncate">
-                              {inst.nombre}
-                            </p>
+                            <div className="min-w-0 space-y-1">
+                              <p className="font-bold text-text-primary m-0 truncate">
+                                {inst.nombre}
+                              </p>
+                              {inst.postula_principal && (
+                                <Badge variant="primary" size="sm" icon={<Star size={10} />}>
+                                  Postula a principal
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                         </td>
 
@@ -334,69 +375,51 @@ export default function SolicitudesPage() {
 
       {/* Pestaña 2: Activación / Reactivación de Ciudades */}
       {tabActiva === "ciudades" && (
-        <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-8 sm:p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
-            <Globe2 size={24} />
-          </div>
-          <h3 className="text-sm font-bold text-text-primary m-0">
-            Solicitudes de Activación y Reactivación de Ciudades
-          </h3>
-          <p className="text-xs text-text-muted max-w-md mx-auto m-0 leading-relaxed">
-            No hay solicitudes territoriales pendientes en esta bandeja. La habilitación o
-            desactivación operativa de ciudades requiere contar con una institución principal
-            verificada y activa en la localidad.
-          </p>
-          <div className="pt-2">
-            <Link href="/admin/ciudades">
-              <Button variant="outline" size="sm" leftIcon={<Globe2 size={14} />}>
-                Ir a Gestión de Ciudades
-              </Button>
-            </Link>
-          </div>
-        </div>
+        <SolicitudesActivacionTab
+          refreshKey={refreshCiudadesKey}
+          onStatsChange={setCiudadesStats}
+          onVerificarInstitucion={(inst) => setModalAprobar(inst)}
+          onCiudadActivada={() => {
+            cargarStats();
+            cargarInstituciones();
+          }}
+        />
       )}
 
-      {/* Pestaña 3: Operaciones y Categorías */}
-      {tabActiva === "operaciones" && (
-        <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-8 sm:p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted mx-auto">
-            <Layers size={24} />
-          </div>
-          <h3 className="text-sm font-bold text-text-primary m-0">
-            Solicitudes de Ampliación de Categorías y Operaciones
-          </h3>
-          <p className="text-xs text-text-muted max-w-md mx-auto m-0 leading-relaxed">
-            No hay solicitudes de ampliación de alcance pendientes en este momento. Podés
-            configurar de forma directa las categorías operativas autorizadas de cualquier
-            institución verificada desde su ficha de detalle.
-          </p>
-          <div className="pt-2">
-            <Link href="/admin/institutions">
-              <Button variant="outline" size="sm" leftIcon={<Building2 size={14} />}>
-                Configurar categorías en Instituciones
-              </Button>
-            </Link>
-          </div>
-        </div>
-      )}
-
-      {/* Modales Compartidos */}
+      {/* Modales Compartidos (exclusivos, sin superposición) */}
       <InstitucionDetailModal
         isOpen={Boolean(modalDetalle)}
         onClose={() => setModalDetalle(null)}
         institucion={modalDetalle}
         categoriasGlobales={categoriasGlobales}
-        onAprobar={(inst) => setModalAprobar(inst)}
-        onRechazar={(inst) => setModalRechazar(inst)}
+        onAprobar={(inst) => {
+          setModalDetalle(null);
+          setModalAprobar(inst);
+        }}
+        onRechazar={(inst) => {
+          setModalDetalle(null);
+          setModalRechazar(inst);
+        }}
         onActualizarCategorias={actualizarCategoriasInstitucion}
+        onActualizarOperaciones={actualizarOperacionesInstitucion}
         procesando={procesandoAccion}
       />
 
       <InstitucionApproveModal
         isOpen={Boolean(modalAprobar)}
         onClose={() => setModalAprobar(null)}
-        onConfirm={() => verificarInstitucion(modalAprobar)}
+        onConfirm={async (opciones) => {
+          const ok = await verificarInstitucion(modalAprobar, opciones);
+          if (ok) {
+            setRefreshCiudadesKey((k) => k + 1);
+          }
+        }}
+        onVerDetalle={(inst) => {
+          setModalAprobar(null);
+          setModalDetalle(inst);
+        }}
         institucion={modalAprobar}
+        categoriasGlobales={categoriasGlobales}
         loading={procesandoAccion}
       />
 
@@ -404,6 +427,10 @@ export default function SolicitudesPage() {
         isOpen={Boolean(modalRechazar)}
         onClose={() => setModalRechazar(null)}
         onConfirm={(motivo) => rechazarInstitucion(modalRechazar, motivo)}
+        onVerDetalle={(inst) => {
+          setModalRechazar(null);
+          setModalDetalle(inst);
+        }}
         institucion={modalRechazar}
         loading={procesandoAccion}
       />

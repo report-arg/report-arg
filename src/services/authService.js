@@ -115,4 +115,30 @@ export const authService = {
     const response = await apiClient.post('/auth/me/contexto-ciudad', { id_ciudad: Number(idCiudad) });
     return response.data;
   },
+
+  /**
+   * Consulta el estado confiable de una ciudad y/o solicitud de activación desde el backend
+   * @param {Object} [params]
+   * @param {string} [params.ciudad]
+   * @param {string} [params.provincia]
+   */
+  getEstadoActivacionCiudad: async ({ ciudad, provincia } = {}) => {
+    const query = new URLSearchParams();
+    if (ciudad) query.set('ciudad', ciudad);
+    if (provincia) query.set('provincia', provincia);
+    const qs = query.toString();
+    const response = await apiClient.get(
+      qs ? `/ciudades/solicitudes-activacion/estado?${qs}` : '/ciudades/solicitudes-activacion/estado'
+    );
+    return response.data;
+  },
+
+  /**
+   * Envía una solicitud real de activación o reactivación de ciudad al backend
+   * @param {Object} payload
+   */
+  solicitarActivacionCiudad: async (payload) => {
+    const response = await apiClient.post('/ciudades/solicitudes-activacion', payload);
+    return response.data;
+  },
 };

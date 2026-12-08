@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import apiClient from "@/services/apiClient";
 import Link from "next/link";
-import { Clock, AlertTriangle, CheckCircle, Search, FileText } from "lucide-react";
+import { Clock, AlertTriangle, Search, FileText, MapPin, Star, Tag, Megaphone, Plus } from "lucide-react";
 import ReclamoTracking from "@/components/reclamos/ReclamoTracking";
 import ReclamoStatusBadge from "@/components/reclamos/ReclamoStatusBadge";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
-import InstitucionEstadoSolicitudView from "@/components/institucion/InstitucionEstadoSolicitudView";
+import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
+import EstadoCiudadSolicitudView from "@/components/ciudades/EstadoCiudadSolicitudView";
 import { useInstitucionContext } from "@/context/InstitucionContext";
 
 export default function InstitucionHome() {
@@ -19,16 +21,29 @@ export default function InstitucionHome() {
   const instCtx = useInstitucionContext();
   
   const [reclamos, setReclamos] = useState([]);
+  const [comunicados, setComunicados] = useState([]);
   const [perfilLocal, setPerfilLocal] = useState(null);
   const [noVerificadaLocal, setNoVerificadaLocal] = useState(false);
   const [loadingBandeja, setLoadingBandeja] = useState(true);
 
   const perfilInstitucion = instCtx?.perfilInstitucion || perfilLocal;
   const noVerificada = instCtx ? instCtx.noVerificada : noVerificadaLocal;
+  const ciudadInactiva = instCtx
+    ? Boolean(instCtx.ciudadInactiva)
+    : Boolean(perfilInstitucion && perfilInstitucion.residencia_activa === false);
+  const bloqueada = noVerificada || ciudadInactiva;
+  const puedeGestionarReclamos = instCtx
+    ? instCtx.puedeGestionarReclamos !== false
+    : perfilInstitucion?.puede_gestionar_reclamos !== false &&
+      Number(perfilInstitucion?.puede_gestionar_reclamos ?? 1) === 1;
+  const puedePublicarComunicados = instCtx
+    ? instCtx.puedePublicarComunicados !== false
+    : perfilInstitucion?.puede_publicar_comunicados !== false &&
+      Number(perfilInstitucion?.puede_publicar_comunicados ?? 1) === 1;
 
   useEffect(() => {
-    // Si ya sabemos por contexto que no está verificada, no llamar a /institucion/reclamos/bandeja
-    if (instCtx && instCtx.noVerificada) {
+    // Si ya sabemos por contexto que no está verificada o su ciudad está inactiva, no consultar recursos operativos
+    if (instCtx && (instCtx.noVerificada || instCtx.ciudadInactiva)) {
       setLoadingBandeja(false);
       return;
     }
@@ -38,11 +53,20 @@ export default function InstitucionHome() {
 
     async function fetchEstadoYBandeja() {
       try {
+        let gestionarReclamos = puedeGestionarReclamos;
+        let publicarComunicados = puedePublicarComunicados;
+
         if (!instCtx) {
           const meRes = await apiClient.get("/auth/me");
           const userPerfil = meRes.data?.data || meRes.data?.user || null;
           if (userPerfil) {
             setPerfilLocal(userPerfil);
+            gestionarReclamos =
+              userPerfil.puede_gestionar_reclamos !== false &&
+              Number(userPerfil.puede_gestionar_reclamos ?? 1) === 1;
+            publicarComunicados =
+              userPerfil.puede_publicar_comunicados !== false &&
+              Number(userPerfil.puede_publicar_comunicados ?? 1) === 1;
             if (
               userPerfil.institucion_verificada === false ||
               Number(userPerfil.institucion_verificada) === 0
@@ -53,25 +77,39 @@ export default function InstitucionHome() {
           }
         }
 
-        const res = await apiClient.get("/institucion/reclamos/bandeja?orderBy=atencion&limite=100");
-        if (res.data.ok) {
-          const payload = res.data.data;
-          setReclamos(Array.isArray(payload) ? payload : payload?.rows || []);
+        if (gestionarReclamos) {
+          const res = await apiClient.get("/institucion/reclamos/bandeja?orderBy=atencion&limite=100");
+          if (res.data.ok) {
+            const payload = res.data.data;
+            setReclamos(Array.isArray(payload) ? payload : payload?.rows || []);
+          }
+        } else if (publicarComunicados) {
+          const resCom = await apiClient.get("/comunicados/mis-comunicados");
+          if (resCom.data?.ok) {
+            setComunicados(Array.isArray(resCom.data.data) ? resCom.data.data : []);
+          }
         }
       } catch (err) {
-        if (err.response?.status === 403) {
+        if (err.response?.status === 403 && err.response?.data?.codigo !== "OPERACION_NO_HABILITADA") {
           setNoVerificadaLocal(true);
         } else {
-          console.error("Error al cargar bandeja", err);
+          console.error("Error al cargar inicio institucional", err);
         }
       } finally {
         setLoadingBandeja(false);
       }
     }
     fetchEstadoYBandeja();
-  }, [instCtx, instCtx?.noVerificada, instCtx?.loadingPerfil]);
+  }, [
+    instCtx,
+    instCtx?.noVerificada,
+    instCtx?.ciudadInactiva,
+    instCtx?.loadingPerfil,
+    puedeGestionarReclamos,
+    puedePublicarComunicados,
+  ]);
 
-  const loading = instCtx ? instCtx.loadingPerfil || (!noVerificada && loadingBandeja) : loadingBandeja;
+  const loading = instCtx ? instCtx.loadingPerfil || (!bloqueada && loadingBandeja) : loadingBandeja;
 
   if (loading && !perfilInstitucion) {
     return (
@@ -81,20 +119,22 @@ export default function InstitucionHome() {
     );
   }
 
-  if (noVerificada) {
+  if (bloqueada) {
     return (
-      <InstitucionEstadoSolicitudView
-        perfil={perfilInstitucion}
-        onPerfilActualizado={(nuevoPerfil) => {
-          if (nuevoPerfil) {
-            if (instCtx?.actualizarPerfilInstitucion) {
-              instCtx.actualizarPerfilInstitucion(nuevoPerfil);
-            } else {
-              setPerfilLocal(nuevoPerfil);
+      <div className="max-w-3xl mx-auto py-4">
+        <EstadoCiudadSolicitudView
+          embedded={true}
+          onPerfilActualizado={(nuevoPerfil) => {
+            if (nuevoPerfil) {
+              if (instCtx?.actualizarPerfilInstitucion) {
+                instCtx.actualizarPerfilInstitucion(nuevoPerfil);
+              } else {
+                setPerfilLocal(nuevoPerfil);
+              }
             }
-          }
-        }}
-      />
+          }}
+        />
+      </div>
     );
   }
 
@@ -113,19 +153,155 @@ export default function InstitucionHome() {
       {/* 1. Encabezado Unificado */}
       <PageHeader
         title={`Hola, ${session?.user?.name || "Institución"}`}
-        description="Estos son los reclamos que necesitan tu atención hoy."
+        description={
+          puedeGestionarReclamos
+            ? "Estos son los reclamos que necesitan tu atención hoy."
+            : "Publicá comunicados y avisos oficiales para los vecinos de tu ciudad."
+        }
         action={
-          <button
-            onClick={() => router.push("/institucion/comunicados/nuevo")}
-            className="btn-primary-report shrink-0 cursor-pointer"
-          >
-            <FileText size={16} />
-            <span>Crear comunicado</span>
-          </button>
+          puedePublicarComunicados ? (
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Plus size={16} />}
+              onClick={() => router.push("/institucion/comunicados/nuevo")}
+            >
+              Crear comunicado
+            </Button>
+          ) : null
         }
       />
 
-      {/* 2. Resumen operativo rápido (3 métricas clave) */}
+      {/* Alcance territorial y operaciones habilitadas (solo lectura) */}
+      {perfilInstitucion && (
+        <section
+          aria-label="Alcance operativo institucional"
+          className="mb-6 p-4 rounded-2xl bg-surface border border-border-subtle shadow-2xs flex flex-col gap-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold text-text-primary">
+                <MapPin size={14} className="text-primary shrink-0" />
+                {perfilInstitucion.ciudad_activa || perfilInstitucion.ciudad || "Jurisdicción asignada"}
+                {perfilInstitucion.provincia_activa || perfilInstitucion.provincia
+                  ? `, ${perfilInstitucion.provincia_activa || perfilInstitucion.provincia}`
+                  : ""}
+              </span>
+              {Number(perfilInstitucion.es_principal) === 1 ? (
+                <Badge variant="primary" size="sm" icon={<Star size={11} />}>
+                  Institución Principal
+                </Badge>
+              ) : puedeGestionarReclamos ? (
+                <Badge variant="info" size="sm">
+                  Institución Especializada
+                </Badge>
+              ) : (
+                <Badge variant="info" size="sm" icon={<Megaphone size={11} />}>
+                  Comunicados oficiales
+                </Badge>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {puedeGestionarReclamos && (
+                <Badge variant="outline" size="sm" icon={<FileText size={11} />}>
+                  Reclamos
+                </Badge>
+              )}
+              {puedePublicarComunicados && (
+                <Badge variant="outline" size="sm" icon={<Megaphone size={11} />}>
+                  Comunicados
+                </Badge>
+              )}
+            </div>
+          </div>
+
+          {puedeGestionarReclamos && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted mr-1">
+                <Tag size={12} />
+                Alcance de categorías:
+              </span>
+              {Number(perfilInstitucion.es_principal) === 1 ? (
+                <span className="text-xs text-text-secondary">
+                  Cobertura general automática para todas las categorías sin institución especializada asignada.
+                </span>
+              ) : Array.isArray(perfilInstitucion.categorias) && perfilInstitucion.categorias.length > 0 ? (
+                perfilInstitucion.categorias.map((cat) => (
+                  <Badge key={cat.id} variant="outline" size="sm">
+                    {cat.nombre}
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-xs text-text-muted">
+                  Sin categorías especializadas asignadas por la administración.
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!puedeGestionarReclamos ? (
+        <section aria-label="Resumen de comunicados oficiales" className="space-y-6">
+          <div className="bg-surface rounded-2xl border border-border-subtle p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-text-primary m-0 flex items-center gap-2">
+                <Megaphone size={18} className="text-primary" />
+                Tus comunicados oficiales
+              </h2>
+              <p className="text-xs text-text-secondary m-0">
+                {comunicados.length === 0
+                  ? "Todavía no publicaste comunicados oficiales en tu ciudad."
+                  : `Tenés ${comunicados.length} ${comunicados.length === 1 ? "comunicado publicado" : "comunicados publicados"} visibles para los vecinos.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Button href="/institucion/comunicados" variant="outline" size="sm">
+                Ver mis comunicados
+              </Button>
+              {puedePublicarComunicados && (
+                <Button
+                  href="/institucion/comunicados/nuevo"
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<Plus size={14} />}
+                >
+                  Publicar comunicado
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {comunicados.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-text-primary m-0">
+                Últimos comunicados publicados
+              </h3>
+              {comunicados.slice(0, 5).map((com) => (
+                <div
+                  key={com.id || com.id_comunicado}
+                  className="bg-surface rounded-xl p-4 border border-border-subtle shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-sm font-bold text-text-primary m-0 truncate">
+                      {com.titulo}
+                    </p>
+                    <p className="text-xs text-text-muted m-0">
+                      {com.categoriaNombre || com.categoria || "Comunicado oficial"}
+                      {com.fecha_creacion ? ` · ${tiempoRelativo(com.fecha_creacion)}` : ""}
+                    </p>
+                  </div>
+                  <Button href="/institucion/comunicados" variant="outline" size="sm" className="shrink-0">
+                    Gestionar
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {/* 2. Resumen operativo rápido (3 métricas clave) */}
       <section aria-label="Resumen operativo" className="mb-8">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <Link
@@ -243,6 +419,8 @@ export default function InstitucionHome() {
           </div>
         )}
       </div>
+        </>
+      )}
 
     </div>
   );

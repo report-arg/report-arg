@@ -19,6 +19,8 @@ import {
   Clock,
   User,
   Loader2,
+  FileText,
+  Megaphone,
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import Modal from "@/components/ui/Modal";
@@ -26,6 +28,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import InstitucionAvatar from "./InstitucionAvatar";
 import { formatearFecha } from "@/utils/dateFormatters";
+import { formatInstitutionType } from "@/utils/constants";
 
 const ACCION_CONFIG = {
   VERIFICAR_INSTITUCION: { label: "Verificación Aprobada", variant: "success" },
@@ -47,9 +50,13 @@ export default function InstitucionDetailModal({
   onCambiarEstado,
   onDesignarPrincipal,
   onActualizarCategorias,
+  onActualizarOperaciones,
   procesando = false,
 }) {
   const [editandoCategorias, setEditandoCategorias] = useState(false);
+  const [editandoOperaciones, setEditandoOperaciones] = useState(false);
+  const [puedeGestionarReclamos, setPuedeGestionarReclamos] = useState(true);
+  const [puedePublicarComunicados, setPuedePublicarComunicados] = useState(true);
   const [categoriasSeleccionadas, setCategoriasSeleccionadas] = useState([]);
   const [historialAuditoria, setHistorialAuditoria] = useState([]);
   const [loadingAuditoria, setLoadingAuditoria] = useState(false);
@@ -61,6 +68,17 @@ export default function InstitucionDetailModal({
         : [];
       setCategoriasSeleccionadas(idsActuales);
       setEditandoCategorias(false);
+      setEditandoOperaciones(false);
+      setPuedeGestionarReclamos(
+        institucion.puede_gestionar_reclamos !== undefined
+          ? Number(institucion.puede_gestionar_reclamos) === 1
+          : true
+      );
+      setPuedePublicarComunicados(
+        institucion.puede_publicar_comunicados !== undefined
+          ? Number(institucion.puede_publicar_comunicados) === 1
+          : true
+      );
     }
   }, [institucion]);
 
@@ -100,6 +118,17 @@ export default function InstitucionDetailModal({
     !isVerificada &&
     (institucion.status === "rejected" || Boolean(institucion.motivo_rechazo));
   const isEsPrincipal = Number(institucion.es_principal) === 1;
+  const tieneGestionReclamos =
+    institucion.puede_gestionar_reclamos !== undefined
+      ? Number(institucion.puede_gestionar_reclamos) === 1
+      : true;
+  const tienePublicarComunicados =
+    institucion.puede_publicar_comunicados !== undefined
+      ? Number(institucion.puede_publicar_comunicados) === 1
+      : true;
+  const categoriasReclamo = (Array.isArray(categoriasGlobales) ? categoriasGlobales : []).filter(
+    (cat) => String(cat.tipo || "ambos").toLowerCase() !== "comunicado"
+  );
 
   const toggleCategoria = (idCat) => {
     const idNum = Number(idCat);
@@ -116,6 +145,17 @@ export default function InstitucionDetailModal({
     }
   };
 
+  const handleGuardarOperaciones = async () => {
+    if (!onActualizarOperaciones || (!puedeGestionarReclamos && !puedePublicarComunicados)) return;
+    const res = await onActualizarOperaciones(institucion, {
+      puede_gestionar_reclamos: isEsPrincipal ? true : puedeGestionarReclamos,
+      puede_publicar_comunicados: puedePublicarComunicados,
+    });
+    if (res?.ok) {
+      setEditandoOperaciones(false);
+    }
+  };
+
   return (
     <Modal
       isOpen={isOpen}
@@ -123,7 +163,7 @@ export default function InstitucionDetailModal({
       title="Ficha de Entidad Institucional"
       description={`Detalles operativos, jurisdicción y estado de ${institucion.nombre}`}
       icon={<Building2 size={20} />}
-      maxWidth="lg"
+      maxWidth="xl"
     >
       <div className="space-y-4">
         {/* Cabecera entidad */}
@@ -135,12 +175,12 @@ export default function InstitucionDetailModal({
               size="lg"
             />
             <div className="min-w-0">
-              <h4 className="text-sm font-bold text-text-primary m-0 truncate">
+              <h4 className="text-sm font-bold text-text-primary m-0 leading-snug break-words">
                 {institucion.nombre}
               </h4>
               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <Badge variant="outline" size="sm" pill={false}>
-                  {institucion.tipo || "Institución"}
+                  {formatInstitutionType(institucion.tipo)}
                 </Badge>
 
                 {isEsPrincipal && (
@@ -227,7 +267,7 @@ export default function InstitucionDetailModal({
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
               Dirección Declarada
             </span>
-            <p className="font-semibold text-text-primary m-0 truncate">
+            <p className="font-semibold text-text-primary m-0 leading-snug break-words">
               {institucion.direccion || "No especificada"}
             </p>
           </div>
@@ -236,9 +276,9 @@ export default function InstitucionDetailModal({
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
               Email Institucional
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5 truncate">
-              <Mail size={13} className="text-text-muted shrink-0" />
-              {institucion.email || "Sin email"}
+            <p className="font-semibold text-text-primary m-0 flex items-start gap-1.5 break-all leading-snug">
+              <Mail size={13} className="text-text-muted shrink-0 mt-0.5" />
+              <span>{institucion.email || "Sin email"}</span>
             </p>
           </div>
 
@@ -246,9 +286,9 @@ export default function InstitucionDetailModal({
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
               Teléfono
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5">
+            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5 break-words">
               <Phone size={13} className="text-text-muted shrink-0" />
-              {institucion.telefono || "No especificado"}
+              <span>{institucion.telefono || "No especificado"}</span>
             </p>
           </div>
 
@@ -256,9 +296,9 @@ export default function InstitucionDetailModal({
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
               CUIT / Identificación Fiscal
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5">
+            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5 break-words">
               <FileSpreadsheet size={13} className="text-text-muted shrink-0" />
-              {institucion.cuit || "No informado"}
+              <span>{institucion.cuit || "No informado"}</span>
             </p>
           </div>
 
@@ -266,9 +306,9 @@ export default function InstitucionDetailModal({
             <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
               Responsable / Contacto
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5 truncate">
-              <UserCheck size={13} className="text-text-muted shrink-0" />
-              {institucion.nombre_contacto || "No informado"}
+            <p className="font-semibold text-text-primary m-0 flex items-start gap-1.5 leading-snug break-words">
+              <UserCheck size={13} className="text-text-muted shrink-0 mt-0.5" />
+              <span>{institucion.nombre_contacto || "No informado"}</span>
             </p>
           </div>
 
@@ -293,108 +333,215 @@ export default function InstitucionDetailModal({
           </div>
         </div>
 
-        {/* Sección de Categorías Operativas Autorizadas */}
-        <div className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <Tag size={14} className="text-primary" />
-              <span className="text-xs font-bold text-text-primary">
-                Categorías Operativas Asignadas
-              </span>
-            </div>
+        {/* Operaciones y Categorías: visibles únicamente una vez que la institución fue verificada */}
+        {isVerificada && (
+          <>
+            {/* Sección de Operaciones Habilitadas */}
+            <div className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <FileText size={14} className="text-primary" />
+                  <span className="text-xs font-bold text-text-primary">
+                    Operaciones Habilitadas
+                  </span>
+                </div>
 
-            {isVerificada && onActualizarCategorias && !editandoCategorias && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setEditandoCategorias(true)}
-              >
-                Configurar categorías
-              </Button>
-            )}
-          </div>
-
-          {!editandoCategorias ? (
-            <div className="flex flex-wrap gap-1.5">
-              {Array.isArray(institucion.categorias) &&
-              institucion.categorias.length > 0 ? (
-                institucion.categorias.map((cat) => (
-                  <Badge
-                    key={cat.id_categoria ?? cat.id}
-                    variant="default"
+                {onActualizarOperaciones && !editandoOperaciones && (
+                  <Button
+                    type="button"
+                    variant="outline"
                     size="sm"
-                    pill={false}
+                    onClick={() => setEditandoOperaciones(true)}
                   >
-                    {cat.nombre}
-                  </Badge>
-                ))
+                    Editar operaciones
+                  </Button>
+                )}
+              </div>
+
+              {!editandoOperaciones ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {tieneGestionReclamos && (
+                    <Badge variant="primary" size="sm" icon={<FileText size={11} />}>
+                      Gestionar reclamos
+                    </Badge>
+                  )}
+                  {tienePublicarComunicados && (
+                    <Badge variant="info" size="sm" icon={<Megaphone size={11} />}>
+                      Publicar comunicados
+                    </Badge>
+                  )}
+                </div>
               ) : (
-                <p className="text-xs text-text-muted m-0">
-                  {isEsPrincipal
-                    ? "Como Institución Principal, recibe por defecto todas las categorías sin institución especializada asignada en la ciudad."
-                    : "Sin categorías específicas asignadas actualmente."}
-                </p>
+                <div className="space-y-3 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border-subtle bg-surface-subtle/60 text-xs cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isEsPrincipal ? true : puedeGestionarReclamos}
+                        onChange={(e) => setPuedeGestionarReclamos(e.target.checked)}
+                        disabled={procesando || isEsPrincipal}
+                        className="h-4 w-4 rounded accent-primary"
+                      />
+                      <span className="font-semibold text-text-primary">
+                        Gestionar reclamos{isEsPrincipal ? " (obligatorio)" : ""}
+                      </span>
+                    </label>
+
+                    <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border-subtle bg-surface-subtle/60 text-xs cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={puedePublicarComunicados}
+                        onChange={(e) => setPuedePublicarComunicados(e.target.checked)}
+                        disabled={procesando}
+                        className="h-4 w-4 rounded accent-primary"
+                      />
+                      <span className="font-semibold text-text-primary">Publicar comunicados</span>
+                    </label>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setPuedeGestionarReclamos(tieneGestionReclamos);
+                        setPuedePublicarComunicados(tienePublicarComunicados);
+                        setEditandoOperaciones(false);
+                      }}
+                      disabled={procesando}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleGuardarOperaciones}
+                      loading={procesando}
+                      disabled={!puedeGestionarReclamos && !puedePublicarComunicados}
+                    >
+                      Guardar operaciones
+                    </Button>
+                  </div>
+                </div>
               )}
             </div>
-          ) : (
-            <div className="space-y-3 pt-1">
-              <p className="text-[11px] text-text-muted m-0">
-                Seleccioná las categorías que gestiona directamente esta institución en{" "}
-                <strong>{institucion.ciudad_nombre || "su ciudad"}</strong>. Una categoría no
-                puede estar asignada simultáneamente a dos instituciones activas de la misma
-                ciudad.
-              </p>
 
-              <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-surface-subtle border border-border-subtle">
-                {categoriasGlobales.map((cat) => {
-                  const idCat = Number(cat.id_categoria ?? cat.id);
-                  const seleccionada = categoriasSeleccionadas.includes(idCat);
-                  return (
+            {/* Sección de Categorías Operativas Autorizadas */}
+            <div className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Tag size={14} className="text-primary" />
+                  <span className="text-xs font-bold text-text-primary">
+                    Categorías de Reclamos Asignadas
+                  </span>
+                </div>
+
+                {!isEsPrincipal &&
+                  tieneGestionReclamos &&
+                  onActualizarCategorias &&
+                  !editandoCategorias && (
                     <Button
-                      key={idCat}
                       type="button"
+                      variant="outline"
                       size="sm"
-                      variant={seleccionada ? "primary" : "outline"}
-                      onClick={() => toggleCategoria(idCat)}
-                      leftIcon={seleccionada ? <Check size={12} /> : null}
-                      className="text-xs"
+                      onClick={() => setEditandoCategorias(true)}
                     >
-                      {cat.nombre}
+                      Configurar categorías
                     </Button>
-                  );
-                })}
+                  )}
               </div>
 
-              <div className="flex items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    const idsActuales = Array.isArray(institucion.categorias)
-                      ? institucion.categorias.map((c) => Number(c.id_categoria ?? c.id))
-                      : [];
-                    setCategoriasSeleccionadas(idsActuales);
-                    setEditandoCategorias(false);
-                  }}
-                  disabled={procesando}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  onClick={handleGuardarCategorias}
-                  loading={procesando}
-                >
-                  Guardar categorías
-                </Button>
-              </div>
+              {isEsPrincipal ? (
+                <p className="text-xs text-text-secondary m-0 leading-relaxed">
+                  <strong>Cobertura general automática:</strong> como Institución Principal, gestiona por defecto todas las categorías de{" "}
+                  <strong>{institucion.ciudad_nombre || "su ciudad"}</strong> que no tengan una institución especializada asignada.
+                </p>
+              ) : !tieneGestionReclamos ? (
+                <p className="text-xs text-text-muted m-0 leading-relaxed">
+                  Sin gestión de reclamos habilitada. Esta institución opera únicamente con publicación de comunicados oficiales.
+                </p>
+              ) : !editandoCategorias ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {Array.isArray(institucion.categorias) &&
+                  institucion.categorias.length > 0 ? (
+                    institucion.categorias.map((cat) => (
+                      <Badge
+                        key={cat.id_categoria ?? cat.id}
+                        variant="default"
+                        size="sm"
+                        pill={false}
+                      >
+                        {cat.nombre}
+                      </Badge>
+                    ))
+                  ) : (
+                    <p className="text-xs text-text-muted m-0">
+                      Sin categorías específicas asignadas actualmente.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3 pt-1">
+                  <p className="text-[11px] text-text-muted m-0">
+                    Seleccioná las categorías que gestiona directamente esta institución en{" "}
+                    <strong>{institucion.ciudad_nombre || "su ciudad"}</strong>. Una categoría no
+                    puede estar asignada simultáneamente a dos instituciones activas de la misma
+                    ciudad.
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-surface-subtle border border-border-subtle">
+                    {categoriasReclamo.map((cat) => {
+                      const idCat = Number(cat.id_categoria ?? cat.id);
+                      const seleccionada = categoriasSeleccionadas.includes(idCat);
+                      return (
+                        <Button
+                          key={idCat}
+                          type="button"
+                          size="sm"
+                          variant={seleccionada ? "primary" : "outline"}
+                          onClick={() => toggleCategoria(idCat)}
+                          leftIcon={seleccionada ? <Check size={12} /> : null}
+                          className="text-xs"
+                        >
+                          {cat.nombre}
+                        </Button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        const idsActuales = Array.isArray(institucion.categorias)
+                          ? institucion.categorias.map((c) => Number(c.id_categoria ?? c.id))
+                          : [];
+                        setCategoriasSeleccionadas(idsActuales);
+                        setEditandoCategorias(false);
+                      }}
+                      disabled={procesando}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleGuardarCategorias}
+                      loading={procesando}
+                    >
+                      Guardar categorías
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </>
+        )}
 
         {/* Sección de Historial de Auditoría y Trazabilidad */}
         <div className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-2.5">
@@ -406,12 +553,12 @@ export default function InstitucionDetailModal({
           </div>
 
           {loadingAuditoria ? (
-            <div className="py-4 flex items-center justify-center gap-2 text-xs text-text-muted">
-              <Loader2 size={14} className="animate-spin text-primary" />
+            <p className="text-xs text-text-muted m-0 flex items-center gap-1.5 leading-4">
+              <Loader2 size={13} className="animate-spin text-primary shrink-0" />
               <span>Consultando historial de auditoría...</span>
-            </div>
+            </p>
           ) : historialAuditoria.length === 0 ? (
-            <p className="text-xs text-text-muted italic m-0">
+            <p className="text-xs text-text-muted italic m-0 leading-4">
               No se registran eventos administrativos previos para esta institución.
             </p>
           ) : (

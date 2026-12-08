@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { CiudadanoCiudadProvider } from "@/context/CiudadanoCiudadContext";
+import { CiudadanoCiudadProvider, useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 import CiudadanoCiudadPanel from "@/components/ciudadano/CiudadanoCiudadPanel";
 import apiClient from "@/services/apiClient";
 import { authService } from "@/services/authService";
@@ -45,6 +45,19 @@ jest.mock("sonner", () => ({
     info: jest.fn(),
   },
 }));
+
+function NavbarCiudadTrigger() {
+  const { ciudadSeleccionada, ciudadResidencia, setModalAbierto } = useCiudadanoCiudad();
+  const nombre = ciudadSeleccionada?.nombre || ciudadResidencia?.nombre;
+  const provincia = ciudadSeleccionada?.provincia || ciudadResidencia?.provincia;
+  if (!nombre) return null;
+  return (
+    <button type="button" onClick={() => setModalAbierto(true)}>
+      {nombre}
+      {provincia ? `, ${provincia}` : ""}
+    </button>
+  );
+}
 
 describe("CITY-02 — Panel Ciudadano: Ciudad de Residencia y Ciudades de Interés", () => {
   beforeEach(() => {
@@ -98,16 +111,16 @@ describe("CITY-02 — Panel Ciudadano: Ciudad de Residencia y Ciudades de Inter�
 
     render(
       <CiudadanoCiudadProvider>
+        <NavbarCiudadTrigger />
         <CiudadanoCiudadPanel />
       </CiudadanoCiudadProvider>
     );
 
-    await waitFor(() => {
-      expect(screen.getByText(/Viale, Entre Ríos/i)).toBeInTheDocument();
-    });
+    const btnSelectorNavbar = await screen.findByRole("button", { name: /Viale, Entre Ríos/i });
+    // Sin modo visitante ni alertas no debe renderizar banners duplicados
+    expect(screen.queryByText(/Modo visitante/i)).not.toBeInTheDocument();
 
-    const btnCiudades = screen.getByRole("button", { name: /Ciudades \(1\/3\)/i });
-    fireEvent.click(btnCiudades);
+    fireEvent.click(btnSelectorNavbar);
 
     expect(
       await screen.findByText(/Mi ciudad de residencia y ciudades de interés/i)
@@ -138,7 +151,8 @@ describe("CITY-02 — Panel Ciudadano: Ciudad de Residencia y Ciudades de Inter�
       expect(authService.cambiarContextoCiudad).toHaveBeenCalledWith(2);
     });
 
-    expect(await screen.findByText(/Modo visitante/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Modo visitante en Paraná/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Volver a Viale/i })).toBeInTheDocument();
 
     // Eliminar Paraná de las ciudades de interés
     authService.removeCiudadInteres.mockResolvedValueOnce({
@@ -260,8 +274,8 @@ describe("CITY-02 — Panel Ciudadano: Ciudad de Residencia y Ciudades de Inter�
       await screen.findByText(/La ciudad de interés Concordia dejó de estar activa/i)
     ).toBeInTheDocument();
 
-    const btnCiudades = screen.getByRole("button", { name: /Ciudades \(3\/3\)/i });
-    fireEvent.click(btnCiudades);
+    const btnRevisar = screen.getByRole("button", { name: /Revisar mis ciudades/i });
+    fireEvent.click(btnRevisar);
 
     expect(
       await screen.findByText(/Alcanzaste el máximo permitido de 3 ciudades adicionales de interés/i)
