@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, Share2, Building2, Eye, Users, MessageSquare, ChevronDown, ChevronUp, Loader2, X, User } from "lucide-react";
 import ReclamoStatusBadge from "@/components/reclamos/ReclamoStatusBadge";
-import { getCategoryIcon } from "@/components/brand/icons";
+import { OfficialCommIcon, getCategoryIcon } from "@/components/brand/icons";
 import { tiempoRelativo, fechaExacta } from "@/utils/dateFormatters";
 import BaseFeedCard from "./BaseFeedCard";
 
@@ -191,8 +191,8 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
   }
 
   const Footer = (
-    <div className="flex items-center justify-between w-full gap-2">
-      <div className="flex items-center gap-1 sm:gap-2">
+    <div className="flex flex-wrap items-center justify-between w-full gap-2">
+      <div className="flex flex-wrap items-center gap-1 sm:gap-2">
         <button
           type="button"
           onClick={() => router.push(detalleUrl)}
@@ -234,40 +234,44 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
         </button>
       </div>
 
-      {/* Acción "A mí también me pasa" únicamente para ciudadanos que no son autores */}
-      {esCiudadano && !esAutor && item.visibilidad !== "privado" && !esTerminal && (
-        <button
-          type="button"
-          onClick={handleToggleAfectado}
-          disabled={loadingAfectado || !puedeOperarEnCiudadActual}
-          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
-            !puedeOperarEnCiudadActual
-              ? "opacity-60 cursor-not-allowed bg-surface-subtle border-border-subtle text-text-muted"
-              : isAfectado
-              ? "bg-primary text-white border-primary shadow-xs hover:bg-[var(--color-brand-600)] cursor-pointer"
-              : "bg-surface border-border-subtle text-text-secondary hover:bg-surface-subtle hover:border-border cursor-pointer"
-          }`}
-          title={
-            !puedeOperarEnCiudadActual
-              ? "Solo podés adherirte a reclamos de tu ciudad de residencia activa"
-              : isAfectado
-              ? "Ya indicaste que te afecta"
-              : "Indicar que a mí también me pasa"
-          }
-        >
-          <Users size={13} className={isAfectado ? "text-white" : "text-text-muted"} />
-          <span>A mí también me pasa</span>
-          {afectados > 0 && (
-            <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                isAfectado ? "bg-white/20 text-white" : "bg-surface-subtle text-text-muted"
-              }`}
-            >
-              {afectados}
-            </span>
-          )}
-        </button>
-      )}
+      <div className="flex items-center gap-2 shrink-0 ml-auto">
+        {/* Acción "A mí también me pasa" únicamente para ciudadanos que no son autores */}
+        {esCiudadano && !esAutor && item.visibilidad !== "privado" && !esTerminal && (
+          <button
+            type="button"
+            onClick={handleToggleAfectado}
+            disabled={loadingAfectado || !puedeOperarEnCiudadActual}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+              !puedeOperarEnCiudadActual
+                ? "opacity-60 cursor-not-allowed bg-surface-subtle border-border-subtle text-text-muted"
+                : isAfectado
+                ? "bg-primary text-white border-primary shadow-xs hover:bg-[var(--color-brand-600)] cursor-pointer"
+                : "bg-surface border-border-subtle text-text-secondary hover:bg-surface-subtle hover:border-border cursor-pointer"
+            }`}
+            title={
+              !puedeOperarEnCiudadActual
+                ? "Solo podés adherirte a reclamos de tu ciudad de residencia activa"
+                : isAfectado
+                ? "Ya indicaste que te afecta"
+                : "Indicar que a mí también me pasa"
+            }
+          >
+            <Users size={13} className={isAfectado ? "text-white" : "text-text-muted"} />
+            <span>A mí también me pasa</span>
+            {afectados > 0 && (
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  isAfectado ? "bg-white/20 text-white" : "bg-surface-subtle text-text-muted"
+                }`}
+              >
+                {afectados}
+              </span>
+            )}
+          </button>
+        )}
+
+        <ReclamoStatusBadge estado={item.estado} />
+      </div>
     </div>
   );
 
@@ -343,13 +347,20 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
     </div>
   );
 
+  const HeaderActions = (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary border border-border-subtle text-[10px] font-semibold shrink-0">
+      <OfficialCommIcon size={10} className="text-primary shrink-0" />
+      <span>Reclamo</span>
+    </span>
+  );
+
   return (
     <BaseFeedCard
       avatarSrc={item.autorFoto}
       avatarFallback={iniciales(item.autorNombre)}
       title={authorDisplay}
       subtitle={Subtitle}
-      headerActions={<ReclamoStatusBadge estado={item.estado} />}
+      headerActions={HeaderActions}
       onClickBody={() => router.push(detalleUrl)}
       bodyTitle={item.titulo}
       bodyDescription={item.descripcion}

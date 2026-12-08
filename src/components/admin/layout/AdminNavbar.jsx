@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Search,
-  Bell,
   X,
   Loader2,
   FileText,
@@ -28,12 +27,13 @@ const SECTION_TITLES = {
   "/admin/categories": "Administración de Categorías",
   "/admin/categories/crear": "Crear Categoría",
   "/admin/ciudades": "Administración Territorial",
+  "/admin/notificaciones": "Notificaciones",
 };
 
 /**
  * Barra superior del panel de administración.
- * Reutiliza AppNavbar para mantener identidad visual uniforme en toda la aplicación,
- * sumando el título contextual de sección, búsqueda global y notificaciones administrativas.
+ * Reutiliza AppNavbar (y NotificationBell con SSE) para mantener identidad visual uniforme
+ * en toda la aplicación, sumando el título contextual de sección y la búsqueda global.
  */
 export default function AdminNavbar({ onOpenSidebar = () => {} }) {
   const router = useRouter();
@@ -47,13 +47,6 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef(null);
 
-  // Notificaciones administrativas
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [notifs, setNotifs] = useState([]);
-  const [notifsLoading, setNotifsLoading] = useState(false);
-  const notifRef = useRef(null);
-  const noLeidas = notifs.filter((n) => !n.leida).length;
-
   const currentTitle =
     SECTION_TITLES[pathname] ||
     (pathname.startsWith("/admin/users/") ? "Detalle de Usuario" : "Panel de Administración");
@@ -61,7 +54,6 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
   useEffect(() => {
     function handleClickOutside(e) {
       if (searchRef.current && !searchRef.current.contains(e.target)) setSearchOpen(false);
-      if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -97,43 +89,6 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
       active = false;
     };
   }, [debouncedQuery]);
-
-  useEffect(() => {
-    if (!notifOpen) return;
-    let active = true;
-    setNotifsLoading(true);
-    apiClient
-      .get("/admin/notificaciones")
-      .then((res) => {
-        if (active && res.data?.ok) setNotifs(res.data.data || []);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setNotifsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [notifOpen]);
-
-  async function marcarLeida(id) {
-    try {
-      await apiClient.put(`/admin/notificaciones/${id}/leer`);
-      setNotifs((prev) => prev.map((n) => (n.id === id ? { ...n, leida: true } : n)));
-    } catch (err) {
-      console.error("Error al marcar leída:", err);
-    }
-  }
-
-  async function marcarTodasLeidas() {
-    try {
-      await apiClient.put("/admin/notificaciones/leer-todas");
-      setNotifs((prev) => prev.map((n) => ({ ...n, leida: true })));
-    } catch (err) {
-      console.error("Error al marcar todas leídas:", err);
-    }
-  }
 
   const leftContent = (
     <div className="min-w-0 leading-tight">
@@ -228,89 +183,6 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
     </div>
   );
 
-  const notificationsNode = (
-    <div ref={notifRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setNotifOpen((prev) => !prev)}
-        className="p-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer relative"
-        aria-label="Notificaciones"
-      >
-        <Bell size={18} />
-        {noLeidas > 0 && (
-          <span className="absolute top-1 right-1 w-4 h-4 bg-rose-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-[#1c324e]">
-            {noLeidas > 9 ? "9+" : noLeidas}
-          </span>
-        )}
-      </button>
-
-      {notifOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-surface rounded-2xl border border-border-subtle shadow-lg z-50 overflow-hidden">
-          <div className="px-4 py-3 border-b border-border-subtle flex items-center justify-between">
-            <div>
-              <h3 className="text-xs font-bold text-text-primary m-0">Notificaciones</h3>
-              <p className="text-[11px] text-text-muted m-0">
-                {noLeidas > 0 ? `${noLeidas} sin leer` : "Todas leídas"}
-              </p>
-            </div>
-            {noLeidas > 0 && (
-              <button
-                type="button"
-                onClick={marcarTodasLeidas}
-                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
-              >
-                Marcar todas
-              </button>
-            )}
-          </div>
-
-          <div className="max-h-72 overflow-y-auto divide-y divide-border-subtle">
-            {notifsLoading ? (
-              <div className="py-8 text-center text-xs text-text-muted flex items-center justify-center gap-2">
-                <Loader2 size={16} className="animate-spin text-primary" />
-                <span>Cargando notificaciones...</span>
-              </div>
-            ) : notifs.length === 0 ? (
-              <div className="py-8 text-center text-xs text-text-muted">
-                No tenés notificaciones pendientes
-              </div>
-            ) : (
-              notifs.slice(0, 8).map((n) => (
-                <div
-                  key={n.id}
-                  onClick={() => !n.leida && marcarLeida(n.id)}
-                  className={`p-3 text-xs transition-colors flex items-start gap-2.5 cursor-pointer ${
-                    !n.leida ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-surface-subtle opacity-80"
-                  }`}
-                >
-                  <span className="p-1 rounded-md bg-primary/10 text-primary shrink-0 mt-0.5">
-                    <Bell size={12} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-text-primary m-0 leading-snug">
-                      {n.titulo || n.mensaje}
-                    </p>
-                    {n.titulo && (
-                      <p className="text-[11px] text-text-muted m-0 mt-0.5 leading-snug">
-                        {n.mensaje}
-                      </p>
-                    )}
-                    <span className="text-[10px] text-text-muted mt-1 block">
-                      {n.fecha_creacion ? new Date(n.fecha_creacion).toLocaleDateString("es-AR") : ""}
-                    </span>
-                  </div>
-                  {!n.leida && (
-                    <span className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1.5" />
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
   return (
     <AppNavbar
       onMenuClick={onOpenSidebar}
@@ -318,10 +190,9 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
       showAdminShortcut={false}
       roleName="Administrador"
       profileLink="/profile"
-      notificationsLink={null}
+      notificationsLink="/admin/notificaciones"
       leftContent={leftContent}
       rightContent={searchNode}
-      notificationsNode={notificationsNode}
     />
   );
 }
