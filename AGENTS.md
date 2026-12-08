@@ -153,6 +153,11 @@ Toda la interfaz debe mantener consistencia visual, accesible y responsive. **Es
 7. **`Select` (`src/components/ui/Select.jsx`)**:
    - Selector desplegable accesible que sustituye los selectores rígidos nativos por menús flotantes estilizados con bordes redondeados (`rounded-2xl`), soporte para tema claro/oscuro, ícono indicador `ChevronDown` animado, navegación completa por teclado (Escape, Flechas, Enter, Espacio) y cierre por click exterior.
 
+8. **`Skeleton`, `FetchingContainer` y `ErrorStateBanner` (`src/components/ui/Skeleton.jsx` y `src/components/ui/SkeletonPresets.jsx`)**:
+   - **Prohibido** usar textos planos (`"Cargando..."`), `animate-pulse` ad-hoc o spinners `Loader2` reemplazando tablas, cards o pantallas completas.
+   - Usá `Skeleton` o los presets de `SkeletonPresets` en la carga inicial (`loading && items.length === 0`), `<FetchingContainer isFetching={loading}>` al filtrar/paginar sin destruir los datos previos, y `<ErrorStateBanner />` para errores recuperables.
+   - Consultá la guía completa de patrones, cardinalidades y `loading.js` por ruta en [docs/skeletons_y_estados_de_carga.md](docs/skeletons_y_estados_de_carga.md).
+
 ## Convención oficial de nomenclatura
 
 Para garantizar coherencia y evitar fragmentación idiomática en todo ReportARG, se establece la siguiente convención obligatoria:
