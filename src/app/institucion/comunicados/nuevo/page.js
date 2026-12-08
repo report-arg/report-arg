@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
-  ArrowLeft, Bold, Italic, Underline, Link2,
+  ArrowLeft,
   ImageIcon, X, CheckCircle,
   Zap, Droplets, ShieldAlert, HeartPulse, HardHat,
   Megaphone, Trash2, AlertTriangle, Bus, Info, Volume2,
@@ -13,6 +13,8 @@ import {
 import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
 import useCategorias from "@/hooks/useCategorias";
+import RichTextEditor from "@/components/ui/RichTextEditor";
+import { isRichTextEmpty, sanitizeRichText } from "@/utils/richText";
 
 const CATEGORIA_ICON_MAP = [
   { keys: ["luz", "electric", "corte"], Icon: Zap },
@@ -71,6 +73,10 @@ export default function NuevoComunicadoPage() {
       setError("El título del comunicado es obligatorio.");
       return;
     }
+    if (isRichTextEmpty(descripcion)) {
+      setError("El contenido del comunicado es obligatorio.");
+      return;
+    }
     if (!categoriaId) {
       setError("Debes seleccionar una categoría.");
       return;
@@ -97,9 +103,10 @@ export default function NuevoComunicadoPage() {
         }
       }
 
+      const cleanDesc = sanitizeRichText(descripcion);
       const payload = {
         titulo: titulo.trim(),
-        descripcion: descripcion.trim() || null,
+        descripcion: cleanDesc || null,
         id_categoria: categoriaId,
         id_usuario: session.user.id,
         imagen: imagenUrl,
@@ -181,18 +188,10 @@ export default function NuevoComunicadoPage() {
           <label className="inst-form-label">
             Contenido <span className="inst-required">*</span>
           </label>
-          <div className="inst-editor-toolbar">
-            <button type="button" className="inst-toolbar-btn" title="Negrita"><Bold size={14} /></button>
-            <button type="button" className="inst-toolbar-btn" title="Cursiva"><Italic size={14} /></button>
-            <button type="button" className="inst-toolbar-btn" title="Subrayado"><Underline size={14} /></button>
-            <button type="button" className="inst-toolbar-btn" title="Enlace"><Link2 size={14} /></button>
-          </div>
-          <textarea
-            className="inst-form-textarea"
-            placeholder="Detalla la información aquí…"
+          <RichTextEditor
             value={descripcion}
-            onChange={e => setDescripcion(e.target.value)}
-            rows={6}
+            onChange={setDescripcion}
+            placeholder="Detalla la información aquí…"
           />
         </div>
 

@@ -16,6 +16,9 @@ import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import { CategoriaDropdown } from "@/components/ui";
+import RichTextEditor from "@/components/ui/RichTextEditor";
+import RichTextContent from "@/components/ui/RichTextContent";
+import { isRichTextEmpty, sanitizeRichText } from "@/utils/richText";
 
 const ESTADO_CONFIG = {
   recibido: { label: "Publicado", cls: "inst-com-badge-publicado", icon: Eye },
@@ -123,9 +126,10 @@ export default function ComunicadosInstitucionPage() {
         }
       }
 
+      const cleanDesc = isRichTextEmpty(editDescripcion) ? null : sanitizeRichText(editDescripcion);
       const payload = {
         titulo: editTitulo.trim(),
-        descripcion: editDescripcion.trim() || null,
+        descripcion: cleanDesc,
         id_categoria: Number(editCategoriaId),
         imagen: finalImagen || null,
       };
@@ -301,9 +305,10 @@ export default function ComunicadosInstitucionPage() {
                   )}
 
                   {com.descripcion && (
-                    <p className="inst-com-desc text-xs text-text-secondary line-clamp-3 leading-relaxed mb-3">
-                      {com.descripcion}
-                    </p>
+                    <RichTextContent
+                      html={com.descripcion}
+                      className="inst-com-desc text-xs text-text-secondary line-clamp-3 leading-relaxed mb-3"
+                    />
                   )}
                 </div>
 
@@ -391,12 +396,13 @@ export default function ComunicadosInstitucionPage() {
                 <label className="block text-xs font-bold text-text-primary mb-1">
                   Contenido o Detalle
                 </label>
-                <textarea
+                <RichTextEditor
+                  key={comunicadoEditando.id}
                   value={editDescripcion}
-                  onChange={e => setEditDescripcion(e.target.value)}
-                  rows={4}
-                  className="w-full text-sm p-3.5 rounded-xl border border-border-subtle focus:outline-hidden focus:border-primary bg-surface resize-none leading-relaxed"
+                  onChange={setEditDescripcion}
                   placeholder="Informá con claridad a los vecinos..."
+                  minHeightClass="min-h-[120px]"
+                  maxHeightClass="max-h-[200px]"
                 />
               </div>
 

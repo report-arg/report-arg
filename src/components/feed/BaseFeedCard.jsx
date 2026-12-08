@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronUp, Maximize2 } from "lucide-react";
 import ImageViewer from "@/components/ui/ImageViewer";
+import RichTextContent from "@/components/ui/RichTextContent";
+import { stripHtml } from "@/utils/richText";
 
 export default function BaseFeedCard({
   avatarSrc,
@@ -79,10 +81,11 @@ export default function BaseFeedCard({
 
         {bodyDescription && (
           <div className="mb-2">
-            <p className={`text-xs text-text-secondary leading-relaxed ${!expandido && bodyDescription.length > 450 ? "line-clamp-4" : ""}`}>
-              {bodyDescription}
-            </p>
-            {bodyDescription.length > 450 && (
+            <RichTextContent
+              html={bodyDescription}
+              className={`text-xs text-text-secondary leading-relaxed ${!expandido && stripHtml(bodyDescription).length > 450 ? "line-clamp-4" : ""}`}
+            />
+            {stripHtml(bodyDescription).length > 450 && (
               <button
                 type="button"
                 onClick={(e) => {

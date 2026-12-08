@@ -8,6 +8,8 @@ import { fechaExacta } from "@/utils/dateFormatters";
 import { toast } from "sonner";
 import BaseFeedCard from "./BaseFeedCard";
 import ImageViewer from "@/components/ui/ImageViewer";
+import RichTextContent from "@/components/ui/RichTextContent";
+import { stripHtml } from "@/utils/richText";
 
 function iniciales(nombre) {
   if (!nombre) return "I";
@@ -16,7 +18,8 @@ function iniciales(nombre) {
 
 async function compartirComunicado({ titulo, descripcion, id }) {
   const url = `${window.location.origin}${window.location.pathname}?comunicado=${id}`;
-  const text = descripcion ? descripcion.slice(0, 100) : titulo;
+  const plainDesc = stripHtml(descripcion);
+  const text = plainDesc ? plainDesc.slice(0, 100) : titulo;
 
   if (navigator.share) {
     try {
@@ -198,9 +201,10 @@ export default function ComunicadoFeedCard({ item, priorityImage }) {
                 </div>
               )}
 
-              <div className="text-sm text-text-secondary leading-relaxed whitespace-pre-line">
-                {item.descripcion}
-              </div>
+              <RichTextContent
+                html={item.descripcion}
+                className="text-sm text-text-secondary leading-relaxed"
+              />
             </div>
 
             {/* Footer del modal */}
