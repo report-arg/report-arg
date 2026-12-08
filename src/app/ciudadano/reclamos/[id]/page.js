@@ -29,6 +29,7 @@ import {
   renderContenidoEvento 
 } from "@/utils/claimTimelineUtils";
 import ReclamoTimeline from "@/components/reclamos/ReclamoTimeline";
+import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 
 function getExplicacionEstado(estado) {
   switch (estado) {
@@ -51,6 +52,7 @@ export default function ReclamoDetallePage() {
   const params = useParams();
   const router = useRouter();
   const { data: session } = useSession();
+  const { esVisitante } = useCiudadanoCiudad();
 
   const [reclamo, setReclamo] = useState(null);
   const [historial, setHistorial] = useState([]);
@@ -108,12 +110,13 @@ export default function ReclamoDetallePage() {
   }, [fetchDetalle]);
 
   const esAutor = session?.user?.id && Number(session.user.id) === Number(reclamo?.id_usuario);
+  const puedeGestionarAutor = Boolean(esAutor && !esVisitante);
   const esPendiente = reclamo?.estado === "Pendiente";
   const esCiudadano = session?.user?.role === "ciudadano";
   const esTerminal = reclamo && ["Resuelto", "Cancelado"].includes(reclamo.estado);
 
   async function handleToggleAfectado() {
-    if (!reclamo || esAutor || !esCiudadano || esTerminal) return;
+    if (!reclamo || esAutor || !esCiudadano || esTerminal || esVisitante) return;
     const previoAfectado = Boolean(reclamo.isAfectado);
     const previoCount = Number(reclamo.afectadosCount || 0);
 
@@ -259,7 +262,7 @@ export default function ReclamoDetallePage() {
           leftIcon={<ArrowLeft size={14} />}
           onClick={() => router.back()}
         >
-          Volver a mis reclamos
+          {esVisitante ? "Volver" : "Volver a mis reclamos"}
         </Button>
       </div>
     );
@@ -282,7 +285,7 @@ export default function ReclamoDetallePage() {
           leftIcon={<ArrowLeft size={15} />}
           onClick={() => router.back()}
         >
-          Volver a mis reclamos
+          {esVisitante ? "Volver" : "Volver a mis reclamos"}
         </Button>
       </div>
 
@@ -300,7 +303,7 @@ export default function ReclamoDetallePage() {
 
             {/* Acciones contextuales del ciudadano creador */}
             <div className="flex items-center gap-2 shrink-0">
-              {esAutor && esPendiente && (
+              {puedeGestionarAutor && esPendiente && (
                 <>
                   <Button
                     variant="outline"
@@ -321,7 +324,7 @@ export default function ReclamoDetallePage() {
                 </>
               )}
 
-              {esAutor && (reclamo.estado === "Resuelto" || reclamo.estado === "Cancelado") && (
+              {puedeGestionarAutor && (reclamo.estado === "Resuelto" || reclamo.estado === "Cancelado") && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -507,7 +510,7 @@ export default function ReclamoDetallePage() {
               )}
             </div>
 
-            {esAutor && esPendiente && !mostrarFormActualizacion && (
+            {puedeGestionarAutor && esPendiente && !mostrarFormActualizacion && (
               <Button
                 variant="outline"
                 size="sm"
@@ -564,7 +567,7 @@ export default function ReclamoDetallePage() {
           )}
 
           {/* Formulario desplegable para nueva actualización */}
-          {esAutor && esPendiente && mostrarFormActualizacion && (
+          {puedeGestionarAutor && esPendiente && mostrarFormActualizacion && (
             <form onSubmit={handleAgregarActualizacion} className="mt-3 p-3.5 rounded-xl bg-surface-subtle/80 border border-border-subtle space-y-3">
               <Textarea
                 label="Nueva actualización"
@@ -658,16 +661,18 @@ export default function ReclamoDetallePage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold text-text-primary">
-                  {esTerminal ? "Problemática comunitaria" : "¿A vos también te pasa?"}
+                  {esTerminal || esVisitante ? "Problemática comunitaria" : "¿A vos también te pasa?"}
                 </h3>
                 <p className="text-xs text-text-secondary mt-0.5">
                   {esTerminal
                     ? `Reclamo finalizado. Registró un total de ${reclamo.afectadosCount || 0} vecino${reclamo.afectadosCount !== 1 ? 's' : ''} afectado${reclamo.afectadosCount !== 1 ? 's' : ''}.`
+                    : esVisitante
+                    ? `En modo visitante solo podés consultar el detalle. Registró ${reclamo.afectadosCount || 0} vecino${reclamo.afectadosCount !== 1 ? 's' : ''} afectado${reclamo.afectadosCount !== 1 ? 's' : ''}.`
                     : `Sumá tu apoyo para darle más visibilidad a este reclamo. Hay ${reclamo.afectadosCount || 0} afectado${reclamo.afectadosCount !== 1 ? 's' : ''}.`}
                 </p>
               </div>
 
-              {!esTerminal ? (
+              {!esTerminal && !esVisitante ? (
                 <Button
                   variant={reclamo.isAfectado ? "primary" : "outline"}
                   size="sm"

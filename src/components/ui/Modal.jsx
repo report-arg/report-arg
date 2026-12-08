@@ -93,7 +93,11 @@ export default function Modal({
 
         {/* Encabezado opcional */}
         {(title || icon) && (
-          <div className="flex items-start gap-3.5 mb-4">
+          <div
+            className={`flex gap-3.5 mb-4 ${
+              description ? "items-start" : "items-center"
+            }`}
+          >
             {icon && (
               <div
                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBgClass}`}
@@ -103,12 +107,12 @@ export default function Modal({
             )}
             <div className="min-w-0 flex-1 pr-6">
               {title && (
-                <h3 className="text-base font-bold text-text-primary leading-snug">
+                <h3 className="text-base font-bold text-text-primary leading-snug m-0">
                   {title}
                 </h3>
               )}
               {description && (
-                <p className="text-xs text-text-muted mt-0.5 leading-relaxed">
+                <p className="text-xs text-text-muted mt-0.5 mb-0 leading-relaxed">
                   {description}
                 </p>
               )}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
   MapPin,
@@ -12,13 +13,15 @@ import {
   ArrowRight,
   LogIn,
   Building2,
-  ShieldCheck,
+  Users,
+  Globe,
   Info,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import Select from "@/components/ui/Select";
 import InstitucionEstadoSolicitudView from "@/components/institucion/InstitucionEstadoSolicitudView";
 import SolicitudActivacionForm from "@/components/ciudades/SolicitudActivacionForm";
 import SolicitudActivacionHistorial from "@/components/ciudades/SolicitudActivacionHistorial";
@@ -38,11 +41,11 @@ const CONTEXTO_CONFIG = {
         : "Tu localidad todavía no está activa en ReportARG",
     getDescription: (ciudad) =>
       `Actualmente ${
-        ciudad?.nombre || "esta localidad"
-      } no se encuentra habilitada para operar. Para iniciar la actividad comunitaria, el equipo administrador debe aprobar su activación y designar una institución principal.`,
+        ciudad?.nombre || "tu localidad"
+      } no se encuentra habilitada para operar. Podés solicitar su activación para que el equipo administrador evalúe incorporarla junto a una institución principal.`,
   },
   ciudad_desactivada: {
-    badge: "Ciudad pausada",
+    badge: "Ciudad inactiva",
     variant: "warning",
     Icon: AlertTriangle,
     accentBar: "from-amber-500 via-orange-500 to-amber-500",
@@ -53,25 +56,24 @@ const CONTEXTO_CONFIG = {
         ? `${ciudad.nombre} se encuentra temporalmente inactiva`
         : "Esta ciudad se encuentra temporalmente inactiva",
     getDescription: (ciudad) =>
-      `Las operaciones activas en ${
+      `Las operaciones en ${
         ciudad?.nombre || "esta localidad"
-      } fueron pausadas administrativamente. Podés solicitar su reactivación para que el equipo evalúe nuevamente los requisitos operativos.`,
+      } fueron pausadas administrativamente. Podés solicitar su reactivación para volver a operar.`,
   },
   solicitud_pendiente: {
     badge: "Solicitud en revisión",
     variant: "info",
     Icon: Clock,
     accentBar: "from-[#005CE6] via-[#1479FF] to-[#47A3FF]",
-    iconBox:
-      "bg-primary-subtle text-primary border-primary/25",
+    iconBox: "bg-primary-subtle text-primary border-primary/25",
     getTitle: (ciudad) =>
       ciudad?.nombre
         ? `Tu solicitud para ${ciudad.nombre} está en revisión`
         : "Tu solicitud de activación está en revisión",
     getDescription: (ciudad) =>
-      `Recibimos tu solicitud para ${
+      `Ya registramos tu solicitud para ${
         ciudad?.nombre || "tu localidad"
-      }. El equipo de ReportARG la revisará y, una vez habilitada la ciudad con su institución principal, vas a poder operar con normalidad.`,
+      }. Cuando la administración apruebe la activación, vas a poder ingresar y operar normalmente.`,
   },
   solicitud_rechazada: {
     badge: "Solicitud rechazada",
@@ -85,7 +87,7 @@ const CONTEXTO_CONFIG = {
         ? `La solicitud para ${ciudad.nombre} no fue aprobada`
         : "Tu solicitud de activación no fue aprobada",
     getDescription: () =>
-      "El equipo administrador revisó la solicitud e informó el motivo de la decisión. Podés consultar las observaciones y enviar una nueva solicitud cuando corresponda.",
+      "Podés revisar el motivo informado por la administración y volver a solicitar la activación cuando corresponda.",
   },
   ciudad_activa: {
     badge: "Ciudad activa",
@@ -101,7 +103,7 @@ const CONTEXTO_CONFIG = {
     getDescription: (ciudad) =>
       `${
         ciudad?.nombre || "Tu ciudad"
-      } cuenta con operación habilitada. Ya podés ingresar a tu panel para participar y gestionar información local.`,
+      } ya cuenta con operación habilitada. Ingresá a la app para participar con normalidad.`,
   },
   sin_ciudad: {
     badge: "Estado territorial",
@@ -109,61 +111,11 @@ const CONTEXTO_CONFIG = {
     Icon: Info,
     accentBar: "from-[#005CE6] via-[#1479FF] to-[#47A3FF]",
     iconBox: "bg-primary-subtle text-primary border-primary/25",
-    getTitle: () => "Estado de activación de ciudades y solicitudes",
+    getTitle: () => "Estado de activación de ciudades",
     getDescription: () =>
-      "Iniciá sesión con tu cuenta de ReportARG para consultar el estado real de tu localidad o institución y enviar solicitudes de activación.",
+      "Iniciá sesión con tu cuenta de ReportARG para consultar el estado de tu localidad y solicitar su activación.",
   },
 };
-
-function PasosActivacion({ contexto }) {
-  const pasoSolicitudCompleta = [
-    "solicitud_pendiente",
-    "ciudad_activa",
-  ].includes(contexto);
-  const pasoCiudadActiva = contexto === "ciudad_activa";
-
-  const pasos = [
-    {
-      label: "1. Registro de solicitud",
-      done: pasoSolicitudCompleta,
-      active: !pasoSolicitudCompleta && contexto !== "sin_ciudad",
-    },
-    {
-      label: "2. Revisión administrativa",
-      done: pasoCiudadActiva,
-      active: contexto === "solicitud_pendiente",
-    },
-    {
-      label: "3. Ciudad habilitada",
-      done: pasoCiudadActiva,
-      active: false,
-    },
-  ];
-
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-      {pasos.map((paso) => (
-        <div
-          key={paso.label}
-          className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
-            paso.done
-              ? "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-200"
-              : paso.active
-              ? "bg-primary-subtle border-primary/30 text-primary"
-              : "bg-surface-subtle border-border-subtle text-text-muted"
-          }`}
-        >
-          {paso.done ? (
-            <CheckCircle2 size={14} className="shrink-0" />
-          ) : (
-            <Clock size={14} className="shrink-0" />
-          )}
-          <span className="truncate">{paso.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function EstadoCiudadSolicitudView({
   initialCiudad = "",
@@ -171,13 +123,19 @@ export default function EstadoCiudadSolicitudView({
   embedded = false,
   onPerfilActualizado,
 }) {
-  const { status: sessionStatus } = useSession();
+  const router = useRouter();
+  const { data: session, status: sessionStatus } = useSession();
 
   const [estadoData, setEstadoData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorCarga, setErrorCarga] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState("");
+
+  // Estado del selector de ciudades activas (solo para ciudadanos)
+  const [ciudadesActivas, setCiudadesActivas] = useState([]);
+  const [ciudadVisitanteId, setCiudadVisitanteId] = useState("");
+  const [entrandoVisitante, setEntrandoVisitante] = useState(false);
 
   const cargarEstado = useCallback(async () => {
     setLoading(true);
@@ -210,6 +168,36 @@ export default function EstadoCiudadSolicitudView({
     cargarEstado();
   }, [sessionStatus, cargarEstado]);
 
+  // Cargar listado de ciudades activas únicamente cuando el usuario es ciudadano y puede explorar como visitante
+  useEffect(() => {
+    if (!estadoData?.puede_explorar_visitante || estadoData?.ciudad?.activa) {
+      return;
+    }
+    let mounted = true;
+    authService
+      .getCiudadesActivas()
+      .then((res) => {
+        if (!mounted) return;
+        const lista = res?.ok && Array.isArray(res.data) ? res.data : [];
+        setCiudadesActivas(lista);
+      })
+      .catch(() => {
+        if (mounted) setCiudadesActivas([]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [estadoData?.puede_explorar_visitante, estadoData?.ciudad?.activa]);
+
+  const opcionesCiudadesActivas = useMemo(
+    () =>
+      ciudadesActivas.map((c) => ({
+        value: String(c.id),
+        label: `${c.nombre}, ${c.provincia}`,
+      })),
+    [ciudadesActivas]
+  );
+
   const handleEnviarSolicitud = async (payload) => {
     setEnviando(true);
     setErrorEnvio("");
@@ -217,8 +205,7 @@ export default function EstadoCiudadSolicitudView({
       const res = await authService.solicitarActivacionCiudad(payload);
       if (res?.ok) {
         toast.success(
-          res.mensaje ||
-            "Solicitud enviada correctamente. Quedó pendiente de revisión administrativa."
+          res.mensaje || "Tu solicitud de activación fue registrada correctamente."
         );
         await cargarEstado();
       } else {
@@ -237,6 +224,37 @@ export default function EstadoCiudadSolicitudView({
     }
   };
 
+  const handleEntrarComoVisitante = async () => {
+    if (!ciudadVisitanteId || entrandoVisitante) return;
+    setEntrandoVisitante(true);
+    try {
+      const res = await authService.cambiarContextoCiudad(Number(ciudadVisitanteId));
+      if (res?.ok && res?.data?.ciudad_seleccionada) {
+        const userId = session?.user?.id;
+        if (typeof window !== "undefined" && userId) {
+          window.sessionStorage.setItem(
+            `reportarg_ciudad_contexto_${userId}`,
+            String(res.data.ciudad_seleccionada.id)
+          );
+        }
+        toast.success(
+          `Ingresando a ${res.data.ciudad_seleccionada.nombre} en modo visitante`
+        );
+        router.push("/ciudadano");
+      } else {
+        toast.error(res?.mensaje || "No se pudo ingresar a la ciudad seleccionada.");
+      }
+    } catch (err) {
+      toast.error(
+        err.response?.data?.mensaje ||
+          err.response?.data?.error ||
+          "No se pudo seleccionar la ciudad para ingresar como visitante."
+      );
+    } finally {
+      setEntrandoVisitante(false);
+    }
+  };
+
   if (loading) {
     return (
       <div
@@ -246,7 +264,7 @@ export default function EstadoCiudadSolicitudView({
       >
         <div className="w-9 h-9 border-4 border-primary border-t-transparent rounded-full animate-spin" />
         <p className="text-xs sm:text-sm font-medium text-text-secondary m-0">
-          Consultando el estado actualizado de tu localidad y solicitudes...
+          Consultando el estado actual de tu localidad...
         </p>
       </div>
     );
@@ -269,21 +287,14 @@ export default function EstadoCiudadSolicitudView({
             {errorCarga}
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-2">
-          <Button
-            variant="primary"
-            size="md"
-            onClick={cargarEstado}
-            leftIcon={<RefreshCw size={14} />}
-          >
-            Reintentar
-          </Button>
-          {!embedded && (
-            <Button href="/" variant="outline" size="md">
-              Volver al inicio
-            </Button>
-          )}
-        </div>
+        <Button
+          variant="primary"
+          size="md"
+          onClick={cargarEstado}
+          leftIcon={<RefreshCw size={14} />}
+        >
+          Reintentar
+        </Button>
       </div>
     );
   }
@@ -292,6 +303,7 @@ export default function EstadoCiudadSolicitudView({
   const rol = estadoData?.rol || null;
   const autenticado = Boolean(estadoData?.autenticado);
   const esInstitucion = rol === "institucion";
+  const esCiudadano = rol === "ciudadano";
   const esAdmin = rol === "admin";
   const ciudad = estadoData?.ciudad || null;
   const institucion = estadoData?.institucion || null;
@@ -300,8 +312,16 @@ export default function EstadoCiudadSolicitudView({
     ? estadoData.historial_solicitudes
     : [];
   const puedeSolicitar = Boolean(estadoData?.puede_solicitar_activacion);
+  const mostrarBloqueVisitante = Boolean(
+    autenticado &&
+      esCiudadano &&
+      !esInstitucion &&
+      estadoData?.puede_explorar_visitante &&
+      ciudad &&
+      !ciudad.activa
+  );
 
-  // Contexto institucional pendiente o rechazado: reutiliza la vista validada de institución
+  // Contexto institucional pendiente o rechazado
   const esContextoInstitucionPendienteORechazada =
     esInstitucion &&
     (contexto === "institucion_rechazada" || contexto === "institucion_pendiente");
@@ -325,33 +345,46 @@ export default function EstadoCiudadSolicitudView({
 
         {ciudad && !ciudad.activa && (
           <div className="max-w-3xl mx-auto space-y-4">
-            {solicitudActual?.estado === "pendiente" ? (
-              <div className="rounded-2xl bg-surface border border-primary/25 shadow-xs p-5 flex items-start gap-3">
-                <Clock size={18} className="text-primary shrink-0 mt-0.5" />
-                <div className="space-y-1 text-xs sm:text-sm">
-                  <p className="font-bold text-text-primary m-0">
-                    Solicitud de activación de {ciudad.nombre} en revisión
-                  </p>
-                  <p className="text-text-secondary m-0 leading-relaxed">
-                    Tu solicitud para activar {ciudad.nombre}, {ciudad.provincia} fue enviada
-                    {solicitudActual.fecha_creacion
-                      ? ` el ${formatearFecha(solicitudActual.fecha_creacion)}`
-                      : ""}
-                    . Mientras la ciudad no sea habilitada, la cuenta no podrá operar.
-                  </p>
-                </div>
+            <section className="rounded-2xl bg-surface border border-border-subtle shadow-xs p-5 sm:p-6 space-y-4">
+              <div className="space-y-1">
+                <h2 className="text-sm sm:text-base font-bold text-text-primary m-0 flex items-center gap-2">
+                  <MapPin size={16} className="text-primary shrink-0" />
+                  <span>
+                    Estado de {ciudad.nombre}, {ciudad.provincia}
+                  </span>
+                </h2>
+                <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+                  {solicitudActual?.estado === "pendiente"
+                    ? `Tu solicitud de activación para ${ciudad.nombre} está en revisión administrativa.`
+                    : `Además de verificar la cuenta institucional, ${ciudad.nombre} necesita estar activa para comenzar a operar.`}
+                </p>
               </div>
-            ) : puedeSolicitar ? (
-              <SolicitudActivacionForm
-                ciudadNombre={ciudad.nombre}
-                provincia={ciudad.provincia}
-                tipoSolicitud={ciudad.tipo_solicitud_sugerido || "activacion"}
-                esInstitucion={true}
-                onSubmitSolicitud={handleEnviarSolicitud}
-                enviando={enviando}
-                errorEnvio={errorEnvio}
-              />
-            ) : null}
+
+              {solicitudActual?.estado === "pendiente" ? (
+                <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-subtle/60 border border-primary/20 text-xs text-text-secondary">
+                  <Users size={15} className="text-primary shrink-0" />
+                  <span>
+                    <strong className="text-text-primary">
+                      {Math.max(1, Number(ciudad.solicitudes_pendientes_localidad || 1))}
+                    </strong>{" "}
+                    {Number(ciudad.solicitudes_pendientes_localidad || 1) === 1
+                      ? `solicitud registrada para activar ${ciudad.nombre}.`
+                      : `solicitudes registradas para activar ${ciudad.nombre}.`}
+                  </span>
+                </div>
+              ) : puedeSolicitar ? (
+                <SolicitudActivacionForm
+                  ciudadNombre={ciudad.nombre}
+                  provincia={ciudad.provincia}
+                  tipoSolicitud={ciudad.tipo_solicitud_sugerido || "activacion"}
+                  esInstitucion={true}
+                  solicitudesPendientesLocalidad={ciudad.solicitudes_pendientes_localidad}
+                  onSubmitSolicitud={handleEnviarSolicitud}
+                  enviando={enviando}
+                  errorEnvio={errorEnvio}
+                />
+              ) : null}
+            </section>
 
             <SolicitudActivacionHistorial historial={historialSolicitudes} />
           </div>
@@ -378,94 +411,67 @@ export default function EstadoCiudadSolicitudView({
     ? "/institucion"
     : "/ciudadano";
 
+  const cantidadSolicitudesLocalidad = Number(ciudad?.solicitudes_pendientes_localidad || 0);
+
   return (
     <div className="space-y-5">
-      {/* Tarjeta principal de estado territorial */}
+      {/* Tarjeta principal limpia y directa */}
       <section className="rounded-2xl bg-surface border border-border-subtle shadow-xs overflow-hidden">
         <div className={`h-1.5 w-full bg-gradient-to-r ${config.accentBar}`} />
 
         <div className="p-6 sm:p-8 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div
-                className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${config.iconBox}`}
-              >
-                <HeroIcon size={24} />
-              </div>
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={config.variant} size="sm">
-                    {config.badge}
-                  </Badge>
-                  {ciudad?.nombre && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-muted">
-                      <MapPin size={12} className="text-primary shrink-0" />
-                      {ciudad.nombre}
-                      {ciudad.provincia ? `, ${ciudad.provincia}` : ""}
-                    </span>
-                  )}
-                </div>
-
-                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-text-primary m-0">
-                  {config.getTitle(ciudad)}
-                </h1>
-                <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
-                  {config.getDescription(ciudad)}
-                </p>
-              </div>
-            </div>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={cargarEstado}
-              leftIcon={<RefreshCw size={14} />}
-              className="self-start"
+          <div className="flex items-start gap-4">
+            <div
+              className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${config.iconBox}`}
             >
-              Actualizar
-            </Button>
+              <HeroIcon size={24} />
+            </div>
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={config.variant} size="sm">
+                  {config.badge}
+                </Badge>
+                {ciudad?.nombre && (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-muted">
+                    <MapPin size={12} className="text-primary shrink-0" />
+                    {ciudad.nombre}
+                    {ciudad.provincia ? `, ${ciudad.provincia}` : ""}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-text-primary m-0">
+                {config.getTitle(ciudad)}
+              </h1>
+              <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+                {config.getDescription(ciudad)}
+              </p>
+            </div>
           </div>
 
-          {contexto !== "sin_ciudad" && <PasosActivacion contexto={contexto} />}
-
-          {/* Detalle de solicitud pendiente */}
+          {/* Estado cuando ya hay una solicitud pendiente */}
           {contexto === "solicitud_pendiente" && solicitudActual && (
-            <div className="p-4 rounded-xl bg-surface-subtle border border-border-subtle grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block">
-                  Tipo de solicitud
+            <div className="p-4 rounded-xl bg-primary-subtle/60 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 text-text-secondary">
+                <Users size={16} className="text-primary shrink-0" />
+                <span>
+                  <strong className="text-text-primary">
+                    {Math.max(1, cantidadSolicitudesLocalidad)}
+                  </strong>{" "}
+                  {Math.max(1, cantidadSolicitudesLocalidad) === 1
+                    ? `persona ya solicitó activar ${ciudad?.nombre || "esta ciudad"}.`
+                    : `personas ya solicitaron activar ${ciudad?.nombre || "esta ciudad"}.`}
                 </span>
-                <p className="font-semibold text-text-primary m-0 mt-0.5">
-                  {solicitudActual.tipo_solicitud === "reactivacion"
-                    ? "Reactivación de ciudad"
-                    : "Activación de ciudad"}
-                </p>
               </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block">
-                  Fecha de envío
+              {solicitudActual.fecha_creacion && (
+                <span className="text-[11px] font-medium text-text-muted shrink-0">
+                  Enviada el {formatearFecha(solicitudActual.fecha_creacion)}
                 </span>
-                <p className="font-semibold text-text-primary m-0 mt-0.5">
-                  {solicitudActual.fecha_creacion
-                    ? formatearFecha(solicitudActual.fecha_creacion)
-                    : "Reciente"}
-                </p>
-              </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block">
-                  Interés registrado
-                </span>
-                <p className="font-semibold text-text-primary m-0 mt-0.5">
-                  {Math.max(1, Number(ciudad?.solicitudes_pendientes_localidad || 1))}{" "}
-                  {Number(ciudad?.solicitudes_pendientes_localidad || 1) === 1
-                    ? "solicitud activa"
-                    : "solicitudes activas"}
-                </p>
-              </div>
+              )}
             </div>
           )}
 
-          {/* Bloque de motivo de rechazo (estrictamente solo lectura) */}
+          {/* Motivo de rechazo en solo lectura */}
           {contexto === "solicitud_rechazada" && solicitudActual?.motivo_rechazo && (
             <div
               role="region"
@@ -486,103 +492,137 @@ export default function EstadoCiudadSolicitudView({
             </div>
           )}
 
-          {/* Nota informativa para cuentas institucionales */}
+          {/* Aviso breve para institución cuya ciudad está inactiva */}
           {esInstitucion && ciudad && !ciudad.activa && (
-            <div className="p-3.5 rounded-xl bg-primary-subtle/60 border border-primary/20 flex items-start gap-2.5 text-xs text-text-secondary">
+            <div className="p-3.5 rounded-xl bg-surface-subtle border border-border-subtle flex items-start gap-2.5 text-xs text-text-secondary">
               <Building2 size={16} className="text-primary shrink-0 mt-0.5" />
               <p className="m-0 leading-relaxed">
-                Las cuentas institucionales operan exclusivamente dentro de su localidad asignada.
-                Una vez que la administración active{" "}
-                <strong className="text-text-primary">{ciudad.nombre}</strong>, podrás gestionar
-                reclamos y comunicados oficiales desde tu panel institucional.
+                Las cuentas institucionales operan exclusivamente en su localidad asignada. Cuando{" "}
+                <strong className="text-text-primary">{ciudad.nombre}</strong> se encuentre activa,
+                vas a poder ingresar automáticamente a tu panel institucional.
               </p>
             </div>
           )}
 
-          {/* Acciones contextuales */}
-          <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
-            {!autenticado ? (
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button
-                  href={loginTargetUrl}
-                  variant="primary"
-                  size="md"
-                  leftIcon={<LogIn size={14} />}
-                >
-                  Iniciar sesión para solicitar activación
-                </Button>
-                <Button href="/register/citizen" variant="outline" size="md">
-                  Crear cuenta ciudadana
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-2.5">
-                {contexto === "ciudad_activa" ? (
-                  <Button
-                    href={destinoPanel}
-                    variant="success"
-                    size="md"
-                    rightIcon={<ArrowRight size={14} />}
-                  >
-                    {esInstitucion
-                      ? "Ir al panel institucional"
-                      : esAdmin
-                      ? "Ir a Gestión de Ciudades"
-                      : "Ingresar a mi ciudad"}
-                  </Button>
-                ) : (
-                  <Button
-                    href={destinoPanel}
-                    variant="secondary"
-                    size="md"
-                    rightIcon={<ArrowRight size={14} />}
-                  >
-                    {esInstitucion
-                      ? "Volver al panel institucional"
-                      : esAdmin
-                      ? "Ir a Gestión de Ciudades"
-                      : "Volver a mi inicio"}
-                  </Button>
-                )}
+          {/* Acción principal: botón grande de solicitud de activación en 1 clic */}
+          {puedeSolicitar && ciudad && (
+            <div className="pt-1">
+              <SolicitudActivacionForm
+                ciudadNombre={ciudad.nombre}
+                provincia={ciudad.provincia}
+                tipoSolicitud={ciudad.tipo_solicitud_sugerido || "activacion"}
+                esInstitucion={esInstitucion}
+                solicitudesPendientesLocalidad={ciudad.solicitudes_pendientes_localidad}
+                onSubmitSolicitud={handleEnviarSolicitud}
+                enviando={enviando}
+                errorEnvio={errorEnvio}
+              />
+            </div>
+          )}
 
-                {esAdmin && (
-                  <Button
-                    href="/admin/solicitudes"
-                    variant="outline"
-                    size="md"
-                    leftIcon={<ShieldCheck size={14} />}
-                  >
-                    Ver bandeja de solicitudes
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {!embedded && (
-              <Button href="/" variant="ghost" size="sm">
-                Ir a la portada
+          {/* Acciones solo cuando corresponde (no autenticado, ciudad ya activa o admin) */}
+          {!autenticado && (
+            <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center gap-2.5">
+              <Button
+                href={loginTargetUrl}
+                variant="primary"
+                size="md"
+                leftIcon={<LogIn size={14} />}
+              >
+                Iniciar sesión para solicitar activación
               </Button>
-            )}
-          </div>
+              <Button href="/register/citizen" variant="outline" size="md">
+                Crear cuenta
+              </Button>
+            </div>
+          )}
+
+          {autenticado && contexto === "ciudad_activa" && (
+            <div className="pt-2 border-t border-border-subtle">
+              <Button
+                href={destinoPanel}
+                variant="success"
+                size="lg"
+                fullWidth
+                rightIcon={<ArrowRight size={16} />}
+              >
+                {esInstitucion ? "Ingresar al panel institucional" : "Ingresar a mi ciudad"}
+              </Button>
+            </div>
+          )}
+
+          {autenticado && esAdmin && contexto !== "ciudad_activa" && (
+            <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center gap-2.5">
+              <Button href="/admin/ciudades" variant="primary" size="md">
+                Ir a Gestión de Ciudades
+              </Button>
+              <Button href="/admin/solicitudes" variant="outline" size="md">
+                Ver Bandeja de Solicitudes
+              </Button>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Formulario real de envío cuando corresponde */}
-      {puedeSolicitar && ciudad && (
-        <SolicitudActivacionForm
-          ciudadNombre={ciudad.nombre}
-          provincia={ciudad.provincia}
-          tipoSolicitud={ciudad.tipo_solicitud_sugerido || "activacion"}
-          esInstitucion={esInstitucion}
-          onSubmitSolicitud={handleEnviarSolicitud}
-          enviando={enviando}
-          errorEnvio={errorEnvio}
-        />
+      {/* Apartado inferior: ingresar como visitante en una ciudad activa (SOLO ciudadanos) */}
+      {mostrarBloqueVisitante && (
+        <section
+          aria-label="Ingresar como visitante"
+          className="rounded-2xl bg-surface border border-border-subtle shadow-xs p-5 sm:p-6 space-y-4"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <Globe size={18} />
+            </div>
+            <div className="space-y-1">
+              <h2 className="text-sm sm:text-base font-bold text-text-primary m-0">
+                Ingresá a la app como visitante
+              </h2>
+              <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+                Mientras tu ciudad se activa, podés explorar cómo funciona ReportARG en alguna ciudad
+                activa. Elegí una para ingresar en modo solo lectura:
+              </p>
+            </div>
+          </div>
+
+          {opcionesCiudadesActivas.length > 0 ? (
+            <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+              <div className="flex-1">
+                <Select
+                  id="select-ciudad-visitante-activacion"
+                  label="Ciudad activa disponible"
+                  value={ciudadVisitanteId}
+                  onChange={setCiudadVisitanteId}
+                  options={opcionesCiudadesActivas}
+                  placeholder="Elegí una ciudad activa..."
+                />
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                disabled={!ciudadVisitanteId}
+                loading={entrandoVisitante}
+                loadingText="Ingresando..."
+                onClick={handleEntrarComoVisitante}
+                rightIcon={<ArrowRight size={14} />}
+                className="sm:h-[42px]"
+              >
+                Ingresar como visitante
+              </Button>
+            </div>
+          ) : (
+            <p className="text-xs text-text-muted m-0">
+              Por el momento no hay otras ciudades activas disponibles para explorar.
+            </p>
+          )}
+        </section>
       )}
 
-      {/* Historial inmutable de solicitudes previas (conserva rechazos anteriores) */}
-      <SolicitudActivacionHistorial historial={historialSolicitudes} />
+      {/* Historial de solicitudes previas (solo si existen rechazos previos) */}
+      {historialSolicitudes.some((item) => item.estado === "rechazada") && (
+        <SolicitudActivacionHistorial historial={historialSolicitudes} />
+      )}
     </div>
   );
 }
-

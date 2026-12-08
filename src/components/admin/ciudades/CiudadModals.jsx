@@ -6,6 +6,7 @@ import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Combobox from "@/components/ui/Combobox";
+import CiudadActivarModal from "./CiudadActivarModal";
 import { PROVINCIAS_AR } from "@/utils/constants";
 
 export default function CiudadModals({
@@ -48,60 +49,17 @@ export default function CiudadModals({
 }) {
   return (
     <>
-      {/* 1. Modal: Activar Ciudad */}
-      <ConfirmModal
+      {/* 1. Modal: Activar Ciudad (reutilizable) */}
+      <CiudadActivarModal
         isOpen={Boolean(modalActivar)}
         onClose={onCloseActivar}
         onConfirm={onConfirmActivar}
-        title={
-          modalActivar ? `Activar ciudad: ${modalActivar.nombre}` : "Activar ciudad"
-        }
-        description={
-          modalActivar
-            ? `Para habilitar operativamente ${modalActivar.nombre} (${modalActivar.provincia}), debe contar con una institución principal verificada y activa que actúe como responsable general de la localidad.`
-            : ""
-        }
-        variant="success"
-        confirmText="Activar ciudad"
+        ciudad={modalActivar}
+        instPrincipalSeleccionada={instPrincipalSeleccionada}
+        setInstPrincipalSeleccionada={setInstPrincipalSeleccionada}
         loading={procesando}
-        confirmDisabled={
-          !instPrincipalSeleccionada ||
-          (modalActivar?.instituciones_elegibles || []).length === 0
-        }
-      >
-        {modalActivar && (
-          <div className="space-y-3 pt-2">
-            {(modalActivar.instituciones_elegibles || []).length === 0 ? (
-              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300 space-y-2">
-                <p className="font-bold m-0">
-                  No hay instituciones verificadas y activas en {modalActivar.nombre}
-                </p>
-                <p className="m-0 leading-relaxed">
-                  Una ciudad no puede activarse sin una institución principal válida. Verificá primero la solicitud de la municipalidad o entidad principal de esta ciudad.
-                </p>
-                <div className="pt-1">
-                  <Link href="/admin/solicitudes">
-                    <Button variant="outline" size="sm">
-                      Ir a Bandeja de Solicitudes
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <Select
-                label="Institución Principal de la Ciudad"
-                value={instPrincipalSeleccionada}
-                onChange={(val) => setInstPrincipalSeleccionada(String(val))}
-                options={(modalActivar.instituciones_elegibles || []).map((inst) => ({
-                  value: String(inst.id),
-                  label: `${inst.nombre}${inst.tipo ? ` (${inst.tipo})` : ""}`,
-                }))}
-                placeholder="Seleccioná la institución principal..."
-              />
-            )}
-          </div>
-        )}
-      </ConfirmModal>
+        showSolicitudesLink={true}
+      />
 
       {/* 2. Modal: Desactivar Ciudad */}
       <ConfirmModal

@@ -154,13 +154,16 @@
 .home-navbar {
   background: var(--home-navbar-bg);
   border-bottom: 1px solid var(--home-navbar-border);
-  padding: 12px 24px;
+  width: 100%;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: sticky;
   top: 0;
-  z-index: 9999;
+  z-index: 1020;
   gap: 12px;
 }
 
@@ -569,7 +572,9 @@
   }
 
   .home-location-badge {
-    display: none;
+    padding: 4px 10px;
+    font-size: 12px;
+    max-width: 170px;
   }
 
   .home-profile-text {

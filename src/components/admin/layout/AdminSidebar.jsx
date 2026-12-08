@@ -36,19 +36,45 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
   const { data: session } = useSession();
   const [solicitudesCount, setSolicitudesCount] = useState(0);
 
-  // Cargar conteo de solicitudes pendientes (instituciones sin verificar)
+  // Cargar conteo unificado de solicitudes pendientes (instituciones por verificar + ciudades en espera)
   useEffect(() => {
     let isMounted = true;
-    apiClient
-      .get("/admin/instituciones/stats")
-      .then((res) => {
-        if (isMounted && res.data?.ok && res.data?.data) {
-          setSolicitudesCount(Number(res.data.data.pendientes || 0));
-        }
-      })
-      .catch(() => {});
+
+    const cargarPendientes = () => {
+      Promise.allSettled([
+        apiClient.get("/admin/instituciones/stats"),
+        apiClient.get("/admin/ciudades/solicitudes-activacion?estado=pendiente&agrupado=1"),
+      ])
+        .then(([resInst, resCiudades]) => {
+          if (!isMounted) return;
+          const instPendientes =
+            resInst.status === "fulfilled" && resInst.value?.data?.ok
+              ? Number(resInst.value.data.data?.pendientes || 0)
+              : 0;
+          const ciudadesPendientes =
+            resCiudades.status === "fulfilled" && resCiudades.value?.data?.ok
+              ? Number(
+                  resCiudades.value.data.stats?.ciudades_pendientes ??
+                    resCiudades.value.data.stats?.pendientes ??
+                    0
+                )
+              : 0;
+          setSolicitudesCount(instPendientes + ciudadesPendientes);
+        })
+        .catch(() => {});
+    };
+
+    cargarPendientes();
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("admin:solicitudes-updated", cargarPendientes);
+    }
+
     return () => {
       isMounted = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("admin:solicitudes-updated", cargarPendientes);
+      }
     };
   }, [pathname]);
 
@@ -61,7 +87,7 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
     <>
       {/* Backdrop mobile */}
       <div
-        className={`fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 transition-opacity duration-200 md:hidden ${
+        className={`fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[1060] transition-opacity duration-200 md:hidden ${
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={onClose}
@@ -70,7 +96,7 @@ export default function AdminSidebar({ open = false, onClose = () => {} }) {
 
       {/* Sidebar contenedor */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800 transition-transform duration-250 ease-out md:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-[1070] w-64 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800 transition-transform duration-250 ease-out md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Navegación del panel de administración"

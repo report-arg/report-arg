@@ -6,38 +6,45 @@ import {
   Globe2,
   MapPin,
   Clock,
-  XCircle,
   Loader2,
   Inbox,
   Star,
   Building2,
-  User,
-  ExternalLink,
+  Users,
+  Eye,
+  Power,
+  CheckCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/services/apiClient";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import ConfirmModal from "@/components/ui/ConfirmModal";
-import Textarea from "@/components/ui/Textarea";
+import CiudadActivarModal from "./CiudadActivarModal";
+import SolicitudActivacionDetalleModal from "./SolicitudActivacionDetalleModal";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 
-export default function SolicitudesActivacionTab({ onStatsChange }) {
-  const [solicitudes, setSolicitudes] = useState([]);
+export default function SolicitudesActivacionTab({
+  refreshKey = 0,
+  onStatsChange,
+  onVerificarInstitucion,
+  onCiudadActivada,
+}) {
+  const [ciudadesGrupo, setCiudadesGrupo] = useState([]);
   const [stats, setStats] = useState({
-    total: 0,
-    pendientes: 0,
-    aprobadas: 0,
-    rechazadas: 0,
+    ciudades_pendientes: 0,
+    ciudades_aprobadas: 0,
+    ciudades_listas: 0,
+    solicitudes_pendientes: 0,
     postulantes_principal: 0,
   });
   const [filtroEstado, setFiltroEstado] = useState("pendiente");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [modalRechazar, setModalRechazar] = useState(null);
-  const [motivoRechazo, setMotivoRechazo] = useState("");
-  const [errorMotivo, setErrorMotivo] = useState("");
+  // Modales locales
+  const [modalDetalle, setModalDetalle] = useState(null);
+  const [modalActivar, setModalActivar] = useState(null);
+  const [instPrincipalId, setInstPrincipalId] = useState("");
   const [procesando, setProcesando] = useState(false);
 
   const cargarSolicitudes = useCallback(async () => {
@@ -45,10 +52,10 @@ export default function SolicitudesActivacionTab({ onStatsChange }) {
     setError("");
     try {
       const res = await apiClient.get(
-        `/admin/ciudades/solicitudes-activacion?estado=${encodeURIComponent(filtroEstado)}&limite=50`
+        `/admin/ciudades/solicitudes-activacion?estado=${encodeURIComponent(filtroEstado)}&agrupado=1`
       );
       if (res.data?.ok) {
-        setSolicitudes(Array.isArray(res.data.data) ? res.data.data : []);
+        setCiudadesGrupo(Array.isArray(res.data.data) ? res.data.data : []);
         if (res.data.stats) {
           setStats(res.data.stats);
           onStatsChange?.(res.data.stats);
@@ -68,32 +75,52 @@ export default function SolicitudesActivacionTab({ onStatsChange }) {
 
   useEffect(() => {
     cargarSolicitudes();
-  }, [cargarSolicitudes]);
+  }, [cargarSolicitudes, refreshKey]);
 
-  const handleRechazar = async () => {
-    if (!modalRechazar) return;
-    if (!motivoRechazo.trim()) {
-      setErrorMotivo("Ingresá el motivo del rechazo para informar al solicitante.");
-      return;
-    }
+  const abrirModalActivar = (grupo) => {
+    const elegibles = Array.isArray(grupo.instituciones_verificadas)
+      ? grupo.instituciones_verificadas
+      : [];
+    const preferida =
+      elegibles.find((i) => i.postula_principal) ||
+      elegibles.find((i) => i.es_principal) ||
+      elegibles[0];
+
+    setInstPrincipalId(preferida ? String(preferida.id) : "");
+    setModalActivar({
+      id: grupo.id_ciudad,
+      nombre: grupo.nombre_ciudad,
+      provincia: grupo.provincia,
+      instituciones_elegibles: elegibles,
+    });
+  };
+
+  const handleConfirmarActivar = async () => {
+    if (!modalActivar?.id || !instPrincipalId) return;
     setProcesando(true);
-    setErrorMotivo("");
     try {
-      const res = await apiClient.put(
-        `/admin/ciudades/solicitudes-activacion/${modalRechazar.id}/rechazar`,
-        { motivo: motivoRechazo.trim() }
-      );
+      const res = await apiClient.patch(`/admin/ciudades/${modalActivar.id}/estado`, {
+        activa: true,
+        id_institucion_principal: Number(instPrincipalId),
+      });
       if (res.data?.ok) {
-        toast.success(res.data.mensaje || "Solicitud rechazada correctamente.");
-        setModalRechazar(null);
-        setMotivoRechazo("");
+        toast.success(
+          res.data.mensaje || `La ciudad ${modalActivar.nombre} fue activada correctamente.`
+        );
+        setModalActivar(null);
+        setInstPrincipalId("");
         await cargarSolicitudes();
+        onCiudadActivada?.();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("admin:solicitudes-updated"));
+        }
       } else {
-        setErrorMotivo(res.data?.mensaje || "No se pudo rechazar la solicitud.");
+        toast.error(res.data?.mensaje || "No se pudo activar la ciudad.");
       }
     } catch (err) {
-      setErrorMotivo(
-        err.response?.data?.mensaje || "Error al rechazar la solicitud de activación."
+      toast.error(
+        err.response?.data?.mensaje ||
+          "No se pudo activar la ciudad. Verificá que cuente con una institución principal verificada."
       );
     } finally {
       setProcesando(false);
@@ -105,27 +132,24 @@ export default function SolicitudesActivacionTab({ onStatsChange }) {
       <div className="p-4 sm:p-5 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <h3 className="text-sm font-bold text-text-primary m-0">
-            Solicitudes de Activación y Reactivación de Ciudades
+            Solicitudes de Activación de Ciudades
           </h3>
-          <Badge
-            variant={
-              filtroEstado === "pendiente"
-                ? "warning"
-                : filtroEstado === "aprobada"
-                ? "success"
-                : "danger"
-            }
-            size="sm"
-          >
-            {solicitudes.length}
+          <Badge variant={filtroEstado === "pendiente" ? "warning" : "success"} size="sm">
+            {ciudadesGrupo.length}{" "}
+            {ciudadesGrupo.length === 1
+              ? filtroEstado === "pendiente"
+                ? "ciudad en espera"
+                : "ciudad activada"
+              : filtroEstado === "pendiente"
+              ? "ciudades en espera"
+              : "ciudades activadas"}
           </Badge>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 bg-surface-subtle p-1 rounded-xl border border-border-subtle w-fit">
           {[
-            { key: "pendiente", label: `Pendientes (${stats.pendientes ?? 0})` },
-            { key: "aprobada", label: `Aprobadas (${stats.aprobadas ?? 0})` },
-            { key: "rechazada", label: `Rechazadas (${stats.rechazadas ?? 0})` },
+            { key: "pendiente", label: `En espera (${stats.ciudades_pendientes ?? 0})` },
+            { key: "aprobada", label: `Activadas (${stats.ciudades_aprobadas ?? 0})` },
           ].map((item) => (
             <Button
               key={item.key}
@@ -157,17 +181,20 @@ export default function SolicitudesActivacionTab({ onStatsChange }) {
             Reintentar
           </Button>
         </div>
-      ) : solicitudes.length === 0 ? (
+      ) : ciudadesGrupo.length === 0 ? (
         <div className="py-16 flex flex-col items-center justify-center text-center px-4 space-y-2.5">
           <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted">
             <Inbox size={24} />
           </div>
           <h4 className="text-sm font-bold text-text-primary m-0">
-            No hay solicitudes de ciudades en este estado
+            {filtroEstado === "pendiente"
+              ? "No hay ciudades en espera de activación"
+              : "Todavía no hay ciudades activadas desde solicitudes"}
           </h4>
           <p className="text-xs text-text-muted max-w-md m-0 leading-relaxed">
-            Cuando vecinos o instituciones soliciten activar o reactivar una localidad, aparecerán
-            aquí priorizando las postulaciones a institución principal.
+            {filtroEstado === "pendiente"
+              ? "Cuando vecinos o instituciones soliciten activar o reactivar una localidad, aparecerán agrupadas aquí priorizando las que ya cuentan con institución principal."
+              : "Cuando actives una ciudad con solicitudes en espera, su historial aparecerá registrado en esta vista."}
           </p>
           <div className="pt-1">
             <Link href="/admin/ciudades">
@@ -182,106 +209,168 @@ export default function SolicitudesActivacionTab({ onStatsChange }) {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
-                <th className="py-3 px-4">Localidad</th>
-                <th className="py-3 px-4">Solicitante</th>
-                <th className="py-3 px-4">Tipo</th>
-                <th className="py-3 px-4">Fecha</th>
+                <th className="py-3 px-4">Ciudad</th>
+                <th className="py-3 px-4">Demanda</th>
+                <th className="py-3 px-4">Preparación institucional</th>
                 <th className="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
-              {solicitudes.map((sol) => {
-                const esInst = sol.tipo_solicitante === "institucion";
-                const postulaPrincipal = Number(sol.postula_principal) === 1;
+              {ciudadesGrupo.map((grupo) => {
+                const esPendiente = grupo.estado === "pendiente";
+                const instVerificadas = grupo.instituciones_verificadas || [];
+                const instPendientes = grupo.instituciones_pendientes || [];
+                const destacadaVerificada = instVerificadas[0] || null;
+                const destacadaPendiente = instPendientes[0] || null;
 
                 return (
-                  <tr key={sol.id} className="hover:bg-surface-subtle/50 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 font-bold text-text-primary">
-                          <MapPin size={13} className="text-primary shrink-0" />
-                          <span>
-                            {sol.nombre_ciudad}, {sol.provincia}
-                          </span>
-                        </div>
-                        {sol.comentario && (
-                          <p className="text-[11px] text-text-muted m-0 max-w-xs line-clamp-2">
-                            “{sol.comentario}”
-                          </p>
-                        )}
-                        {sol.estado === "rechazada" && sol.motivo_rechazo && (
-                          <p className="text-[11px] text-rose-600 dark:text-rose-400 m-0 max-w-xs">
-                            Motivo: {sol.motivo_rechazo}
-                          </p>
-                        )}
-                      </div>
-                    </td>
-
+                  <tr key={grupo.key} className="hover:bg-surface-subtle/50 transition-colors">
+                    {/* Ciudad */}
                     <td className="py-3.5 px-4">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
+                          <MapPin size={13} className="text-primary shrink-0" />
+                          <span className="font-bold text-text-primary">
+                            {grupo.nombre_ciudad}, {grupo.provincia}
+                          </span>
                           <Badge
-                            variant={esInst ? "info" : "neutral"}
+                            variant={grupo.tipo_solicitud === "reactivacion" ? "warning" : "default"}
                             size="sm"
-                            icon={esInst ? <Building2 size={11} /> : <User size={11} />}
                           >
-                            {esInst ? "Institución" : "Ciudadano"}
+                            {grupo.tipo_solicitud === "reactivacion" ? "Reactivación" : "Activación"}
                           </Badge>
-                          {postulaPrincipal && (
-                            <Badge variant="primary" size="sm" icon={<Star size={11} />}>
-                              Postula a principal
-                            </Badge>
-                          )}
                         </div>
-                        <p className="font-semibold text-text-primary m-0">
-                          {sol.solicitante_nombre || sol.solicitante_email}
-                        </p>
-                        <p className="text-[11px] text-text-muted m-0">{sol.solicitante_email}</p>
+                        <span className="text-[11px] text-text-muted flex items-center gap-1">
+                          <Clock size={11} className="shrink-0" />
+                          Última solicitud:{" "}
+                          {grupo.ultima_solicitud ? tiempoRelativo(grupo.ultima_solicitud) : "Reciente"}
+                        </span>
                       </div>
                     </td>
 
+                    {/* Demanda agrupada */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <Badge
-                        variant={sol.tipo_solicitud === "reactivacion" ? "warning" : "default"}
-                        size="sm"
-                      >
-                        {sol.tipo_solicitud === "reactivacion" ? "Reactivación" : "Activación"}
-                      </Badge>
+                      <div className="space-y-1">
+                        <p className="font-bold text-text-primary m-0 flex items-center gap-1.5">
+                          <Users size={13} className="text-primary shrink-0" />
+                          <span>
+                            {grupo.total_solicitudes}{" "}
+                            {grupo.total_solicitudes === 1 ? "solicitud" : "solicitudes"}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-text-muted m-0">
+                          {grupo.ciudadanos_count}{" "}
+                          {grupo.ciudadanos_count === 1 ? "ciudadano" : "ciudadanos"} ·{" "}
+                          {grupo.instituciones_count}{" "}
+                          {grupo.instituciones_count === 1 ? "institución" : "instituciones"}
+                        </p>
+                      </div>
                     </td>
 
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="text-xs text-text-muted flex items-center gap-1">
-                        <Clock size={12} className="shrink-0" />
-                        {sol.fecha_creacion ? tiempoRelativo(sol.fecha_creacion) : "Reciente"}
-                      </span>
+                    {/* Preparación institucional / Potencial de activación */}
+                    <td className="py-3.5 px-4">
+                      {!esPendiente ? (
+                        <Badge variant="success" size="sm" icon={<CheckCircle size={11} />}>
+                          Ciudad activada
+                        </Badge>
+                      ) : grupo.estado_preparacion === "lista_para_activar" && destacadaVerificada ? (
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="success" size="sm" icon={<CheckCircle size={11} />}>
+                              Lista para activar
+                            </Badge>
+                            {destacadaVerificada.postula_principal && (
+                              <Badge variant="primary" size="sm" icon={<Star size={11} />}>
+                                Postula a principal
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-text-secondary m-0 flex items-center gap-1">
+                            <Building2 size={11} className="shrink-0 text-text-muted" />
+                            <span className="font-semibold text-text-primary">
+                              {destacadaVerificada.nombre}
+                            </span>
+                            {instVerificadas.length > 1 && (
+                              <span className="text-text-muted">
+                                (+{instVerificadas.length - 1} más)
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                      ) : grupo.estado_preparacion === "pendiente_verificacion" && destacadaPendiente ? (
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="warning" size="sm" icon={<Clock size={11} />}>
+                              Falta verificar institución
+                            </Badge>
+                            {destacadaPendiente.postula_principal && (
+                              <Badge variant="primary" size="sm" icon={<Star size={11} />}>
+                                Postula a principal
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-text-secondary m-0 flex items-center gap-1">
+                            <Building2 size={11} className="shrink-0 text-text-muted" />
+                            <span className="font-semibold text-text-primary">
+                              {destacadaPendiente.nombre}
+                            </span>
+                            {instPendientes.length > 1 && (
+                              <span className="text-text-muted">
+                                (+{instPendientes.length - 1} más)
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <Badge variant="neutral" size="sm">
+                            En espera de institución
+                          </Badge>
+                          <p className="text-[11px] text-text-muted m-0">
+                            Solo demanda vecinal por ahora
+                          </p>
+                        </div>
+                      )}
                     </td>
 
+                    {/* Acciones */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
-                        {sol.estado === "pendiente" && (
-                          <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          leftIcon={<Eye size={13} />}
+                          onClick={() => setModalDetalle(grupo)}
+                        >
+                          Detalle
+                        </Button>
+
+                        {esPendiente &&
+                          grupo.estado_preparacion === "lista_para_activar" &&
+                          grupo.id_ciudad && (
                             <Button
-                              href="/admin/ciudades"
-                              variant="outline"
+                              variant="success"
                               size="sm"
-                              leftIcon={<ExternalLink size={13} />}
+                              leftIcon={<Power size={13} />}
+                              onClick={() => abrirModalActivar(grupo)}
                             >
-                              Gestionar ciudad
+                              Activar ciudad
                             </Button>
+                          )}
+
+                        {esPendiente &&
+                          grupo.estado_preparacion === "pendiente_verificacion" &&
+                          destacadaPendiente &&
+                          onVerificarInstitucion && (
                             <Button
-                              variant="danger-soft"
+                              variant="primary"
                               size="sm"
-                              leftIcon={<XCircle size={13} />}
-                              onClick={() => {
-                                setMotivoRechazo("");
-                                setErrorMotivo("");
-                                setModalRechazar(sol);
-                              }}
+                              leftIcon={<CheckCircle size={13} />}
+                              onClick={() => onVerificarInstitucion(destacadaPendiente)}
                             >
-                              Rechazar
+                              Verificar institución
                             </Button>
-                          </>
-                        )}
+                          )}
                       </div>
                     </td>
                   </tr>
@@ -292,40 +381,26 @@ export default function SolicitudesActivacionTab({ onStatsChange }) {
         </div>
       )}
 
-      <ConfirmModal
-        isOpen={Boolean(modalRechazar)}
-        onClose={() => !procesando && setModalRechazar(null)}
-        onConfirm={handleRechazar}
-        title="Rechazar solicitud de activación"
-        description={
-          modalRechazar
-            ? `Indicá el motivo por el cual no se puede aprobar por ahora la solicitud de ${modalRechazar.nombre_ciudad}, ${modalRechazar.provincia}. Este motivo será visible para el solicitante.`
-            : ""
-        }
-        variant="danger"
-        confirmText="Confirmar rechazo"
-        cancelText="Cancelar"
+      {/* Modal reutilizable para activar ciudad directamente */}
+      <CiudadActivarModal
+        isOpen={Boolean(modalActivar)}
+        onClose={() => !procesando && setModalActivar(null)}
+        onConfirm={handleConfirmarActivar}
+        ciudad={modalActivar}
+        instPrincipalSeleccionada={instPrincipalId}
+        setInstPrincipalSeleccionada={setInstPrincipalId}
         loading={procesando}
-        loadingText="Rechazando..."
-        confirmDisabled={!motivoRechazo.trim()}
-      >
-        <Textarea
-          label="Motivo del rechazo"
-          required
-          placeholder="Ej. Todavía no contamos con una institución principal verificada en la localidad..."
-          value={motivoRechazo}
-          onChange={(e) => {
-            setMotivoRechazo(e.target.value);
-            if (errorMotivo) setErrorMotivo("");
-          }}
-          error={errorMotivo}
-          maxLength={500}
-          showCount
-          rows={3}
-          disabled={procesando}
-        />
-      </ConfirmModal>
+        showSolicitudesLink={false}
+      />
+
+      {/* Modal de detalle de la ciudad agrupada */}
+      <SolicitudActivacionDetalleModal
+        isOpen={Boolean(modalDetalle)}
+        onClose={() => setModalDetalle(null)}
+        ciudadGrupo={modalDetalle}
+        onActivarCiudad={abrirModalActivar}
+        onVerificarInstitucion={onVerificarInstitucion}
+      />
     </div>
   );
 }
-

@@ -178,13 +178,11 @@ describe("ADMIN-01 - Etapa 3: Modularización y reducción de responsabilidades"
       expect(screen.getByText(/Bomberos Voluntarios/i)).toBeInTheDocument();
 
       const btnConfirmar = screen.getByRole("button", { name: /Confirmar rechazo/i });
+      expect(btnConfirmar).toBeDisabled();
       fireEvent.click(btnConfirmar);
 
-      // No debe llamar a onConfirm y debe mostrar mensaje de error en pantalla
+      // Con motivo vacío el botón permanece deshabilitado y no dispara onConfirm
       expect(onConfirm).not.toHaveBeenCalled();
-      expect(
-        screen.getByText(/El motivo de rechazo es obligatorio para notificar formalmente a la entidad./i)
-      ).toBeInTheDocument();
     });
 
     it("InstitucionRejectModal: debe habilitar confirmación al ingresar un motivo válido y disparar onConfirm", () => {
@@ -241,7 +239,7 @@ describe("ADMIN-01 - Etapa 3: Modularización y reducción de responsabilidades"
         />
       );
 
-      expect(screen.getByText(/¿Verificar institución\?/i)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Verificar institución/i })).toBeInTheDocument();
       expect(screen.getByText(/Bomberos Voluntarios/i)).toBeInTheDocument();
 
       const btnAprobar = screen.getByRole("button", { name: /Verificar institución/i });

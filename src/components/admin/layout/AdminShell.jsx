@@ -20,7 +20,7 @@ export default function AdminShell({ children }) {
   }, [session, status, router]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col font-sans antialiased text-text-primary">
+    <div className="min-h-screen w-full overflow-x-clip bg-background flex font-sans antialiased text-text-primary">
       {/* Sidebar fijo / drawer mobile */}
       <AdminSidebar
         open={sidebarOpen}
@@ -28,8 +28,8 @@ export default function AdminShell({ children }) {
       />
 
       {/* Contenedor principal con offset en desktop para el sidebar (w-64 = 16rem = pl-64) */}
-      <div className="md:pl-64 flex flex-col flex-1 min-h-screen min-w-0">
-        {/* Navbar superior */}
+      <div className="md:pl-64 flex flex-col flex-1 min-h-screen min-w-0 w-full">
+        {/* Navbar superior unificada */}
         <AdminNavbar onOpenSidebar={() => setSidebarOpen(true)} />
 
         {/* Área de contenido central */}

@@ -16,9 +16,9 @@ const STORAGE_KEY_PERFIL = "reportarg_inst_perfil";
 const BASE_INSTITUCION_NAVIGATION = [
   { href: "/institucion",               label: "Inicio",         icon: Home,      requiresVerification: false },
   { href: "/institucion/explorar",      label: "Explorar",       icon: Search,    requiresVerification: false },
-  { href: "/institucion/reclamos",      label: "Reclamos",       icon: FileText,  requiresVerification: true },
-  { href: "/institucion/informes",      label: "Informes",       icon: BarChart3, requiresVerification: true },
-  { href: "/institucion/comunicados",   label: "Comunicados",    icon: Megaphone, requiresVerification: true },
+  { href: "/institucion/reclamos",      label: "Reclamos",       icon: FileText,  requiresVerification: true, operation: "reclamos" },
+  { href: "/institucion/informes",      label: "Informes",       icon: BarChart3, requiresVerification: true, operation: "reclamos" },
+  { href: "/institucion/comunicados",   label: "Comunicados",    icon: Megaphone, requiresVerification: true, operation: "comunicados" },
   { href: "/institucion/mapa",          label: "Mapa",           icon: Map,       requiresVerification: false },
   { href: "/institucion/notificaciones",label: "Notificaciones", icon: Bell,      requiresVerification: false },
 ];
@@ -68,6 +68,29 @@ export default function InstitucionLayout({ children }) {
   const ciudadInactiva = useMemo(() => {
     if (!perfilInstitucion) return false;
     return perfilInstitucion.residencia_activa === false;
+  }, [perfilInstitucion]);
+
+  const puedeGestionarReclamos = useMemo(() => {
+    if (!perfilInstitucion) return true;
+    if (Number(perfilInstitucion.es_principal) === 1) return true;
+    if (perfilInstitucion.puede_gestionar_reclamos === undefined || perfilInstitucion.puede_gestionar_reclamos === null) {
+      return true;
+    }
+    return Boolean(
+      perfilInstitucion.puede_gestionar_reclamos === true ||
+        Number(perfilInstitucion.puede_gestionar_reclamos) === 1
+    );
+  }, [perfilInstitucion]);
+
+  const puedePublicarComunicados = useMemo(() => {
+    if (!perfilInstitucion) return true;
+    if (perfilInstitucion.puede_publicar_comunicados === undefined || perfilInstitucion.puede_publicar_comunicados === null) {
+      return true;
+    }
+    return Boolean(
+      perfilInstitucion.puede_publicar_comunicados === true ||
+        Number(perfilInstitucion.puede_publicar_comunicados) === 1
+    );
   }, [perfilInstitucion]);
 
   const bloqueadaOperativamente = noVerificada || ciudadInactiva;
@@ -120,23 +143,64 @@ export default function InstitucionLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!bloqueadaOperativamente || !pathname) return;
-    const intentaRutaRestringida = RUTAS_BLOQUEADAS_SIN_VERIFICAR.some(
-      (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`)
-    );
-    if (intentaRutaRestringida) {
+    if (!pathname) return;
+    if (bloqueadaOperativamente) {
+      if (!noVerificada && ciudadInactiva) {
+        router.replace("/solicitud-activacion");
+        return;
+      }
+      const intentaRutaRestringida = RUTAS_BLOQUEADAS_SIN_VERIFICAR.some(
+        (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`)
+      );
+      if (intentaRutaRestringida) {
+        router.replace("/institucion");
+      }
+      return;
+    }
+
+    if (loadingPerfil) return;
+
+    if (
+      !puedeGestionarReclamos &&
+      (pathname === "/institucion/reclamos" ||
+        pathname.startsWith("/institucion/reclamos/") ||
+        pathname === "/institucion/informes" ||
+        pathname.startsWith("/institucion/informes/"))
+    ) {
+      router.replace("/institucion");
+      return;
+    }
+
+    if (
+      !puedePublicarComunicados &&
+      (pathname === "/institucion/comunicados" ||
+        pathname.startsWith("/institucion/comunicados/"))
+    ) {
       router.replace("/institucion");
     }
-  }, [bloqueadaOperativamente, pathname, router]);
+  }, [
+    bloqueadaOperativamente,
+    noVerificada,
+    ciudadInactiva,
+    loadingPerfil,
+    puedeGestionarReclamos,
+    puedePublicarComunicados,
+    pathname,
+    router,
+  ]);
 
   const navigationItems = useMemo(
     () =>
-      BASE_INSTITUCION_NAVIGATION.map((item) => ({
+      BASE_INSTITUCION_NAVIGATION.filter((item) => {
+        if (item.operation === "reclamos" && !puedeGestionarReclamos) return false;
+        if (item.operation === "comunicados" && !puedePublicarComunicados) return false;
+        return true;
+      }).map((item) => ({
         ...item,
         disabled: Boolean(bloqueadaOperativamente && item.requiresVerification),
         disabledReason: motivoBloqueo,
       })),
-    [bloqueadaOperativamente, motivoBloqueo]
+    [bloqueadaOperativamente, motivoBloqueo, puedeGestionarReclamos, puedePublicarComunicados]
   );
 
   const sidebar = (
@@ -160,10 +224,10 @@ export default function InstitucionLayout({ children }) {
     />
   );
 
-  const bottomNav = (
-    <AppBottomNav
-      tabs={[
-        { href: "/institucion",               label: "Inicio",   icon: Home },
+  const bottomNavTabs = useMemo(() => {
+    const tabs = [{ href: "/institucion", label: "Inicio", icon: Home }];
+    if (puedeGestionarReclamos) {
+      tabs.push(
         {
           href: "/institucion/reclamos",
           label: "Reclamos",
@@ -177,11 +241,25 @@ export default function InstitucionLayout({ children }) {
           icon: BarChart3,
           disabled: bloqueadaOperativamente,
           disabledReason: motivoBloqueo,
-        },
-        { href: "/institucion/notificaciones", label: "Alertas", icon: Bell },
-      ]}
-    />
-  );
+        }
+      );
+    } else if (puedePublicarComunicados) {
+      tabs.push(
+        { href: "/institucion/explorar", label: "Explorar", icon: Search },
+        {
+          href: "/institucion/comunicados",
+          label: "Comunicados",
+          icon: Megaphone,
+          disabled: bloqueadaOperativamente,
+          disabledReason: motivoBloqueo,
+        }
+      );
+    }
+    tabs.push({ href: "/institucion/notificaciones", label: "Alertas", icon: Bell });
+    return tabs;
+  }, [bloqueadaOperativamente, motivoBloqueo, puedeGestionarReclamos, puedePublicarComunicados]);
+
+  const bottomNav = <AppBottomNav tabs={bottomNavTabs} />;
 
   const contextValue = useMemo(
     () => ({
@@ -189,10 +267,20 @@ export default function InstitucionLayout({ children }) {
       noVerificada,
       ciudadInactiva,
       bloqueadaOperativamente,
+      puedeGestionarReclamos,
+      puedePublicarComunicados,
       loadingPerfil,
       actualizarPerfilInstitucion,
     }),
-    [perfilInstitucion, noVerificada, ciudadInactiva, bloqueadaOperativamente, loadingPerfil]
+    [
+      perfilInstitucion,
+      noVerificada,
+      ciudadInactiva,
+      bloqueadaOperativamente,
+      puedeGestionarReclamos,
+      puedePublicarComunicados,
+      loadingPerfil,
+    ]
   );
 
   return (

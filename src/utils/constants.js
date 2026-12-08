@@ -12,6 +12,16 @@ export const INSTITUTION_TYPES = [
   { value: 'otra', label: 'Otra institución' },
 ];
 
+export function formatInstitutionType(tipo) {
+  if (!tipo) return 'Institución';
+  const raw = String(tipo).trim();
+  const match = INSTITUTION_TYPES.find(
+    (item) => item.value.toLowerCase() === raw.toLowerCase()
+  );
+  if (match) return match.label;
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 export const PROVINCIAS_AR = [
   'Buenos Aires','Catamarca','Chaco','Chubut','Ciudad Autónoma de Buenos Aires',
   'Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja',

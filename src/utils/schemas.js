@@ -86,7 +86,7 @@ export const institutionRegisterSchema = z
     confirmPassword: z.string().min(1, 'Confirmá tu contraseña.'),
     institutionName: z.string().trim().min(1, 'El nombre o razón social es requerido.').min(2, 'El nombre o razón social es requerido.'),
     cuit: z.string().trim().min(1, 'El CUIT es requerido.').refine(isValidCuit, {
-      message: 'Ingresá un CUIT válido (ej: 20-12345678-9).',
+      message: 'Ingresá un CUIT válido (ej: 30-50000845-4).',
     }),
     institutionType: z.string().trim().min(1, 'Debés seleccionar un tipo de institución.'),
     phone: z.string().trim().min(1, 'El teléfono de contacto es requerido.').regex(phoneRegex, 'Ingresá un teléfono válido.'),

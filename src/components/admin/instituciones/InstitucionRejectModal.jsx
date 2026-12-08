@@ -4,11 +4,14 @@ import { useState } from "react";
 import { XCircle } from "lucide-react";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Textarea from "@/components/ui/Textarea";
+import HelpTooltip from "@/components/ui/HelpTooltip";
+import InstitucionResumenCard from "./InstitucionResumenCard";
 
 export default function InstitucionRejectModal({
   isOpen = false,
   onClose,
   onConfirm,
+  onVerDetalle = null,
   institucion,
   loading = false,
 }) {
@@ -42,26 +45,49 @@ export default function InstitucionRejectModal({
       onClose={handleClose}
       onConfirm={handleConfirm}
       title="Rechazar solicitud institucional"
-      description={`Indicá el motivo detallado de rechazo para "${institucion.nombre}". El solicitante verá este motivo en su cuenta durante una ventana de 7 días (sin permisos operativos) para corregir los datos o convertir su cuenta a ciudadano, y el evento quedará en auditoría.`}
       variant="danger"
       confirmText="Confirmar rechazo"
       cancelText="Cancelar"
       loading={loading}
       loadingText="Rechazando..."
+      confirmDisabled={!motivo.trim()}
+      maxWidth="lg"
       icon={<XCircle size={20} />}
     >
-      <div className="mt-2 text-left">
-        <Textarea
-          label="Motivo del rechazo *"
-          value={motivo}
-          onChange={(e) => {
-            setMotivo(e.target.value);
-            setError("");
-          }}
-          placeholder="Ej. La documentación adjunta no coincide con el organismo público declarado o la ciudad no corresponde..."
-          rows={3}
-          error={error}
+      <div className="space-y-4 text-left">
+        <InstitucionResumenCard
+          institucion={institucion}
+          onVerDetalle={onVerDetalle}
+          variant="danger"
         />
+
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <label
+              htmlFor="motivo-rechazo-institucion"
+              className="text-xs font-semibold text-text-primary"
+            >
+              Motivo del rechazo <span className="text-rose-500">*</span>
+            </label>
+            <HelpTooltip
+              align="left"
+              ariaLabel="Información sobre el rechazo institucional"
+              content="El solicitante verá este motivo durante 7 días (sin permisos operativos) para corregir sus datos o convertir su cuenta a ciudadano. La decisión queda registrada en auditoría."
+            />
+          </div>
+
+          <Textarea
+            id="motivo-rechazo-institucion"
+            value={motivo}
+            onChange={(e) => {
+              setMotivo(e.target.value);
+              setError("");
+            }}
+            placeholder="Ej. La documentación adjunta no coincide con la entidad o la localidad declarada..."
+            rows={3}
+            error={error}
+          />
+        </div>
       </div>
     </ConfirmModal>
   );

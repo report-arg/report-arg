@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Inbox,
@@ -13,7 +13,9 @@ import {
   Eye,
   Clock,
   Globe2,
+  Star,
 } from "lucide-react";
+import apiClient from "@/services/apiClient";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
@@ -40,7 +42,29 @@ const TABS_SOLICITUDES = [
 
 export default function SolicitudesPage() {
   const [tabActiva, setTabActiva] = useState("instituciones");
-  const [ciudadesStats, setCiudadesStats] = useState({ pendientes: 0 });
+  const [ciudadesStats, setCiudadesStats] = useState({
+    ciudades_pendientes: 0,
+    ciudades_aprobadas: 0,
+    pendientes: 0,
+  });
+  const [refreshCiudadesKey, setRefreshCiudadesKey] = useState(0);
+
+  const cargarStatsCiudades = useCallback(async () => {
+    try {
+      const res = await apiClient.get(
+        "/admin/ciudades/solicitudes-activacion?estado=pendiente&agrupado=1"
+      );
+      if (res.data?.ok && res.data.stats) {
+        setCiudadesStats(res.data.stats);
+      }
+    } catch {
+      // Error silencioso en contador inicial de pestaña secundaria
+    }
+  }, []);
+
+  useEffect(() => {
+    cargarStatsCiudades();
+  }, [cargarStatsCiudades, refreshCiudadesKey]);
 
   const {
     instituciones: solicitudes,
@@ -62,6 +86,7 @@ export default function SolicitudesPage() {
     verificarInstitucion,
     rechazarInstitucion,
     actualizarCategoriasInstitucion,
+    actualizarOperacionesInstitucion,
   } = useInstituciones({
     filtroInicialEstado: "pendiente",
     fetchStats: true,
@@ -84,6 +109,7 @@ export default function SolicitudesPage() {
               onClick={() => {
                 cargarStats();
                 cargarInstituciones();
+                setRefreshCiudadesKey((k) => k + 1);
               }}
               variant="outline"
               size="sm"
@@ -123,7 +149,8 @@ export default function SolicitudesPage() {
                   {stats.pendientes}
                 </span>
               )}
-              {tab.key === "ciudades" && Number(ciudadesStats.pendientes) > 0 && (
+              {tab.key === "ciudades" &&
+                Number(ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes ?? 0) > 0 && (
                 <span
                   className={`ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                     isActiva
@@ -131,7 +158,7 @@ export default function SolicitudesPage() {
                       : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
                   }`}
                 >
-                  {ciudadesStats.pendientes}
+                  {ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes}
                 </span>
               )}
             </Button>
@@ -256,9 +283,16 @@ export default function SolicitudesPage() {
                               nombre={inst.nombre}
                               size="md"
                             />
-                            <p className="font-bold text-text-primary m-0 truncate">
-                              {inst.nombre}
-                            </p>
+                            <div className="min-w-0 space-y-1">
+                              <p className="font-bold text-text-primary m-0 truncate">
+                                {inst.nombre}
+                              </p>
+                              {inst.postula_principal && (
+                                <Badge variant="primary" size="sm" icon={<Star size={10} />}>
+                                  Postula a principal
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                         </td>
 
@@ -341,25 +375,49 @@ export default function SolicitudesPage() {
 
       {/* Pestaña 2: Activación / Reactivación de Ciudades */}
       {tabActiva === "ciudades" && (
-        <SolicitudesActivacionTab onStatsChange={setCiudadesStats} />
+        <SolicitudesActivacionTab
+          refreshKey={refreshCiudadesKey}
+          onStatsChange={setCiudadesStats}
+          onVerificarInstitucion={(inst) => setModalAprobar(inst)}
+          onCiudadActivada={() => {
+            cargarStats();
+            cargarInstituciones();
+          }}
+        />
       )}
 
-      {/* Modales Compartidos */}
+      {/* Modales Compartidos (exclusivos, sin superposición) */}
       <InstitucionDetailModal
         isOpen={Boolean(modalDetalle)}
         onClose={() => setModalDetalle(null)}
         institucion={modalDetalle}
         categoriasGlobales={categoriasGlobales}
-        onAprobar={(inst) => setModalAprobar(inst)}
-        onRechazar={(inst) => setModalRechazar(inst)}
+        onAprobar={(inst) => {
+          setModalDetalle(null);
+          setModalAprobar(inst);
+        }}
+        onRechazar={(inst) => {
+          setModalDetalle(null);
+          setModalRechazar(inst);
+        }}
         onActualizarCategorias={actualizarCategoriasInstitucion}
+        onActualizarOperaciones={actualizarOperacionesInstitucion}
         procesando={procesandoAccion}
       />
 
       <InstitucionApproveModal
         isOpen={Boolean(modalAprobar)}
         onClose={() => setModalAprobar(null)}
-        onConfirm={(opciones) => verificarInstitucion(modalAprobar, opciones)}
+        onConfirm={async (opciones) => {
+          const ok = await verificarInstitucion(modalAprobar, opciones);
+          if (ok) {
+            setRefreshCiudadesKey((k) => k + 1);
+          }
+        }}
+        onVerDetalle={(inst) => {
+          setModalAprobar(null);
+          setModalDetalle(inst);
+        }}
         institucion={modalAprobar}
         categoriasGlobales={categoriasGlobales}
         loading={procesandoAccion}
@@ -369,6 +427,10 @@ export default function SolicitudesPage() {
         isOpen={Boolean(modalRechazar)}
         onClose={() => setModalRechazar(null)}
         onConfirm={(motivo) => rechazarInstitucion(modalRechazar, motivo)}
+        onVerDetalle={(inst) => {
+          setModalRechazar(null);
+          setModalDetalle(inst);
+        }}
         institucion={modalRechazar}
         loading={procesandoAccion}
       />

@@ -383,6 +383,18 @@ export default function ProfilePage() {
               <p style={{ margin: 0, fontSize: 12, color: "#888" }}>Desconectá este dispositivo.</p>
             </div>
             <button onClick={async () => {
+              if (typeof window !== "undefined") {
+                try {
+                  const keys = [];
+                  for (let i = 0; i < window.sessionStorage.length; i += 1) {
+                    const k = window.sessionStorage.key(i);
+                    if (k && (k.startsWith("reportarg_ciudad_contexto_") || k === "reportarg_inst_perfil")) {
+                      keys.push(k);
+                    }
+                  }
+                  keys.forEach((k) => window.sessionStorage.removeItem(k));
+                } catch {}
+              }
               await signOut({ redirect: false });
               window.location.href = "/login";
             }}

@@ -18,7 +18,9 @@ const item = (delay) => ({
 export default function LandingHero() {
   const { data: session, status } = useSession();
   const isAuthenticated = status === 'authenticated' && Boolean(session?.user) && !session?.error;
-  const panelHref = getHomeByRole(session?.user?.role);
+  const panelHref = getHomeByRole(session?.user?.role, {
+    ciudadActiva: session?.user?.ciudadActiva,
+  });
 
   return (
     <section className="lnd-hero" aria-labelledby="lnd-hero-title">

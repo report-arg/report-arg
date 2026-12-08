@@ -13,7 +13,9 @@ export default function LandingNav() {
   const [open, setOpen] = useState(false);
   const { data: session, status } = useSession();
   const isAuthenticated = status === 'authenticated' && Boolean(session?.user) && !session?.error;
-  const panelHref = getHomeByRole(session?.user?.role);
+  const panelHref = getHomeByRole(session?.user?.role, {
+    ciudadActiva: session?.user?.ciudadActiva,
+  });
 
   useEffect(() => {
     if (!open) return undefined;

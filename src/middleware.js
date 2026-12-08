@@ -31,7 +31,12 @@ export async function middleware(request) {
   // Rutas exclusivas para usuarios no autenticados (redirige si hay sesión válida sin error)
   if (isGuestOnlyPath(pathname)) {
     if (hasValidSession && !request.nextUrl.searchParams?.has("error")) {
-      return NextResponse.redirect(new URL(getHomeByRole(token.role), request.url));
+      return NextResponse.redirect(
+        new URL(
+          getHomeByRole(token.role, { ciudadActiva: token.ciudadActiva }),
+          request.url
+        )
+      );
     }
     return NextResponse.next();
   }

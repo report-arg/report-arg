@@ -196,7 +196,7 @@ export default function InstitucionRegister() {
             id="cuit"
             label="CUIT"
             required
-            placeholder="30-12345678-9"
+            placeholder="30-50000845-4"
             leftIcon={<IdCard size={16} />}
             error={errors.cuit?.message}
             reserveErrorSpace

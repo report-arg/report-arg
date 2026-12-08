@@ -184,6 +184,13 @@ export default function CiudadTable({
                           </strong>{" "}
                           reclamos
                         </span>
+
+                        {!esActiva && Number(c.solicitudes_pendientes) > 0 && (
+                          <Badge variant="warning" size="sm">
+                            {c.solicitudes_pendientes}{" "}
+                            {Number(c.solicitudes_pendientes) === 1 ? "solicitud" : "solicitudes"}
+                          </Badge>
+                        )}
                       </div>
                     </td>
 

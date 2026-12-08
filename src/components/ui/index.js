@@ -13,3 +13,4 @@ export { default as Combobox } from "./Combobox";
 export { default as CategoriaDropdown } from "./CategoriaDropdown";
 export { default as StatusDropdown } from "./StatusDropdown";
 export { default as SortDropdown } from "./SortDropdown";
+export { default as HelpTooltip } from "./HelpTooltip";

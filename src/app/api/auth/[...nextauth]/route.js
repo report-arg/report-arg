@@ -20,7 +20,7 @@ function getJwtExpirationMs(jwtToken) {
   } catch {
     // Fallback abajo si el token no es un JWT estándar
   }
-  return Date.now() + 14 * 60 * 1000;
+  return Date.now() + 23 * 60 * 60 * 1000;
 }
 
 async function refreshAccessToken(token) {
@@ -128,6 +128,7 @@ const authOptions = {
           foto: data.user.foto || null,
           institucionVerificada: data.user.institucion_verificada ?? null,
           institucionStatus: data.user.institucion_status ?? null,
+          ciudadActiva: data.user.ciudad_activa ?? null,
           accessToken: data.accessToken,
           refreshToken: data.refreshToken,
         };
@@ -203,6 +204,7 @@ const authOptions = {
         token.foto = user.foto || token.foto || null;
         token.institucionVerificada = user.institucionVerificada ?? token.institucionVerificada ?? null;
         token.institucionStatus = user.institucionStatus ?? token.institucionStatus ?? null;
+        token.ciudadActiva = user.ciudadActiva ?? token.ciudadActiva ?? null;
         return token;
       }
 
@@ -222,6 +224,9 @@ const authOptions = {
         }
         if (session.institucionStatus !== undefined) {
           token.institucionStatus = session.institucionStatus;
+        }
+        if (session.ciudadActiva !== undefined) {
+          token.ciudadActiva = session.ciudadActiva;
         }
         return token;
       }
@@ -256,6 +261,7 @@ const authOptions = {
       session.user.foto = token.foto || null;
       session.user.institucionVerificada = token.institucionVerificada ?? null;
       session.user.institucionStatus = token.institucionStatus ?? null;
+      session.user.ciudadActiva = token.ciudadActiva ?? null;
       return session;
     }
   },

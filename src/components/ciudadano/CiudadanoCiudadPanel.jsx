@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useSession } from "next-auth/react";
-import { MapPin, Plus, Trash2, AlertTriangle, CheckCircle2, Globe, Home, ArrowRight } from "lucide-react";
+import { MapPin, Plus, Trash2, AlertTriangle, CheckCircle2, Globe, ArrowRight } from "lucide-react";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
@@ -161,167 +161,160 @@ export default function CiudadanoCiudadPanel() {
     );
   }
 
+  const mostrarAvisoResidenciaInactiva = Boolean(
+    ciudadResidencia && !ciudadResidencia.activa && !ciudadSeleccionada
+  );
+  const mostrarAvisoInteresInactivas = ciudadesInteresInactivas.length > 0;
+  const mostrarBannerVisitante = Boolean(esVisitante && ciudadSeleccionada);
+  const tieneAvisos =
+    mostrarAvisoResidenciaInactiva ||
+    mostrarAvisoInteresInactivas ||
+    mostrarBannerVisitante;
+
   return (
     <>
-      {/* Barra compacta superior de residencia y contexto territorial en el panel ciudadano */}
-      <div className="mb-4 space-y-3">
-        <div className="p-3 sm:p-3.5 rounded-2xl bg-surface border border-border-subtle shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
-              <Home size={14} className="text-primary shrink-0" />
-              <span className="font-medium text-text-muted">Residencia:</span>
-              <span className="font-bold text-text-primary">
-                {ciudadResidencia?.nombre || "Sin declarar"}
-                {ciudadResidencia?.provincia ? `, ${ciudadResidencia.provincia}` : ""}
-              </span>
-              <Badge
-                variant={ciudadResidencia?.activa ? "success" : "warning"}
-                size="sm"
-              >
-                {ciudadResidencia?.activa ? "Activa" : "Inactiva"}
-              </Badge>
-            </div>
-
-            {ciudadSeleccionada && (
-              <div className="inline-flex items-center gap-1.5 text-xs pl-0 sm:pl-3 sm:border-l border-border-subtle">
-                <Globe size={14} className="text-primary shrink-0" />
-                <span className="font-medium text-text-muted">Consultando:</span>
-                <span className="font-bold text-primary">
-                  {ciudadSeleccionada.nombre}
-                </span>
-                {esVisitante && (
-                  <Badge variant="info" size="sm">
-                    Modo visitante
-                  </Badge>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {esVisitante && ciudadResidencia?.activa && ciudadResidencia?.id && (
-              <Button
-                variant="ghost"
-                size="sm"
-                loading={procesando}
-                onClick={() => seleccionarCiudad(ciudadResidencia.id)}
-              >
-                Volver a mi residencia
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<MapPin size={14} />}
-              onClick={() => setModalAbierto(true)}
+      {/* Avisos contextuales puntuales (solo cuando corresponde: visitante o ciudad inactiva) */}
+      {tieneAvisos && (
+        <div className="mb-4 space-y-3">
+          {/* Estado explicativo y opciones cuando la ciudad de residencia está inactiva y aún no eligió visitante */}
+          {mostrarAvisoResidenciaInactiva && (
+            <div
+              role="region"
+              aria-label="Estado de ciudad de residencia inactiva"
+              className="p-4 sm:p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 space-y-3"
             >
-              Ciudades ({ciudadesInteres.length}/{maxCiudadesInteres})
-            </Button>
-          </div>
-        </div>
-
-        {/* Estado explicativo y opciones cuando la ciudad de residencia está inactiva */}
-        {ciudadResidencia && !ciudadResidencia.activa && (
-          <div
-            role="region"
-            aria-label="Estado de ciudad de residencia inactiva"
-            className="p-4 sm:p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 space-y-3"
-          >
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
-                <AlertTriangle size={18} />
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
+                  <AlertTriangle size={18} />
+                </div>
+                <div className="space-y-1 flex-1 min-w-0">
+                  <h2 className="text-sm font-bold text-text-primary">
+                    Tu ciudad de residencia ({ciudadResidencia.nombre}
+                    {ciudadResidencia.provincia ? `, ${ciudadResidencia.provincia}` : ""}) aún no está activa en ReportARG
+                  </h2>
+                  <p className="text-xs text-text-secondary leading-relaxed">
+                    Mientras tu localidad no se encuentre activa, no es posible registrar nuevos reclamos ni adherirse a reportes vecinales. Podés solicitar la activación o reactivación de tu ciudad, o continuar como visitante consultando otra ciudad activa.
+                  </p>
+                </div>
               </div>
-              <div className="space-y-1 flex-1 min-w-0">
-                <h2 className="text-sm font-bold text-text-primary">
-                  Tu ciudad de residencia ({ciudadResidencia.nombre}
-                  {ciudadResidencia.provincia ? `, ${ciudadResidencia.provincia}` : ""}) aún no está activa en ReportARG
-                </h2>
-                <p className="text-xs text-text-secondary leading-relaxed">
-                  Mientras tu localidad no se encuentre activa, no es posible registrar nuevos reclamos ni adherirse a reportes vecinales. Podés solicitar la activación o reactivación de tu ciudad, o continuar como visitante consultando otra ciudad activa.
-                </p>
+
+              <div className="pt-2 border-t border-amber-200/70 dark:border-amber-800/40 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="flex-1 max-w-sm">
+                  <Select
+                    id="select-ciudad-visitante"
+                    label="Explorar otra ciudad activa como visitante"
+                    value={ciudadVisitanteId}
+                    onChange={setCiudadVisitanteId}
+                    options={opcionesVisitante}
+                    placeholder="Seleccioná una localidad activa..."
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={!ciudadVisitanteId}
+                    loading={procesando}
+                    onClick={handleContinuarComoVisitante}
+                  >
+                    Continuar como visitante
+                  </Button>
+                  <Button
+                    href={solicitudActivacionUrl}
+                    variant="primary"
+                    size="sm"
+                    rightIcon={<ArrowRight size={14} />}
+                  >
+                    Solicitar activación de ciudad
+                  </Button>
+                </div>
               </div>
             </div>
+          )}
 
-            <div className="pt-2 border-t border-amber-200/70 dark:border-amber-800/40 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div className="flex-1 max-w-sm">
-                <Select
-                  id="select-ciudad-visitante"
-                  label="Explorar otra ciudad activa como visitante"
-                  value={ciudadVisitanteId}
-                  onChange={setCiudadVisitanteId}
-                  options={opcionesVisitante}
-                  placeholder="Seleccioná una localidad activa..."
-                />
+          {/* Aviso cuando alguna ciudad de interés guardada dejó de estar activa */}
+          {mostrarAvisoInteresInactivas && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="flex items-start gap-2.5 text-xs">
+                <AlertTriangle size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-text-primary">
+                    {ciudadesInteresInactivas.length === 1
+                      ? `La ciudad de interés ${ciudadesInteresInactivas[0].nombre} dejó de estar activa`
+                      : "Algunas de tus ciudades de interés dejaron de estar activas"}
+                  </p>
+                  <p className="text-text-secondary mt-0.5">
+                    Se bloquearon las operaciones y consultas activas para{" "}
+                    {ciudadesInteresInactivas.map((c) => c.nombre).join(", ")}. Podés quitarla de tu lista o gestionar tus ciudades.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setModalAbierto(true)}
+                >
+                  Revisar mis ciudades
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Aviso único y compacto de modo visitante */}
+          {mostrarBannerVisitante && (
+            <div className="p-3 sm:px-4 rounded-2xl bg-primary-subtle/50 border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+              <div className="flex items-start sm:items-center gap-2 text-text-secondary">
+                <Globe size={15} className="text-primary shrink-0 mt-0.5 sm:mt-0" />
+                <span>
+                  <strong className="text-text-primary">
+                    Modo visitante en {ciudadSeleccionada.nombre}
+                  </strong>{" "}
+                  (solo lectura) ·{" "}
+                  {ciudadResidencia && !ciudadResidencia.activa ? (
+                    <>
+                      Tu ciudad{" "}
+                      <strong className="text-text-primary">
+                        {ciudadResidencia.nombre}
+                      </strong>{" "}
+                      aún no está activa.
+                    </>
+                  ) : (
+                    <>
+                      Solo podés crear o adherirte a reclamos en tu ciudad de residencia.
+                    </>
+                  )}
+                </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={!ciudadVisitanteId}
-                  loading={procesando}
-                  onClick={handleContinuarComoVisitante}
-                >
-                  Continuar como visitante
-                </Button>
+              {ciudadResidencia && !ciudadResidencia.activa ? (
                 <Button
                   href={solicitudActivacionUrl}
-                  variant="primary"
+                  variant="outline"
                   size="sm"
-                  rightIcon={<ArrowRight size={14} />}
+                  className="shrink-0"
                 >
-                  Solicitar activación de ciudad
+                  Ver estado de {ciudadResidencia.nombre || "mi ciudad"}
                 </Button>
-              </div>
+              ) : ciudadResidencia?.activa && ciudadResidencia?.id ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  loading={procesando}
+                  onClick={() => seleccionarCiudad(ciudadResidencia.id)}
+                  className="shrink-0"
+                >
+                  Volver a {ciudadResidencia.nombre}
+                </Button>
+              ) : null}
             </div>
-          </div>
-        )}
-
-        {/* Aviso cuando alguna ciudad de interés guardada dejó de estar activa */}
-        {ciudadesInteresInactivas.length > 0 && (
-          <div
-            role="alert"
-            className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-start gap-2.5 text-xs">
-              <AlertTriangle size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-text-primary">
-                  {ciudadesInteresInactivas.length === 1
-                    ? `La ciudad de interés ${ciudadesInteresInactivas[0].nombre} dejó de estar activa`
-                    : "Algunas de tus ciudades de interés dejaron de estar activas"}
-                </p>
-                <p className="text-text-secondary mt-0.5">
-                  Se bloquearon las operaciones y consultas activas para{" "}
-                  {ciudadesInteresInactivas.map((c) => c.nombre).join(", ")}. Podés quitarla de tu lista o gestionar tus ciudades.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setModalAbierto(true)}
-              >
-                Revisar mis ciudades
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Aviso de modo visitante cuando explora una ciudad distinta a su residencia */}
-        {esVisitante && ciudadSeleccionada && (
-          <div className="p-3 rounded-2xl bg-primary-subtle/50 border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-            <div className="flex items-center gap-2 text-text-secondary">
-              <Globe size={15} className="text-primary shrink-0" />
-              <span>
-                Estás consultando <strong className="text-text-primary">{ciudadSeleccionada.nombre}</strong> como visitante. Tu residencia sigue siendo{" "}
-                <strong className="text-text-primary">{ciudadResidencia?.nombre || "tu localidad declarada"}</strong> y las operaciones de creación o adhesión de reclamos sólo están habilitadas en tu ciudad de residencia activa.
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* Modal de gestión de ciudad de residencia y ciudades adicionales de interés */}
       <Modal

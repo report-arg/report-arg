@@ -19,6 +19,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useInstituciones } from "@/hooks/admin/useInstituciones";
+import { formatInstitutionType } from "@/utils/constants";
 import InstitucionAvatar from "./InstitucionAvatar";
 import InstitucionStatsCards from "./InstitucionStatsCards";
 import InstitucionFilterBar from "./InstitucionFilterBar";
@@ -64,6 +65,7 @@ export default function InstitucionTable() {
     rechazarInstitucion,
     cambiarEstadoInstitucion,
     actualizarCategoriasInstitucion,
+    actualizarOperacionesInstitucion,
     designarPrincipalInstitucion,
   } = useInstituciones({ filtroInicialEstado: "todos", fetchStats: true });
 
@@ -198,7 +200,7 @@ export default function InstitucionTable() {
                               </div>
                               <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                                 <Badge variant="outline" size="sm" pill={false}>
-                                  {inst.tipo || "Institución"}
+                                  {formatInstitutionType(inst.tipo)}
                                 </Badge>
                                 {esVerificada && cantCategorias > 0 && (
                                   <span className="text-[10px] text-text-muted font-medium">
@@ -355,7 +357,7 @@ export default function InstitucionTable() {
                             )}
                           </div>
                           <span className="text-[10px] text-text-muted capitalize">
-                            {inst.tipo || "Institución"}
+                            {formatInstitutionType(inst.tipo)}
                           </span>
                         </div>
                       </div>
@@ -480,17 +482,30 @@ export default function InstitucionTable() {
         )}
       </div>
 
-      {/* 4. Modales de Acción */}
+      {/* 4. Modales de Acción (exclusivos, sin superposición) */}
       <InstitucionDetailModal
         isOpen={Boolean(modalDetalle)}
         onClose={() => setModalDetalle(null)}
         institucion={modalDetalle}
         categoriasGlobales={categoriasGlobales}
-        onAprobar={(inst) => setModalAprobar(inst)}
-        onRechazar={(inst) => setModalRechazar(inst)}
-        onCambiarEstado={(inst) => setModalCambiarEstado(inst)}
-        onDesignarPrincipal={(inst) => setModalPrincipal(inst)}
+        onAprobar={(inst) => {
+          setModalDetalle(null);
+          setModalAprobar(inst);
+        }}
+        onRechazar={(inst) => {
+          setModalDetalle(null);
+          setModalRechazar(inst);
+        }}
+        onCambiarEstado={(inst) => {
+          setModalDetalle(null);
+          setModalCambiarEstado(inst);
+        }}
+        onDesignarPrincipal={(inst) => {
+          setModalDetalle(null);
+          setModalPrincipal(inst);
+        }}
         onActualizarCategorias={actualizarCategoriasInstitucion}
+        onActualizarOperaciones={actualizarOperacionesInstitucion}
         procesando={procesandoAccion}
       />
 
@@ -498,6 +513,10 @@ export default function InstitucionTable() {
         isOpen={Boolean(modalAprobar)}
         onClose={() => setModalAprobar(null)}
         onConfirm={(opciones) => verificarInstitucion(modalAprobar, opciones)}
+        onVerDetalle={(inst) => {
+          setModalAprobar(null);
+          setModalDetalle(inst);
+        }}
         institucion={modalAprobar}
         categoriasGlobales={categoriasGlobales}
         loading={procesandoAccion}
@@ -507,6 +526,10 @@ export default function InstitucionTable() {
         isOpen={Boolean(modalRechazar)}
         onClose={() => setModalRechazar(null)}
         onConfirm={(motivo) => rechazarInstitucion(modalRechazar, motivo)}
+        onVerDetalle={(inst) => {
+          setModalRechazar(null);
+          setModalDetalle(inst);
+        }}
         institucion={modalRechazar}
         loading={procesandoAccion}
       />
