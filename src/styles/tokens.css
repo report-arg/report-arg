@@ -1,0 +1,370 @@
+/* ============================================================
+   TOKENS DE REPORTARG — FUENTE ÚNICA DE VERDAD
+   Primitivos en @theme, semánticos en :root (claro) y .dark (oscuro),
+   expuestos a Tailwind con @theme inline. Referencia visual:
+   https://report-arg.github.io/reportarg-design-system/
+   ============================================================ */
+
+/* Primitivos: valores fijos de marca, escalas y movimiento */
+@theme static {
+  --color-brand-50: #f0f7ff;
+  --color-brand-100: #e0efff;
+  --color-brand-200: #bde0ff;
+  --color-brand-300: #85c8ff;
+  --color-brand-400: #47a3ff;
+  --color-brand-500: #1479ff;
+  --color-brand-600: #005ce6;
+  --color-brand-700: #0046b3;
+  --color-brand-800: #00358a;
+  --color-brand-900: #002966;
+  --color-brand-950: #162438;
+  --color-accent-yellow: #f8d462;
+
+  /* Radios: los nombres de Tailwind quedan explícitos y se suman los semánticos */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+
+  /* Escala tipográfica (text-display … text-micro) */
+  --text-display: 36px;
+  --text-display--line-height: 1.15;
+  --text-display--font-weight: 800;
+  --text-display--letter-spacing: -0.02em;
+  --text-kpi: 28px;
+  --text-kpi--line-height: 1.1;
+  --text-kpi--font-weight: 800;
+  --text-kpi--letter-spacing: -0.02em;
+  --text-title: 24px;
+  --text-title--line-height: 1.25;
+  --text-title--font-weight: 700;
+  --text-title--letter-spacing: -0.015em;
+  --text-heading: 18px;
+  --text-heading--line-height: 1.35;
+  --text-heading--font-weight: 700;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading-sm: 16px;
+  --text-heading-sm--line-height: 1.4;
+  --text-heading-sm--font-weight: 600;
+  --text-body: 15px;
+  --text-body--line-height: 1.6;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 1.5;
+  --text-label: 14px;
+  --text-label--line-height: 1.3;
+  --text-label--font-weight: 600;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 500;
+  --text-micro: 12px;
+  --text-micro--line-height: 1.3;
+  --text-micro--font-weight: 600;
+  --text-micro--letter-spacing: 0.04em;
+
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 4px 0 rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Semánticos — tema claro */
+:root {
+  color-scheme: light;
+  --bg: #f4f8fc;
+  --surface: #ffffff;
+  --surface-sunken: #f8fafc;
+  --surface-raised: #ffffff;
+  --surface-hover: #f1f5f9;
+  --surface-selected: var(--color-brand-50);
+  --surface-official: var(--color-brand-50);
+  --overlay: rgba(15, 23, 42, 0.6);
+  --fg: #0f172a;
+  --fg-secondary: #334155;
+  --fg-muted: #475569;
+  --fg-disabled: #94a3b8;
+  --placeholder: #64748b;
+  --on-primary: #ffffff;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-input: #7b8ba1;
+  --divider: #f1f5f9;
+  --primary: var(--color-brand-600);
+  --primary-hover: var(--color-brand-700);
+  --primary-active: var(--color-brand-800);
+  --primary-fg: var(--color-brand-600);
+  --primary-subtle: var(--color-brand-50);
+  --focus-ring: var(--color-brand-600);
+  --success: #047857;
+  --success-subtle: #ecfdf5;
+  --success-border: #a7f3d0;
+  --success-solid: #047857;
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --warning-border: #fde68a;
+  --danger: #b91c1c;
+  --danger-subtle: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-solid: #b91c1c;
+  --info: var(--color-brand-700);
+  --info-subtle: var(--color-brand-50);
+  --info-border: var(--color-brand-200);
+  --estado-pendiente-fg: #334155;
+  --estado-pendiente-bg: #f1f5f9;
+  --estado-revision-fg: #3730a3;
+  --estado-revision-bg: #e0e7ff;
+  --estado-proceso-fg: #92400e;
+  --estado-proceso-bg: #fef3c7;
+  --estado-resuelto-fg: #166534;
+  --estado-resuelto-bg: #dcfce7;
+  --estado-cancelado-fg: #991b1b;
+  --estado-cancelado-bg: #fee2e2;
+  --nav-bg: var(--color-brand-950);
+  --nav-fg: #f8fafc;
+  --nav-fg-muted: #94a3b8;
+  --nav-hover: #223650;
+  --nav-active-fg: #60a5fa;
+  --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-raised: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+  --shadow-floating: 0 12px 32px -8px rgba(15, 23, 42, 0.18);
+
+  /* Escalas sin variante de tema */
+  --z-sticky: 20;
+  --z-sidebar: 30;
+  --z-dropdown: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --duration-fast: 180ms;
+  --duration-panel: 240ms;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 44px;
+  --sidebar-width: 256px;
+  --container-max: 1280px;
+  --radius-full: 9999px;
+}
+
+/* Semánticos — tema oscuro */
+.dark {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #111a2b;
+  --surface-sunken: #0e1626;
+  --surface-raised: #18233a;
+  --surface-hover: #1c2840;
+  --surface-selected: #0f2a52;
+  --surface-official: #0f2a52;
+  --overlay: rgba(2, 6, 23, 0.72);
+  --fg: #e6edf7;
+  --fg-secondary: #c3cedd;
+  --fg-muted: #94a3b8;
+  --fg-disabled: #64748b;
+  --placeholder: #8392a8;
+  --border: #24324a;
+  --border-strong: #33445f;
+  --border-input: #6b7c96;
+  --divider: #1a2539;
+  --primary-hover: var(--color-brand-500);
+  --primary-active: var(--color-brand-700);
+  --primary-fg: var(--color-brand-300);
+  --primary-subtle: #0f2a52;
+  --focus-ring: var(--color-brand-400);
+  --success: #6ee7b7;
+  --success-subtle: #052e22;
+  --success-border: #065f46;
+  --warning: #fcd34d;
+  --warning-subtle: #3a2405;
+  --warning-border: #78350f;
+  --danger: #fca5a5;
+  --danger-subtle: #3b0d0d;
+  --danger-border: #7f1d1d;
+  --info: var(--color-brand-300);
+  --info-subtle: #0f2a52;
+  --info-border: #1e3a6e;
+  --estado-pendiente-fg: #cbd5e1;
+  --estado-pendiente-bg: #1e293b;
+  --estado-revision-fg: #c7d2fe;
+  --estado-revision-bg: #23255a;
+  --estado-proceso-fg: #fcd34d;
+  --estado-proceso-bg: #3a2405;
+  --estado-resuelto-fg: #86efac;
+  --estado-resuelto-bg: #0b3b1e;
+  --estado-cancelado-fg: #fca5a5;
+  --estado-cancelado-bg: #3b0d0d;
+  --nav-bg: #070c16;
+  --nav-fg: #e6edf7;
+  --nav-hover: #16213a;
+  --nav-active-fg: var(--color-brand-300);
+  --shadow-card: none;
+  --shadow-raised: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  --shadow-floating: 0 16px 40px -8px rgba(0, 0, 0, 0.7);
+}
+
+/* Alias temporales de los nombres anteriores. Se borran al terminar la migración. */
+:root,
+.dark {
+  --background: var(--bg);
+  --surface-elevated: var(--surface-raised);
+  --surface-subtle: var(--surface-sunken);
+  --border-subtle: var(--border);
+  --text-primary: var(--fg);
+  --text-secondary: var(--fg-secondary);
+  --text-muted: var(--fg-muted);
+  --official-surface: var(--surface-official);
+  --official-border: var(--info-border);
+  --sidebar-bg: var(--nav-bg);
+  --sidebar-text: var(--nav-fg);
+  --sidebar-text-muted: var(--nav-fg-muted);
+  --sidebar-hover: var(--nav-hover);
+  --sidebar-active: var(--nav-hover);
+  --sidebar-active-text: var(--nav-active-fg);
+  --sidebar-border: var(--nav-hover);
+  --font-family-base: var(--font-sans);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-official: var(--surface-official);
+  --color-overlay: var(--overlay);
+  --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-placeholder: var(--placeholder);
+  --color-on-primary: var(--on-primary);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-input: var(--border-input);
+  --color-divider: var(--divider);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-focus-ring: var(--focus-ring);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-success-solid: var(--success-solid);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-border: var(--danger-border);
+  --color-danger-solid: var(--danger-solid);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+  --color-estado-pendiente-fg: var(--estado-pendiente-fg);
+  --color-estado-pendiente-bg: var(--estado-pendiente-bg);
+  --color-estado-revision-fg: var(--estado-revision-fg);
+  --color-estado-revision-bg: var(--estado-revision-bg);
+  --color-estado-proceso-fg: var(--estado-proceso-fg);
+  --color-estado-proceso-bg: var(--estado-proceso-bg);
+  --color-estado-resuelto-fg: var(--estado-resuelto-fg);
+  --color-estado-resuelto-bg: var(--estado-resuelto-bg);
+  --color-estado-cancelado-fg: var(--estado-cancelado-fg);
+  --color-estado-cancelado-bg: var(--estado-cancelado-bg);
+  --color-nav-bg: var(--nav-bg);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-fg-muted: var(--nav-fg-muted);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-active-fg: var(--nav-active-fg);
+
+  /* Alias temporales para las clases existentes */
+  --color-background: var(--bg);
+  --color-surface-elevated: var(--surface-raised);
+  --color-surface-subtle: var(--surface-sunken);
+  --color-border-subtle: var(--border);
+  --color-text-primary: var(--fg);
+  --color-text-secondary: var(--fg-secondary);
+  --color-text-muted: var(--fg-muted);
+  --color-official-surface: var(--surface-official);
+  --color-official-border: var(--info-border);
+  --color-sidebar-bg: var(--nav-bg);
+  --color-sidebar-text: var(--nav-fg);
+  --color-sidebar-text-muted: var(--nav-fg-muted);
+  --color-sidebar-hover: var(--nav-hover);
+  --color-sidebar-active: var(--nav-hover);
+  --color-sidebar-active-text: var(--nav-active-fg);
+  --color-sidebar-border: var(--nav-hover);
+
+  --font-sans: var(--font-manrope), "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Elevación: cambia con el tema (en oscuro las cards no llevan sombra) */
+@utility shadow-card { box-shadow: var(--shadow-card); }
+@utility shadow-raised { box-shadow: var(--shadow-raised); }
+@utility shadow-floating { box-shadow: var(--shadow-floating); }
+
+/* z-index por capa */
+@utility z-sticky { z-index: var(--z-sticky); }
+@utility z-sidebar { z-index: var(--z-sidebar); }
+@utility z-dropdown { z-index: var(--z-dropdown); }
+@utility z-overlay { z-index: var(--z-overlay); }
+@utility z-modal { z-index: var(--z-modal); }
+@utility z-toast { z-index: var(--z-toast); }
+
+/* Animaciones de entrada propias: animate-in + fade-in / zoom-in / slide-in-from-*.
+   La duración se toma de duration-* (por defecto --duration-fast). */
+@keyframes ra-enter {
+  from {
+    opacity: var(--ra-enter-opacity, 1);
+    transform: translate3d(var(--ra-enter-x, 0), var(--ra-enter-y, 0), 0) scale(var(--ra-enter-scale, 1));
+  }
+}
+@utility animate-in {
+  animation: ra-enter var(--tw-duration, var(--duration-fast)) var(--ease-standard) both;
+}
+@utility fade-in { --ra-enter-opacity: 0; }
+@utility fade-in-* { --ra-enter-opacity: calc(--value(integer) / 100); }
+@utility zoom-in { --ra-enter-scale: 0.95; }
+@utility zoom-in-* { --ra-enter-scale: calc(--value(integer) / 100); }
+@utility slide-in-from-top-* { --ra-enter-y: calc(var(--spacing) * --value(integer) * -1); }
+@utility slide-in-from-bottom-* { --ra-enter-y: calc(var(--spacing) * --value(integer)); }
+
+/* Barra de progreso indeterminada (FetchingBar) */
+@keyframes ra-indeterminate {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@utility animate-indeterminate {
+  animation: ra-indeterminate 1.2s var(--ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Base */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}

@@ -12,73 +12,42 @@ export const BRAND_COLORS = [
   { step: '600', hex: '#005CE6', name: 'Brand 600', textDark: false, isPrimary: true, role: 'Acción Principal (Botón Primario / Isotipo)' },
   { step: '700', hex: '#0046B3', name: 'Brand 700', textDark: false, role: 'Hover de Acción Principal' },
   { step: '800', hex: '#00358A', name: 'Brand 800', textDark: false, role: 'Encabezados y elementos de marca' },
-  { step: '900', hex: '#002966', name: 'Brand 900', textDark: false, role: 'Superficie Azul Oscuro (Tarjetas de Marca)' }
+  { step: '900', hex: '#002966', name: 'Brand 900', textDark: false, role: 'Superficie Azul Oscuro (Tarjetas de Marca)' },
+  { step: '950', hex: '#162438', name: 'Brand 950', textDark: false, role: 'Fondo de la navegación lateral' }
 ];
 
 export const TOKEN_ROLES = [
-  { role: 'Fondo de Aplicación (Background)', lightHex: '#F8FAFC', darkHex: '#0F172A', description: 'Superficie principal de fondo de pantalla.' },
-  { role: 'Superficie de Tarjeta (Surface)', lightHex: '#FFFFFF', darkHex: '#1E293B', description: 'Contenedores, tarjetas de reclamos y modales.' },
-  { role: 'Texto Principal (Text Primary)', lightHex: '#0F172A', darkHex: '#F8FAFC', description: 'Títulos, nombres de reclamos y texto destacado.' },
-  { role: 'Texto Secundario (Text Muted)', lightHex: '#64748B', darkHex: '#94A3B8', description: 'Metadatos, fechas, ubicaciones y etiquetas.' },
-  { role: 'Borde General (Border)', lightHex: '#E2E8F0', darkHex: '#334155', description: 'Líneas divisoras, bordes de tarjetas e inputs.' },
-  { role: 'Acción Principal (Primary Action)', lightHex: '#005CE6', darkHex: '#005CE6', description: 'Botón principal de nuevo reclamo y CTA.' },
-  { role: 'Hover de Acción (Action Hover)', lightHex: '#0046B3', darkHex: '#47A3FF', description: 'Estado al pasar el cursor sobre botones.' },
-  { role: 'Anillo de Foco (Focus Ring)', lightHex: '#47A3FF', darkHex: '#85C8FF', description: 'Indicador visual para navegación por teclado.' }
+  { role: 'Fondo de aplicación (bg)', lightHex: '#F4F8FC', darkHex: '#0B1220', description: 'Fondo de pantalla detrás de las tarjetas.' },
+  { role: 'Superficie (surface)', lightHex: '#FFFFFF', darkHex: '#111A2B', description: 'Tarjetas, tablas y modales.' },
+  { role: 'Superficie hundida (surface-sunken)', lightHex: '#F8FAFC', darkHex: '#0E1626', description: 'Encabezados de tabla, bloques internos y hover suave.' },
+  { role: 'Texto principal (fg)', lightHex: '#0F172A', darkHex: '#E6EDF7', description: 'Títulos y texto destacado.' },
+  { role: 'Texto atenuado (fg-muted)', lightHex: '#475569', darkHex: '#94A3B8', description: 'Metadatos, fechas y ubicaciones.' },
+  { role: 'Borde (border)', lightHex: '#E2E8F0', darkHex: '#24324A', description: 'Divisores y bordes de tarjetas.' },
+  { role: 'Borde de campo (border-input)', lightHex: '#7B8BA1', darkHex: '#6B7C96', description: 'Bordes de inputs con contraste 3:1.' },
+  { role: 'Acción Principal (primary)', lightHex: '#005CE6', darkHex: '#005CE6', description: 'Botones primarios y CTA.' },
+  { role: 'Hover de acción (primary-hover)', lightHex: '#0046B3', darkHex: '#1479FF', description: 'Estado al pasar el cursor.' },
+  { role: 'Texto de acción (primary-fg)', lightHex: '#005CE6', darkHex: '#85C8FF', description: 'Links y texto en color de marca.' },
+  { role: 'Anillo de foco (focus-ring)', lightHex: '#005CE6', darkHex: '#47A3FF', description: 'Indicador de navegación por teclado.' }
 ];
 
 export const SEMANTIC_COLORS = [
-  {
-    name: 'Success (Éxito / Resuelto)',
-    bg: '#ECFDF5',
-    border: 'rgba(16, 185, 129, 0.25)',
-    text: '#059669',
-    hex: '#059669',
-    description: 'Reclamos resueltos e intervenciones concluidas.'
-  },
-  {
-    name: 'Warning (Alerta / En revisión)',
-    bg: '#FFFBEB',
-    border: 'rgba(245, 158, 11, 0.25)',
-    text: '#D97706',
-    hex: '#D97706',
-    description: 'Reportes en evaluación técnica o triaje.'
-  },
-  {
-    name: 'Info (Proceso / Institucional)',
-    bg: '#F0F9FF',
-    border: 'rgba(2, 132, 199, 0.25)',
-    text: '#0284C7',
-    hex: '#0284C7',
-    description: 'Gestión iniciada o comunicados oficiales.'
-  },
-  {
-    name: 'Danger (Urgente / Alerta)',
-    bg: '#FEF2F2',
-    border: 'rgba(239, 68, 68, 0.25)',
-    text: '#DC2626',
-    hex: '#DC2626',
-    description: 'Situaciones de emergencia o fallas críticas.'
-  },
-  {
-    name: 'Neutral (Pendiente / Salida)',
-    bg: '#F8FAFC',
-    border: 'rgba(100, 116, 139, 0.25)',
-    text: '#475569',
-    hex: '#475569',
-    description: 'Reclamos pendientes o cancelados.'
-  }
+  { name: 'Success (éxito)', bg: 'var(--success-subtle)', border: 'var(--success-border)', text: 'var(--success)', hex: '#047857', description: 'Confirmaciones y acciones completadas.' },
+  { name: 'Warning (alerta)', bg: 'var(--warning-subtle)', border: 'var(--warning-border)', text: 'var(--warning)', hex: '#B45309', description: 'Demoras y avisos que requieren atención.' },
+  { name: 'Info (información)', bg: 'var(--info-subtle)', border: 'var(--info-border)', text: 'var(--info)', hex: '#0046B3', description: 'Mensajes informativos y comunicados oficiales.' },
+  { name: 'Danger (error)', bg: 'var(--danger-subtle)', border: 'var(--danger-border)', text: 'var(--danger)', hex: '#B91C1C', description: 'Errores y acciones destructivas.' }
 ];
 
 export const TYPOGRAPHY_SCALE = [
-  { level: 'Display / H1', size: '24px (1.5rem)', weight: '800', tracking: 'tracking-tight', use: 'Encabezados principales de página e inicio' },
-  { level: 'H2', size: '20px (1.25rem)', weight: '700', tracking: 'tracking-tight', use: 'Títulos de sección y encabezados de vista' },
-  { level: 'H3 / Sección', size: '16px (1rem)', weight: '700', tracking: 'normal', use: 'Títulos de tarjetas principales y bloques' },
-  { level: 'Card Title', size: '15px (0.9375rem)', weight: '700', tracking: 'normal', use: 'Títulos de publicaciones y reclamos' },
-  { level: 'Body', size: '14px (0.875rem)', weight: '400 / 500', tracking: 'normal', use: 'Cuerpo de texto principal y descripciones' },
-  { level: 'Body Small', size: '13px (0.8125rem)', weight: '400 / 500', tracking: 'normal', use: 'Metadatos en tarjetas y textos secundarios' },
-  { level: 'Meta / Caption', size: '12px (0.75rem)', weight: '500', tracking: 'normal', use: 'Fechas, ubicaciones y etiquetas de tiempo' },
-  { level: 'Label', size: '12px (0.75rem)', weight: '600', tracking: 'normal', use: 'Etiquetas de formulario y badges' },
-  { level: 'Button', size: '13px (0.8125rem)', weight: '600', tracking: 'normal', use: 'Botones y acciones interactivas' }
+  { level: 'Display', className: 'text-display', size: '36px', weight: '800', use: 'Portada y encabezados de bienvenida' },
+  { level: 'KPI', className: 'text-kpi', size: '28px', weight: '800', use: 'Cifras de indicadores' },
+  { level: 'Title', className: 'text-title', size: '24px', weight: '700', use: 'Título de página' },
+  { level: 'Heading', className: 'text-heading', size: '18px', weight: '700', use: 'Títulos de sección' },
+  { level: 'Heading sm', className: 'text-heading-sm', size: '16px', weight: '600', use: 'Títulos de tarjeta' },
+  { level: 'Body', className: 'text-body', size: '15px', weight: '400', use: 'Texto principal' },
+  { level: 'Body sm', className: 'text-body-sm', size: '14px', weight: '400', use: 'Tablas y texto secundario' },
+  { level: 'Label', className: 'text-label', size: '14px', weight: '600', use: 'Etiquetas de formulario y botones' },
+  { level: 'Caption', className: 'text-caption', size: '13px', weight: '500', use: 'Metadatos, fechas y ayudas' },
+  { level: 'Micro', className: 'text-micro', size: '12px', weight: '600', use: 'Badges y rótulos en mayúsculas (mínimo de la escala)' }
 ];
 
 export const CTA_SPEC = {
@@ -103,9 +72,9 @@ export const BUTTON_HIERARCHY = [
 ];
 
 export const SURFACE_SPECS = [
-  { name: 'App Background', bg: '#F8FAFC', border: 'Ninguno', shadow: 'Ninguna', description: 'Fondo principal de la aplicación.' },
+  { name: 'App Background', bg: '#F4F8FC', border: 'Ninguno', shadow: 'Ninguna', description: 'Fondo principal de la aplicación.' },
   { name: 'Card Surface', bg: '#FFFFFF', border: '1px solid #E2E8F0', shadow: 'shadow-xs (0 1px 2px rgba(0,0,0,0.04))', description: 'Superficie de publicaciones y modales.' },
   { name: 'Comunicado Surface', bg: '#F0F7FF', border: '1px solid #BDE0FF', shadow: 'shadow-xs', description: 'Superficie destacada para comunicados oficiales.' },
-  { name: 'Input Surface', bg: '#FFFFFF', border: '1px solid #CBD5E1', shadow: 'Ninguna', description: 'Entradas de texto con alto contraste de placeholder (#64748B).' }
+  { name: 'Input Surface', bg: '#FFFFFF', border: '1px solid #7B8BA1', shadow: 'Ninguna', description: 'Entradas de texto con borde de contraste 3:1 y placeholder #64748B.' }
 ];
 

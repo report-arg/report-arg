@@ -1,5 +1,7 @@
 export const FEATURE_FLAGS = {
   SHOW_ZONA_FIELD: false,
+  // Modo oscuro: se activa con NEXT_PUBLIC_ENABLE_DARK=true mientras se revisan las vistas.
+  DARK_MODE: process.env.NEXT_PUBLIC_ENABLE_DARK === "true",
 };
 
 export const INSTITUTION_TYPES = [

@@ -69,6 +69,9 @@ El frontend de ReportARG está construido con tecnologías modernas para asegura
 
    # URL del frontend (generalmente http://localhost:3000)
    NEXTAUTH_URL=http://localhost:3000
+
+   # Modo oscuro en revisión: true habilita el selector de tema (por defecto, solo claro)
+   NEXT_PUBLIC_ENABLE_DARK=false
    
    # Credenciales OAuth de Google (opcional para auth)
    GOOGLE_CLIENT_ID=your_google_client_id_here

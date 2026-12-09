@@ -50,7 +50,7 @@ export function FetchingBar({ active = false, className = "" }) {
       aria-label="Actualizando resultados"
       className={`h-0.5 w-full overflow-hidden bg-primary/15 rounded-full ${className}`}
     >
-      <div className="h-full w-1/3 bg-primary animate-[shimmer_1.2s_ease-in-out_infinite] motion-reduce:animate-none rounded-full" />
+      <div className="h-full w-1/3 bg-primary animate-indeterminate motion-reduce:animate-none rounded-full" />
     </div>
   );
 }

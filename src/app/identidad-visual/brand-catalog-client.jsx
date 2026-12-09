@@ -206,16 +206,7 @@ export default function BrandCatalogClient() {
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-brand-600)] block mb-1">
                           {t.level} ({t.size})
                         </span>
-                        <p className={`text-slate-900 ${
-                          t.level.includes('Display') ? 'text-2xl font-800' :
-                          t.level.includes('H2') ? 'text-xl font-bold' :
-                          t.level.includes('H3') ? 'text-base font-bold' :
-                          t.level.includes('Card') ? 'text-base font-bold' :
-                          t.level.includes('Body Small') ? 'text-xs font-medium' :
-                          t.level.includes('Meta') ? 'text-xs font-medium text-slate-500' :
-                          t.level.includes('Label') ? 'text-xs font-semibold text-slate-700' :
-                          'text-sm font-normal'
-                        }`}>
+                        <p className={`text-slate-900 ${t.className}`}>
                           El ciudadano reporta y le da seguimiento a su ciudad
                         </p>
                       </div>

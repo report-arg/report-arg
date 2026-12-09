@@ -1,9 +1,9 @@
 import { Manrope } from "next/font/google";
-import DynamicHeroProvider from "@/components/providers/DynamicHeroProvider";
 import AuthProvider from "@/components/providers/AuthProvider";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import { NotificationProvider } from "@/context/NotificationContext";
 import { Toaster } from "sonner";
+import { FEATURE_FLAGS } from "@/utils/constants";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -33,13 +33,17 @@ export default function RootLayout({ children }) {
         className={`${manrope.className} font-sans antialiased`}
         suppressHydrationWarning
       >
-        <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false} disableTransitionOnChange>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={FEATURE_FLAGS.DARK_MODE}
+          forcedTheme={FEATURE_FLAGS.DARK_MODE ? undefined : "light"}
+          disableTransitionOnChange
+        >
           <AuthProvider>
             <NotificationProvider>
-              <DynamicHeroProvider>
-                {children}
-                <Toaster position="top-right" richColors />
-              </DynamicHeroProvider>
+              {children}
+              <Toaster position="top-right" richColors />
             </NotificationProvider>
           </AuthProvider>
         </ThemeProvider>
