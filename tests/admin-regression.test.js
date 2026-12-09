@@ -815,7 +815,7 @@ describe("ADMIN-01 - Pruebas de Regresión y Flujos Funcionales (Etapa 3)", () =
       const btnSupervisar = await screen.findByRole("button", { name: /Supervisar reclamos/i });
       fireEvent.click(btnSupervisar);
 
-      expect(await screen.findByText("Sin Asignar")).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: /Sin asignar/ })).toHaveAttribute("aria-pressed", "false");
       const itemsReclamo = await screen.findAllByText("Reclamo sin entidad responsable");
       expect(itemsReclamo[0]).toBeInTheDocument();
 

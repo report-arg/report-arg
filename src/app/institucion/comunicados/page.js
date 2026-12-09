@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   PlusCircle, CheckCircle, Clock, Eye, EyeOff,
-  Pencil, Trash2, AlertTriangle, Loader2, X, ImageIcon, Megaphone
+  Pencil, Trash2, X, ImageIcon, Megaphone
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { tiempoRelativo } from "@/utils/dateFormatters";
 import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
-import { CategoriaDropdown, ComunicadoGridSkeleton, ErrorStateBanner } from "@/components/ui";
+import { Button, CategoriaDropdown, ComunicadoGridSkeleton, ConfirmModal, ErrorStateBanner, Input, Modal } from "@/components/ui";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import RichTextContent from "@/components/ui/RichTextContent";
 import { isRichTextEmpty, sanitizeRichText } from "@/utils/richText";
@@ -337,189 +337,112 @@ export default function ComunicadosInstitucionPage() {
         </div>
       )}
 
-      {/* Modal para Editar Comunicado */}
-      {comunicadoEditando && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
-          onClick={cerrarModalEdicion}
-        >
-          <div
-            className="w-full max-w-lg bg-surface rounded-2xl p-6 shadow-xl border border-border animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-border">
-              <div className="flex items-center gap-2">
-                <Pencil size={18} className="text-primary-fg" />
-                <h3 className="text-base font-bold text-fg">Editar Comunicado</h3>
-              </div>
-              <button
-                type="button"
-                onClick={cerrarModalEdicion}
-                disabled={guardando}
-                className="p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-sunken transition-colors cursor-pointer"
-              >
-                <X size={18} />
-              </button>
+      {/* Modal para editar comunicado */}
+      <Modal
+        isOpen={Boolean(comunicadoEditando)}
+        onClose={guardando ? undefined : cerrarModalEdicion}
+        title="Editar comunicado"
+        icon={<Pencil size={18} />}
+        maxWidth="lg"
+        closeOnBackdrop={!guardando}
+        closeOnEscape={!guardando}
+        showCloseButton={!guardando}
+      >
+        {comunicadoEditando && (
+          <form onSubmit={handleGuardarEdicion} className="space-y-4">
+            <Input
+              label="Título del comunicado"
+              required
+              value={editTitulo}
+              onChange={(e) => setEditTitulo(e.target.value)}
+              maxLength={200}
+              placeholder="Título oficial del comunicado..."
+              helperText={`${editTitulo.length}/200`}
+            />
+
+            <div className="space-y-1.5">
+              <span className="block text-label text-fg">
+                Categoría <span className="text-danger">*</span>
+              </span>
+              <CategoriaDropdown
+                categorias={categorias}
+                value={editCategoriaId ? Number(editCategoriaId) : null}
+                onChange={(catId) => setEditCategoriaId(catId ? Number(catId) : "")}
+                placeholder="Seleccioná una categoría..."
+                triggerClassName="w-full"
+                menuClassName="left-0 w-full"
+              />
             </div>
 
-            <form onSubmit={handleGuardarEdicion} className="space-y-4">
-              {/* Título */}
-              <div>
-                <label className="block text-xs font-bold text-fg mb-1">
-                  Título del comunicado <span className="text-danger">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={editTitulo}
-                  onChange={e => setEditTitulo(e.target.value)}
-                  maxLength={200}
-                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-border focus:outline-hidden focus:border-primary bg-surface"
-                  placeholder="Título oficial del comunicado..."
-                  required
-                />
-                <div className="flex justify-end text-xs text-fg-muted mt-1">
-                  {editTitulo.length}/200
+            <div className="space-y-1.5">
+              <span className="block text-label text-fg">Contenido o detalle</span>
+              <RichTextEditor
+                key={comunicadoEditando.id}
+                value={editDescripcion}
+                onChange={setEditDescripcion}
+                placeholder="Informá con claridad a los vecinos..."
+                minHeightClass="min-h-[120px]"
+                maxHeightClass="max-h-[200px]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="block text-label text-fg">
+                Imagen o banner <span className="text-fg-muted font-normal">(opcional)</span>
+              </span>
+              {editImagenPreview ? (
+                <div className="relative w-full h-40 rounded-control overflow-hidden border border-border bg-surface-sunken">
+                  <Image src={editImagenPreview} alt="Vista previa de la imagen" fill unoptimized className="object-cover" />
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    onClick={quitarImagenEdicion}
+                    aria-label="Quitar imagen"
+                    className="absolute top-2 right-2 size-9"
+                  >
+                    <X size={16} />
+                  </Button>
                 </div>
-              </div>
-
-              {/* Categoría */}
-              <div>
-                <label className="block text-xs font-bold text-fg mb-1">
-                  Categoría <span className="text-danger">*</span>
+              ) : (
+                <label className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-control border border-dashed border-border-input hover:border-primary bg-surface-sunken cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-focus-ring">
+                  <ImageIcon size={24} className="text-fg-muted" aria-hidden="true" />
+                  <span className="text-caption text-fg-secondary">Hacé clic para adjuntar imagen</span>
+                  <span className="text-xs text-fg-muted">JPG, PNG o WebP hasta 5MB</span>
+                  <input type="file" accept="image/*" className="sr-only" onChange={handleImagenEdicion} />
                 </label>
-                <CategoriaDropdown
-                  categorias={categorias}
-                  value={editCategoriaId ? Number(editCategoriaId) : null}
-                  onChange={(catId) => setEditCategoriaId(catId ? Number(catId) : "")}
-                  placeholder="Seleccioná una categoría..."
-                  triggerClassName="w-full"
-                  menuClassName="left-0 w-full"
-                />
-              </div>
-
-              {/* Contenido / Descripción */}
-              <div>
-                <label className="block text-xs font-bold text-fg mb-1">
-                  Contenido o Detalle
-                </label>
-                <RichTextEditor
-                  key={comunicadoEditando.id}
-                  value={editDescripcion}
-                  onChange={setEditDescripcion}
-                  placeholder="Informá con claridad a los vecinos..."
-                  minHeightClass="min-h-[120px]"
-                  maxHeightClass="max-h-[200px]"
-                />
-              </div>
-
-              {/* Imagen */}
-              <div>
-                <label className="block text-xs font-bold text-fg mb-1">
-                  Imagen o Banner <span className="text-fg-muted font-normal">(Opcional)</span>
-                </label>
-                {editImagenPreview ? (
-                  <div className="relative w-full h-40 rounded-xl overflow-hidden border border-border bg-surface-sunken group">
-                    <Image src={editImagenPreview} alt="Preview" fill unoptimized className="object-cover" />
-                    <button
-                      type="button"
-                      onClick={quitarImagenEdicion}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white hover:bg-danger-solid transition-colors cursor-pointer"
-                      title="Quitar imagen"
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                ) : (
-                  <label className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border border-dashed border-border hover:border-primary/50 bg-surface-sunken/50 cursor-pointer transition-colors">
-                    <ImageIcon size={24} className="text-fg-muted" />
-                    <span className="text-xs text-fg-secondary font-medium">Hacé clic para adjuntar imagen</span>
-                    <span className="text-xs text-fg-muted">JPG, PNG o WebP hasta 5MB</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleImagenEdicion}
-                    />
-                  </label>
-                )}
-              </div>
-
-              {/* Acciones */}
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
-                <button
-                  type="button"
-                  onClick={cerrarModalEdicion}
-                  disabled={guardando}
-                  className="px-4 py-2 text-xs font-semibold text-fg-secondary hover:bg-surface-sunken rounded-xl transition-colors cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={guardando || !editTitulo.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-[var(--color-brand-700)] rounded-xl transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
-                >
-                  {guardando ? (
-                    <>
-                      <Loader2 size={13} className="animate-spin" />
-                      <span>Guardando...</span>
-                    </>
-                  ) : (
-                    <span>Guardar cambios</span>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal de Confirmación para Eliminar Comunicado */}
-      {comunicadoAEliminar && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
-          onClick={() => !eliminando && setComunicadoAEliminar(null)}
-        >
-          <div
-            className="w-full max-w-sm bg-surface rounded-2xl p-5 shadow-xl border border-border animate-in fade-in zoom-in duration-150"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2.5 text-danger mb-2">
-              <AlertTriangle size={20} />
-              <h3 className="text-sm font-bold">¿Eliminar comunicado?</h3>
+              )}
             </div>
-            <p className="text-xs text-fg-muted leading-relaxed mb-3">
-              Estás a punto de eliminar <strong className="text-fg">&ldquo;{comunicadoAEliminar.titulo}&rdquo;</strong>.
-              Esta publicación desaparecerá inmediatamente del feed público y de tu panel. Esta acción no se puede deshacer.
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
-              <button
-                type="button"
-                onClick={() => setComunicadoAEliminar(null)}
-                disabled={eliminando}
-                className="px-3 py-1.5 text-xs font-semibold text-fg-secondary hover:bg-surface-sunken rounded-lg transition-colors cursor-pointer"
-              >
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-4 border-t border-border">
+              <Button variant="ghost" onClick={cerrarModalEdicion} disabled={guardando}>
                 Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmarEliminar}
-                disabled={eliminando}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-danger-solid hover:bg-danger-solid rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
-              >
-                {eliminando ? (
-                  <>
-                    <Loader2 size={13} className="animate-spin" />
-                    <span>Eliminando...</span>
-                  </>
-                ) : (
-                  <span>Sí, eliminar</span>
-                )}
-              </button>
+              </Button>
+              <Button type="submit" loading={guardando} loadingText="Guardando..." disabled={!editTitulo.trim()}>
+                Guardar cambios
+              </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </form>
+        )}
+      </Modal>
+
+      {/* Confirmación para eliminar comunicado */}
+      <ConfirmModal
+        isOpen={Boolean(comunicadoAEliminar)}
+        onClose={() => setComunicadoAEliminar(null)}
+        onConfirm={handleConfirmarEliminar}
+        variant="danger"
+        title="¿Eliminar comunicado?"
+        description={
+          <>
+            Estás a punto de eliminar <strong className="text-fg">&ldquo;{comunicadoAEliminar?.titulo}&rdquo;</strong>.
+            Esta publicación desaparecerá del feed público y de tu panel. Esta acción no se puede deshacer.
+          </>
+        }
+        confirmText="Sí, eliminar"
+        loading={eliminando}
+        loadingText="Eliminando..."
+        maxWidth="sm"
+      />
     </div>
   );
 }

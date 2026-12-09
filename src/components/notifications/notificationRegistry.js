@@ -49,7 +49,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   CLAIM_UPDATE: {
     icon: MessageSquare,
-    iconClass: "text-blue-500",
+    iconClass: "text-info",
     badgeColor: "info",
     label: "Novedad",
     actionLabel: "Ver reclamo",
@@ -65,7 +65,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   CLAIM_ASSIGNED: {
     icon: Building2,
-    iconClass: "text-indigo-500",
+    iconClass: "text-primary-fg",
     badgeColor: "primary",
     label: "Asignado",
     actionLabel: "Ver reclamo",
@@ -89,7 +89,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   INSTITUTION_REGISTERED: {
     icon: Building2,
-    iconClass: "text-indigo-500",
+    iconClass: "text-primary-fg",
     badgeColor: "primary",
     label: "Solicitud institucional",
     actionLabel: "Revisar solicitud",

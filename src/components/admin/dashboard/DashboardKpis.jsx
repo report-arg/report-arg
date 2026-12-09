@@ -121,7 +121,7 @@ export default function DashboardKpis({
           <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
             Usuarios Activos
           </span>
-          <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition-transform">
+          <span className="p-2 rounded-xl bg-primary-subtle text-primary-fg group-hover:scale-105 transition-transform">
             <Users size={17} />
           </span>
         </div>

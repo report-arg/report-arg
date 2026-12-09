@@ -2,12 +2,15 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Share2, X, Building2, Megaphone } from "lucide-react";
+import { Share2, Building2, Megaphone } from "lucide-react";
 import { getCategoryIcon } from "@/components/brand/icons";
 import { fechaExacta } from "@/utils/dateFormatters";
 import { toast } from "sonner";
 import BaseFeedCard from "./BaseFeedCard";
 import ImageViewer from "@/components/ui/ImageViewer";
+import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
 import RichTextContent from "@/components/ui/RichTextContent";
 import { stripHtml } from "@/utils/richText";
 
@@ -108,117 +111,73 @@ export default function ComunicadoFeedCard({ item, priorityImage }) {
         footer={Footer}
       />
 
-      {/* Modal accesible para leer el comunicado completo */}
-      {modalAbierto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={item.titulo}
-          onClick={() => setModalAbierto(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl max-h-[90vh] bg-surface rounded-2xl border border-border shadow-xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
-          >
-            {/* Header del modal */}
-            <div className="p-4 sm:p-5 border-b border-border flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-surface-sunken text-fg-secondary text-xs font-bold flex items-center justify-center relative overflow-hidden border border-border shrink-0">
-                  {item.autorFoto ? (
-                    <Image src={item.autorFoto} alt={item.autorNombre || "Institución"} fill unoptimized className="object-cover" />
-                  ) : (
-                    iniciales(item.autorNombre)
-                  )}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-bold text-fg">
-                      {item.autorNombre || "Institución Oficial"}
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary-fg border border-primary/20 text-xs font-semibold">
-                      <Megaphone size={10} />
-                      <span>Oficial</span>
-                    </span>
-                  </div>
-                  <p className="text-xs text-fg-muted mt-0.5">{fechaCompleta}</p>
-                </div>
-              </div>
+      {/* Comunicado completo */}
+      <Modal
+        isOpen={modalAbierto}
+        onClose={() => setModalAbierto(false)}
+        closeOnEscape={!lightboxAbierto}
+        maxWidth="xl"
+        title={item.titulo}
+        description={
+          <span className="flex items-center gap-2 flex-wrap">
+            <span className="text-label text-fg">{item.autorNombre || "Institución Oficial"}</span>
+            <Badge variant="primary" size="sm" icon={<Megaphone size={12} />}>Oficial</Badge>
+            {fechaCompleta && <span>{fechaCompleta}</span>}
+          </span>
+        }
+        icon={
+          <span className="relative w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-caption font-bold">
+            {item.autorFoto ? (
+              <Image src={item.autorFoto} alt="" fill unoptimized className="object-cover" />
+            ) : (
+              iniciales(item.autorNombre)
+            )}
+          </span>
+        }
+        iconBgClass="bg-surface-sunken text-fg-secondary rounded-full border border-border"
+      >
+        <div className="space-y-4">
+          {item.categoriaNombre && (
+            <Badge variant="default" pill={false} icon={<CategoryIcon size={12} className="text-primary-fg" />}>
+              {item.categoriaNombre}
+            </Badge>
+          )}
 
-              <button
-                type="button"
-                onClick={() => setModalAbierto(false)}
-                className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-sunken transition-colors cursor-pointer"
-                aria-label="Cerrar comunicado"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Contenido scrolleable */}
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
-              {item.categoriaNombre && (
-                <div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-sunken text-fg-secondary text-xs font-semibold border border-border">
-                    <CategoryIcon size={12} className="text-primary-fg shrink-0" />
-                    <span>{item.categoriaNombre}</span>
-                  </span>
-                </div>
-              )}
-
-              <h2 className="text-lg sm:text-xl font-bold text-fg leading-snug">
-                {item.titulo}
-              </h2>
-
-              {/* Imagen con opción de ampliar */}
-              {item.imagen && (
-                <div
-                  onClick={() => setLightboxAbierto(true)}
-                  role="button"
-                  tabIndex={0}
-                  className="relative w-full rounded-xl overflow-hidden border border-border bg-surface-sunken/60 flex items-center justify-center cursor-zoom-in group"
-                  style={{ maxHeight: "360px" }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.imagen}
-                    alt={item.titulo}
-                    className="w-full h-auto max-h-[360px] object-contain rounded-xl group-hover:scale-[1.01] transition-transform"
-                  />
-                  <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-md bg-black/65 text-white text-xs font-semibold flex items-center gap-1 pointer-events-none">
-                    <span>Ampliar foto</span>
-                  </div>
-                </div>
-              )}
-
-              <RichTextContent
-                html={item.descripcion}
-                className="text-sm text-fg-secondary leading-relaxed"
+          {item.imagen && (
+            <button
+              type="button"
+              onClick={() => setLightboxAbierto(true)}
+              aria-label="Ampliar foto"
+              className="relative w-full max-h-[360px] rounded-control overflow-hidden border border-border bg-surface-sunken flex items-center justify-center cursor-zoom-in group focus-visible:outline-2 focus-visible:outline-focus-ring"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.imagen}
+                alt={item.titulo}
+                className="w-full h-auto max-h-[360px] object-contain group-hover:scale-[1.01] transition-transform"
               />
-            </div>
+              <span className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-sm bg-black/65 text-white text-xs font-semibold pointer-events-none">
+                Ampliar foto
+              </span>
+            </button>
+          )}
 
-            {/* Footer del modal */}
-            <div className="p-3.5 sm:p-4 bg-surface-sunken border-t border-border flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => compartirComunicado({ titulo: item.titulo, descripcion: item.descripcion, id: item.id })}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-fg hover:bg-surface transition-colors cursor-pointer border border-border shadow-xs"
-              >
-                <Share2 size={13} />
-                <span>Compartir</span>
-              </button>
+          <RichTextContent html={item.descripcion} className="text-body text-fg-secondary" />
 
-              <button
-                type="button"
-                onClick={() => setModalAbierto(false)}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold text-fg-secondary hover:text-fg transition-colors cursor-pointer"
-              >
-                Cerrar
-              </button>
-            </div>
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-4 border-t border-border">
+            <Button
+              variant="secondary"
+              leftIcon={<Share2 size={16} />}
+              onClick={() => compartirComunicado({ titulo: item.titulo, descripcion: item.descripcion, id: item.id })}
+            >
+              Compartir
+            </Button>
+            <Button variant="ghost" onClick={() => setModalAbierto(false)}>
+              Cerrar
+            </Button>
           </div>
         </div>
-      )}
+      </Modal>
 
       {/* Lightbox para imagen del modal */}
       {lightboxAbierto && item.imagen && (

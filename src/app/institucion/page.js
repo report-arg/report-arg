@@ -338,13 +338,13 @@ export default function InstitucionHome() {
 
           <Link
             href="/institucion/reclamos?estado=En%20proceso"
-            className="p-4 rounded-xl bg-surface border border-border hover:border-blue-500/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
+            className="p-4 rounded-xl bg-surface border border-border hover:border-primary/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-fg-muted">En proceso</span>
               <Clock size={16} className="text-blue-500" />
             </div>
-            <p className="text-2xl font-bold text-fg mt-2 mb-0 group-hover:text-blue-600 transition-colors">
+            <p className="text-2xl font-bold text-fg mt-2 mb-0 group-hover:text-primary-fg transition-colors">
               {enProceso.length}
             </p>
           </Link>

@@ -202,7 +202,7 @@ export default function NotificationListView({
                     ? "bg-[var(--home-bg)]/60 border-[var(--home-border)] opacity-75 cursor-default"
                     : n.leida
                     ? "bg-[var(--home-card)] border-[var(--home-border)] opacity-85 hover:opacity-100 cursor-pointer"
-                    : "bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900/50 shadow-xs cursor-pointer"
+                    : "bg-primary-subtle border-primary/30 shadow-xs cursor-pointer"
                 }`}
               >
                 <div className="flex items-start gap-3">

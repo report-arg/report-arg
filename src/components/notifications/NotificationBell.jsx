@@ -208,7 +208,7 @@ export default function NotificationBell({
                         ? "bg-[var(--home-bg)]/60 opacity-75 cursor-default"
                         : n.leida
                         ? "bg-[var(--home-card)] hover:bg-[var(--home-bg)] opacity-85 cursor-pointer"
-                        : "bg-blue-50/40 dark:bg-blue-950/20 hover:bg-blue-50/70 dark:hover:bg-blue-950/30 font-medium cursor-pointer"
+                        : "bg-primary-subtle hover:bg-primary-subtle/70 font-medium cursor-pointer"
                     }`}
                   >
                     <div className="pt-0.5 shrink-0">

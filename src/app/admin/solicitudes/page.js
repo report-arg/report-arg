@@ -19,7 +19,7 @@ import apiClient from "@/services/apiClient";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
-import { TableSkeleton } from "@/components/ui";
+import { TableSkeleton, Tabs, getTabPanelProps } from "@/components/ui";
 import { useInstituciones } from "@/hooks/admin/useInstituciones";
 import InstitucionAvatar from "@/components/admin/instituciones/InstitucionAvatar";
 import InstitucionDetailModal from "@/components/admin/instituciones/InstitucionDetailModal";
@@ -123,53 +123,32 @@ export default function SolicitudesPage() {
         }
       />
 
-      {/* Barra de pestañas por tipo de solicitud */}
-      <div className="flex flex-wrap items-center gap-2 bg-surface p-2 rounded-2xl border border-border shadow-2xs">
-        {TABS_SOLICITUDES.map((tab) => {
-          const Icon = tab.icon;
-          const isActiva = tabActiva === tab.key;
-          return (
-            <Button
-              key={tab.key}
-              type="button"
-              variant={isActiva ? "primary" : "ghost"}
-              size="sm"
-              onClick={() => setTabActiva(tab.key)}
-              leftIcon={<Icon size={14} />}
-              className="font-bold"
-            >
-              <span>{tab.label}</span>
-              {tab.key === "instituciones" && Number(stats.pendientes) > 0 && (
-                <span
-                  className={`ml-1.5 px-2 py-0.5 rounded-full text-xs font-extrabold ${
-                    isActiva
-                      ? "bg-white/20 text-white"
-                      : "bg-amber-500/15 text-warning"
-                  }`}
-                >
-                  {stats.pendientes}
-                </span>
-              )}
-              {tab.key === "ciudades" &&
-                Number(ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes ?? 0) > 0 && (
-                <span
-                  className={`ml-1.5 px-2 py-0.5 rounded-full text-xs font-extrabold ${
-                    isActiva
-                      ? "bg-white/20 text-white"
-                      : "bg-amber-500/15 text-warning"
-                  }`}
-                >
-                  {ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes}
-                </span>
-              )}
-            </Button>
+      {/* Pestañas por tipo de solicitud */}
+      <Tabs
+        idBase="solicitudes"
+        label="Tipo de solicitud"
+        value={tabActiva}
+        onChange={setTabActiva}
+        tabs={TABS_SOLICITUDES.map(({ key, label, icon: Icon }) => {
+          const pendientes = Number(
+            key === "instituciones" ? stats.pendientes : ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes ?? 0
           );
+          return {
+            value: key,
+            label: (
+              <>
+                <Icon size={16} aria-hidden="true" />
+                {label}
+              </>
+            ),
+            count: pendientes > 0 ? pendientes : undefined,
+          };
         })}
-      </div>
+      />
 
       {/* Pestaña 1: Verificación de Instituciones */}
       {tabActiva === "instituciones" && (
-        <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
+        <div {...getTabPanelProps("solicitudes", "instituciones")} className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
           <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h3 className="text-sm font-bold text-fg m-0">
@@ -373,6 +352,7 @@ export default function SolicitudesPage() {
 
       {/* Pestaña 2: Activación / Reactivación de Ciudades */}
       {tabActiva === "ciudades" && (
+        <div {...getTabPanelProps("solicitudes", "ciudades")}>
         <SolicitudesActivacionTab
           refreshKey={refreshCiudadesKey}
           onStatsChange={setCiudadesStats}
@@ -382,6 +362,7 @@ export default function SolicitudesPage() {
             cargarInstituciones();
           }}
         />
+        </div>
       )}
 
       {/* Modales Compartidos (exclusivos, sin superposición) */}

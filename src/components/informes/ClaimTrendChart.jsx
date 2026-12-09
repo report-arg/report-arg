@@ -1,5 +1,6 @@
 "use client";
 
+import { TOOLTIP_PROPS } from "./chartTheme";
 import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export default function ClaimTrendChart({ data }) {
@@ -12,7 +13,7 @@ export default function ClaimTrendChart({ data }) {
           <CartesianGrid strokeDasharray="4 8" stroke="var(--border)" vertical={false} />
           <XAxis dataKey="etiqueta" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--fg-muted)" }} minTickGap={28} />
           <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--fg-muted)" }} />
-          <Tooltip labelFormatter={(_, payload) => payload?.[0]?.payload?.fecha || ""} formatter={(value) => [`${value} reclamo${Number(value) === 1 ? "" : "s"}`, "Recibidos"]} cursor={{ stroke: "var(--primary)", strokeDasharray: "4 4" }} />
+          <Tooltip {...TOOLTIP_PROPS} labelFormatter={(_, payload) => payload?.[0]?.payload?.fecha || ""} formatter={(value) => [`${value} reclamo${Number(value) === 1 ? "" : "s"}`, "Recibidos"]} cursor={{ stroke: "var(--primary)", strokeDasharray: "4 4" }} />
           <Area type="monotone" dataKey="recibidos" stroke="none" fill="url(#receivedClaims)" />
           <Line type="monotone" dataKey="recibidos" stroke="var(--primary)" strokeWidth={3} dot={{ r: 3, fill: "var(--primary)", stroke: "#fff", strokeWidth: 2 }} activeDot={{ r: 5 }} />
         </AreaChart>

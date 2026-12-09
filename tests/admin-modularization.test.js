@@ -362,7 +362,7 @@ describe("ADMIN-01 - Etapa 3: Modularización y reducción de responsabilidades"
     it("Modularización de Ciudades: CiudadStatsCards y CiudadFilterBar renderizan y emiten eventos", () => {
       const stats = { total: 10, activas: 8, inactivas: 2, sin_principal: 1 };
       const { rerender } = render(<CiudadStatsCards stats={stats} loading={false} />);
-      expect(screen.getByText("TOTAL REGISTRADAS")).toBeInTheDocument();
+      expect(screen.getByText("Total registradas")).toBeInTheDocument();
       expect(screen.getByText("10")).toBeInTheDocument();
       expect(screen.getByText("8")).toBeInTheDocument();
 

@@ -132,7 +132,7 @@ export default function DashboardQuickShortcuts({
             className="flex items-center justify-between p-3 rounded-xl bg-surface-sunken hover:bg-primary/5 hover:border-primary/20 border border-transparent transition-all group no-underline"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="p-2 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 group-hover:scale-105 transition-transform shrink-0">
+              <span className="p-2 rounded-lg bg-primary-subtle text-primary-fg group-hover:scale-105 transition-transform shrink-0">
                 <Tag size={16} />
               </span>
               <div className="min-w-0">

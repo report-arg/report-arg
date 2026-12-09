@@ -1,5 +1,6 @@
 "use client";
 
+import { TOOLTIP_PROPS } from "./chartTheme";
 import { useMemo, useState } from "react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
@@ -22,7 +23,7 @@ export default function StatusDonutChart({ items, onSelect }) {
             <Pie data={items} dataKey="cantidad" nameKey="nombre" innerRadius={68} outerRadius={96} paddingAngle={4} stroke="none" onMouseEnter={(_, index) => setActiveIndex(index)} onMouseLeave={() => setActiveIndex(null)} onClick={(entry) => onSelect?.(entry?.payload || entry)}>
               {items.map((item, index) => <Cell key={item.nombre} fill={COLORS[index % COLORS.length]} className="outline-none" />)}
             </Pie>
-            <Tooltip formatter={(value) => [`${value} reclamo${Number(value) === 1 ? "" : "s"}`, "Cantidad"]} />
+            <Tooltip {...TOOLTIP_PROPS} formatter={(value) => [`${value} reclamo${Number(value) === 1 ? "" : "s"}`, "Cantidad"]} />
             <text x="50%" y="47%" textAnchor="middle" className="fill-fg text-2xl font-bold">{centerValue}</text>
             <text x="50%" y="58%" textAnchor="middle" className="fill-fg-muted text-xs">{centerLabel}</text>
           </PieChart>

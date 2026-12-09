@@ -84,7 +84,7 @@ export default function UsuarioRoleModal({
             </div>
           </div>
         ) : esMiCuenta ? (
-          <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 text-blue-800 dark:text-blue-300 text-xs flex items-start gap-2.5">
+          <div className="p-3.5 rounded-xl bg-info-subtle border border-info-border text-info text-xs flex items-start gap-2.5">
             <ShieldAlert size={16} className="shrink-0 mt-0.5 text-primary-fg" />
             <div>
               <p className="font-bold m-0">Tu propia cuenta administradora</p>
