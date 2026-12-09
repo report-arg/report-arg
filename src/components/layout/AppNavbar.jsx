@@ -2,29 +2,19 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { MapPin, ChevronDown, Settings, LogOut, Menu, Shield, Globe } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import Image from "next/image";
 import Link from "next/link";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import { cerrarSesion } from "@/utils/cerrarSesion";
+import { FEATURE_FLAGS } from "@/utils/constants";
 
-function limpiarContextoTemporalSesion() {
-  if (typeof window === "undefined") return;
-  try {
-    const keysToRemove = [];
-    for (let i = 0; i < window.sessionStorage.length; i += 1) {
-      const k = window.sessionStorage.key(i);
-      if (k && (k.startsWith("reportarg_ciudad_contexto_") || k === "reportarg_inst_perfil")) {
-        keysToRemove.push(k);
-      }
-    }
-    keysToRemove.forEach((k) => window.sessionStorage.removeItem(k));
-  } catch {
-    // Ignorar errores de acceso a sessionStorage
-  }
-}
+const MENU_ITEM = "w-full flex items-center gap-2.5 min-h-10 px-3 rounded-sm text-body-sm text-fg-secondary hover:bg-surface-hover hover:text-fg cursor-pointer text-left";
+const LOCATION = "items-center gap-1.5 min-h-8 max-w-[170px] sm:max-w-none px-3 rounded-full bg-white/10 border border-white/15 text-caption text-white";
 
 export default function AppNavbar({
   onMenuClick = () => {},
@@ -90,11 +80,10 @@ export default function AppNavbar({
     : (provincia || null);
 
   return (
-    <header className="home-navbar w-full">
+    <header className="sticky top-0 z-[1020] w-full min-h-16 flex items-center justify-between gap-3 px-3.5 sm:px-6 py-2.5 bg-topbar-bg border-b border-topbar-border text-white">
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        {/* Hamburger — solo mobile cuando hay sidebar */}
         {showMenuButton && (
-          <button className="home-hamburger shrink-0" onClick={onMenuClick} aria-label="Abrir menú">
+          <button type="button" className="md:hidden p-1 -ml-1 rounded-sm text-slate-100 cursor-pointer shrink-0" onClick={onMenuClick} aria-label="Abrir menú">
             <Menu size={22} />
           </button>
         )}
@@ -103,151 +92,102 @@ export default function AppNavbar({
           <div className="min-w-0 flex-1">{leftContent}</div>
         ) : showBrand ? (
           <Link href="/" className="inline-flex items-center shrink-0" aria-label="ReportARG, inicio">
-            <Image
-              src="/logo.png"
-              alt="ReportARG"
-              width={1920}
-              height={1080}
-              style={{ objectFit: "contain", width: "125px", height: "auto" }}
-              loading="eager"
-            />
+            <Image src="/logo.png" alt="ReportARG" width={1920} height={1080} className="w-[125px] h-auto object-contain" loading="eager" />
           </Link>
-        ) : (
-          <div className="home-navbar-search opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto invisible">
-            {/* Espacio reservado para buscador en el futuro */}
-          </div>
-        )}
+        ) : null}
       </div>
 
-      <div className="home-navbar-right shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {rightContent}
 
-        {/* Botón destacado Volver al Admin si es Administrador fuera de /admin */}
         {isAdmin && showAdminShortcut && (
           <button
+            type="button"
             onClick={() => router.push("/admin")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary-hover shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-8 px-3 rounded-control text-caption font-bold text-white bg-primary hover:bg-primary-hover transition-colors cursor-pointer"
             title="Volver al Panel de Administración"
           >
-            <Shield size={14} />
+            <Shield size={14} aria-hidden="true" />
             <span className="hidden sm:inline">Panel Admin</span>
           </button>
         )}
 
-        {/* Contexto Territorial Dinámico */}
         {showLocation && ubicacionTexto && (
           (isCiudadano || isAdmin) ? (
             <button
               type="button"
               onClick={() => setModalAbierto(true)}
-              className="home-location-badge flex cursor-pointer hover:opacity-90 transition-opacity"
+              className={`flex cursor-pointer hover:bg-white/15 transition-colors ${LOCATION}`}
               title={isAdmin ? "Cambiar ciudad activa para operar en la comunidad" : "Cambiar ciudad consultada o gestionar ciudades de interés"}
             >
-              <MapPin size={14} className="pin-icon shrink-0" />
+              <MapPin size={14} className="shrink-0 text-accent-yellow" aria-hidden="true" />
               <span className="sm:hidden truncate">{ciudad || ubicacionTexto}</span>
               <span className="hidden sm:inline">{ubicacionTexto}</span>
               {esVisitante && (
-                <span className="hidden sm:inline ml-1 px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold">
-                  Visitante
-                </span>
+                <span className="hidden sm:inline ml-1 px-1.5 py-0.5 rounded-sm bg-white/15 text-micro tracking-normal">Visitante</span>
               )}
-              <ChevronDown size={12} className="ml-0.5 opacity-80 shrink-0" />
+              <ChevronDown size={12} className="opacity-80 shrink-0" aria-hidden="true" />
             </button>
           ) : (
-            <div className="home-location-badge hidden sm:flex" title="Ubicación">
-              <MapPin size={14} className="pin-icon shrink-0" />
+            <div className={`hidden sm:flex ${LOCATION}`} title="Ubicación">
+              <MapPin size={14} className="shrink-0 text-accent-yellow" aria-hidden="true" />
               <span className="truncate">{ubicacionTexto}</span>
             </div>
           )
         )}
 
-        {/* Notificaciones (personalizadas o estándar con NotificationBell) */}
-        {notificationsNode || (notificationsLink && (
-          <NotificationBell notificationsLink={notificationsLink} />
-        ))}
+        {notificationsNode || (notificationsLink && <NotificationBell notificationsLink={notificationsLink} />)}
 
-        {/* Dropdown de perfil */}
-        <div ref={profileRef} style={{ position: "relative" }}>
-          <div
-            style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}
-            onClick={() => setProfileOpen(prev => !prev)}
+        <div ref={profileRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setProfileOpen((prev) => !prev)}
+            aria-expanded={profileOpen}
+            aria-haspopup="menu"
+            aria-label={`Menú de ${nombreMostrado}`}
+            className="flex items-center gap-2 rounded-control p-1 cursor-pointer hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
           >
-            <div className="home-profile-text hidden sm:block" style={{ textAlign: "right", lineHeight: 1.3 }}>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#ffffff" }}>
-                {nombreMostrado}
-              </p>
-              <p style={{ margin: 0, fontSize: 11, color: "#60a5fa", fontWeight: 600 }}>
-                {displayedRole}
-              </p>
-            </div>
-
-            <div className="home-avatar" style={{ position: "relative" }}>
-              {fotoUrl
-                ? <Image src={fotoUrl} alt="avatar" fill unoptimized style={{ objectFit: "cover" }} />
-                : iniciales}
-            </div>
-
-            <ChevronDown
-              size={14}
-              style={{
-                color: "#cbd5e1",
-                transition: "transform 0.2s",
-                transform: profileOpen ? "rotate(180deg)" : "rotate(0deg)",
-              }}
-            />
-          </div>
+            <span className="hidden md:block text-right leading-tight">
+              <span className="block text-caption font-semibold text-white">{nombreMostrado}</span>
+              <span className="block text-micro tracking-normal text-nav-active-fg">{displayedRole}</span>
+            </span>
+            <span className="relative w-[34px] h-[34px] rounded-full overflow-hidden bg-primary text-white flex items-center justify-center text-caption font-bold shrink-0">
+              {fotoUrl ? <Image src={fotoUrl} alt="" fill unoptimized className="object-cover" /> : iniciales}
+            </span>
+            <ChevronDown size={14} className={`text-slate-300 transition-transform ${profileOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
 
           {profileOpen && (
-            <div className="home-profile-dropdown">
-              <div className="home-profile-dropdown-header">
-                <p className="home-profile-dropdown-name">{nombreMostrado}</p>
-                <p className="home-profile-dropdown-email">{session?.user?.email}</p>
+            <div role="menu" className="absolute right-0 top-[calc(100%+8px)] w-64 max-w-[calc(100vw-1.5rem)] rounded-card bg-surface-raised border border-border shadow-floating text-fg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+              <div className="px-4 py-3 border-b border-border">
+                <p className="text-label m-0 truncate">{nombreMostrado}</p>
+                <p className="text-caption text-fg-muted m-0 truncate">{session?.user?.email}</p>
               </div>
-
-              <div className="home-profile-dropdown-body">
+              <div className="p-1.5">
                 {isAdmin && showAdminShortcut && (
-                  <button
-                    onClick={() => { setProfileOpen(false); router.push("/admin"); }}
-                    className="home-profile-dropdown-item"
-                    style={{ color: "var(--home-primary)", fontWeight: 700 }}
-                  >
-                    <Shield size={15} />
-                    Panel de Administración
+                  <button role="menuitem" type="button" onClick={() => { setProfileOpen(false); router.push("/admin"); }} className={`${MENU_ITEM} text-primary-fg font-semibold`}>
+                    <Shield size={16} aria-hidden="true" /> Panel de Administración
                   </button>
                 )}
-
                 {isAdmin && !showAdminShortcut && (
-                  <button
-                    onClick={() => { setProfileOpen(false); router.push("/ciudadano"); }}
-                    className="home-profile-dropdown-item"
-                  >
-                    <Globe size={15} style={{ color: "var(--home-primary)" }} />
-                    Ir a la Comunidad
+                  <button role="menuitem" type="button" onClick={() => { setProfileOpen(false); router.push("/ciudadano"); }} className={MENU_ITEM}>
+                    <Globe size={16} className="text-primary-fg" aria-hidden="true" /> Ir a la Comunidad
                   </button>
                 )}
-
                 {profileLink && (
-                  <button
-                    onClick={() => { setProfileOpen(false); router.push(profileLink); }}
-                    className="home-profile-dropdown-item"
-                  >
-                    <Settings size={15} style={{ color: "var(--home-primary)" }} />
-                    Perfil
+                  <button role="menuitem" type="button" onClick={() => { setProfileOpen(false); router.push(profileLink); }} className={MENU_ITEM}>
+                    <Settings size={16} className="text-primary-fg" aria-hidden="true" /> Perfil
                   </button>
                 )}
-
-                <div className="home-profile-dropdown-divider" />
-
-                <button
-                  onClick={async () => {
-                    limpiarContextoTemporalSesion();
-                    await signOut({ redirect: false });
-                    window.location.href = "/login";
-                  }}
-                  className="home-profile-dropdown-item danger"
-                >
-                  <LogOut size={15} />
-                  Cerrar Sesión
+                {FEATURE_FLAGS.DARK_MODE && (
+                  <div className="px-3 py-2">
+                    <p className="text-micro uppercase text-fg-muted m-0 mb-1.5">Tema</p>
+                    <ThemeToggle compact />
+                  </div>
+                )}
+                <div className="my-1.5 border-t border-border" />
+                <button role="menuitem" type="button" onClick={cerrarSesion} className={`${MENU_ITEM} text-danger hover:text-danger`}>
+                  <LogOut size={16} aria-hidden="true" /> Cerrar sesión
                 </button>
               </div>
             </div>

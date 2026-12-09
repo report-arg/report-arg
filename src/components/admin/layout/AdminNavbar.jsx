@@ -92,10 +92,10 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
 
   const leftContent = (
     <div className="min-w-0 leading-tight">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-300/80 m-0 hidden sm:block">
+      <p className="text-micro uppercase text-nav-active-fg m-0 hidden sm:block">
         Panel de Administración
       </p>
-      <h2 className="text-sm font-bold text-white m-0 truncate">
+      <h2 className="text-label text-white m-0 truncate">
         {currentTitle}
       </h2>
     </div>
@@ -111,7 +111,8 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
           onChange={(e) => setSearchQuery(e.target.value)}
           onFocus={() => searchQuery.trim() && setSearchOpen(true)}
           placeholder="Buscar usuarios, reclamos, ciudades..."
-          className="w-full text-xs py-2 pl-9 pr-7 rounded-xl bg-white/10 border border-white/15 focus:bg-white/15 focus:border-blue-400 text-white placeholder:text-slate-300 outline-hidden transition-all"
+          aria-label="Buscar en el panel"
+          className="w-full min-h-9 text-body-sm py-1.5 pl-9 pr-7 rounded-control bg-white/10 border border-white/15 focus:bg-white/15 focus:border-nav-active-fg text-white placeholder:text-slate-300 outline-hidden transition-colors"
         />
         {searchQuery && (
           <button
@@ -126,7 +127,7 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
       </div>
 
       {searchOpen && (
-        <div className="absolute top-full mt-2 left-0 right-0 bg-surface rounded-xl border border-border-subtle shadow-lg z-50 max-h-80 overflow-y-auto p-1.5">
+        <div className="absolute top-full mt-2 left-0 right-0 bg-surface-raised rounded-control border border-border shadow-floating z-dropdown max-h-80 overflow-y-auto p-1.5">
           {searchLoading ? (
             <div className="flex items-center justify-center py-6 text-text-muted text-xs gap-2">
               <Loader2 size={15} className="animate-spin text-primary" />
@@ -167,7 +168,7 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
                         <p className="text-xs font-semibold text-text-primary truncate m-0 group-hover:text-primary transition-colors">
                           {item.label}
                         </p>
-                        <p className="text-[10px] text-text-muted truncate m-0">
+                        <p className="text-micro tracking-normal font-medium text-fg-muted truncate m-0">
                           {item.tipo} · {item.sub}
                         </p>
                       </div>

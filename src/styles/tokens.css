@@ -126,6 +126,8 @@
   --nav-fg-muted: #94a3b8;
   --nav-hover: #223650;
   --nav-active-fg: #60a5fa;
+  --topbar-bg: #1c324e;
+  --topbar-border: #264368;
   --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
   --shadow-raised: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
   --shadow-floating: 0 12px 32px -8px rgba(15, 23, 42, 0.18);
@@ -198,6 +200,8 @@
   --nav-fg: #e6edf7;
   --nav-hover: #16213a;
   --nav-active-fg: var(--color-brand-300);
+  --topbar-bg: #0d1729;
+  --topbar-border: #1a2539;
   --shadow-card: none;
   --shadow-raised: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
   --shadow-floating: 0 16px 40px -8px rgba(0, 0, 0, 0.7);
@@ -279,6 +283,8 @@
   --color-nav-fg-muted: var(--nav-fg-muted);
   --color-nav-hover: var(--nav-hover);
   --color-nav-active-fg: var(--nav-active-fg);
+  --color-topbar-bg: var(--topbar-bg);
+  --color-topbar-border: var(--topbar-border);
 
   /* Alias temporales para las clases existentes */
   --color-background: var(--bg);

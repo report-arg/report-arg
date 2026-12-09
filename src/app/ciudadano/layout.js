@@ -10,13 +10,14 @@ import AppBottomNav from "@/components/layout/AppBottomNav";
 import { CiudadanoCiudadProvider, useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 import CiudadanoCiudadPanel from "@/components/ciudadano/CiudadanoCiudadPanel";
 import { Home, Search, FileText, Map, Bell, Shield } from "lucide-react";
+import Skeleton from "@/components/ui/Skeleton";
 
 const BASE_CITIZEN_NAVIGATION = [
   { href: "/ciudadano",               label: "Inicio",         icon: Home },
   { href: "/ciudadano/explorar",      label: "Explorar",       icon: Search },
-  { href: "/ciudadano/reclamos",      label: "Mis Reclamos",   icon: FileText, requiresActiveResidence: true },
+  { href: "/ciudadano/reclamos",      label: "Mis Reclamos",   shortLabel: "Reclamos", icon: FileText, requiresActiveResidence: true },
   { href: "/ciudadano/mapa",          label: "Mapa",           icon: Map },
-  { href: "/ciudadano/notificaciones",label: "Notificaciones", icon: Bell,     requiresActiveResidence: true },
+  { href: "/ciudadano/notificaciones",label: "Notificaciones", shortLabel: "Alertas", icon: Bell,     requiresActiveResidence: true },
 ];
 
 function CiudadanoShellContent({ children }) {
@@ -109,11 +110,11 @@ function CiudadanoShellContent({ children }) {
       {bloqueandoContenido ? (
         <div className="w-full space-y-6" aria-busy="true" aria-label="Preparando tu ciudad">
           <div className="space-y-2">
-            <div className="h-7 w-48 rounded-lg bg-border-subtle/75 animate-pulse motion-reduce:animate-none" />
-            <div className="h-4 w-72 rounded-md bg-border-subtle/60 animate-pulse motion-reduce:animate-none" />
+            <Skeleton variant="text" className="h-7 w-48" />
+            <Skeleton variant="text" className="w-72 max-w-full" />
           </div>
-          <div className="h-11 w-full rounded-xl bg-surface border border-border-subtle animate-pulse motion-reduce:animate-none" />
-          <div className="h-[280px] sm:h-[320px] w-full rounded-2xl bg-surface border border-border-subtle animate-pulse motion-reduce:animate-none" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-[280px] sm:h-[320px] w-full rounded-card" />
         </div>
       ) : (
         children

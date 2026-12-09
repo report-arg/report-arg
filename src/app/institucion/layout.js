@@ -9,7 +9,7 @@ import AppNavbar from "@/components/layout/AppNavbar";
 import AppBottomNav from "@/components/layout/AppBottomNav";
 import apiClient from "@/services/apiClient";
 import { InstitucionContext } from "@/context/InstitucionContext";
-import { Home, FileText, Megaphone, Bell, Search, Map, BarChart3 } from "lucide-react";
+import { Home, FileText, Megaphone, Bell, Search, Map, BarChart3, Building2 } from "lucide-react";
 
 const STORAGE_KEY_PERFIL = "reportarg_inst_perfil";
 
@@ -20,7 +20,7 @@ const BASE_INSTITUCION_NAVIGATION = [
   { href: "/institucion/informes",      label: "Informes",       icon: BarChart3, requiresVerification: true, operation: "reclamos" },
   { href: "/institucion/comunicados",   label: "Comunicados",    icon: Megaphone, requiresVerification: true, operation: "comunicados" },
   { href: "/institucion/mapa",          label: "Mapa",           icon: Map,       requiresVerification: false },
-  { href: "/institucion/notificaciones",label: "Notificaciones", icon: Bell,      requiresVerification: false },
+  { href: "/institucion/notificaciones",label: "Notificaciones", shortLabel: "Alertas", icon: Bell, requiresVerification: false },
 ];
 
 const RUTAS_BLOQUEADAS_SIN_VERIFICAR = [
@@ -210,7 +210,7 @@ export default function InstitucionLayout({ children }) {
       navigation={navigationItems}
       subtitle="PORTAL INSTITUCIONAL"
       logoHref="/institucion"
-      footerLinks={[{ href: "/institucion/profile", label: "Mi Institución", icon: null }]}
+      footerLinks={[{ href: "/institucion/profile", label: "Mi Institución", icon: Building2 }]}
     />
   );
 
