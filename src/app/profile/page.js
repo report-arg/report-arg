@@ -8,6 +8,7 @@ import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
 import { Alert, Avatar, Button, Card, ConfirmModal, FormCardSkeleton, Input, Modal } from "@/components/ui";
 import { cerrarSesion } from "@/utils/cerrarSesion";
+import { FEATURE_FLAGS } from "@/utils/constants";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PERSON_NAME_REGEX = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]+$/;
@@ -30,9 +31,8 @@ function validarPerfil(form, esInstitucion) {
   }
   if (!EMAIL_REGEX.test(form.email)) return "Ingresá un correo electrónico válido.";
 
-  for (const [campo, etiqueta] of [["zona", "La zona o barrio"]]) {
-    if (form[campo].length < 2 || form[campo].length > 100) return `${etiqueta} debe tener entre 2 y 100 caracteres.`;
-  }
+  // La zona es opcional: solo se controla el largo si se completó.
+  if (form.zona && form.zona.length > 100) return "La zona o barrio no puede superar los 100 caracteres.";
 
   if (esInstitucion) {
     for (const [campo, etiqueta] of [["provincia", "La provincia"], ["ciudad", "La ciudad"]]) {
@@ -138,7 +138,9 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
     try {
       // El correo es la identidad de acceso: su modificación requiere un
       // flujo de verificación específico y no viaja en este formulario.
-      const { email: _email, ...datosActualizables } = formNormalizado;
+      // El administrador no tiene datos de residencia: no se envían.
+      const { email: _email, provincia, ciudad, zona, ...resto } = formNormalizado;
+      const datosActualizables = esAdmin ? resto : { ...resto, provincia, ciudad, zona };
       const res = await apiClient.patch("/auth/me/perfil", datosActualizables);
       const data = res.data;
       if (data.ok) {
@@ -218,6 +220,7 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
 
   const idFormateado = perfil ? `ARG-${String(perfil.id).padStart(5, "0")}` : "—";
   const esInstitucion = perfil?.rol === "institucion";
+  const esAdmin = perfil?.rol === "admin";
 
   const mensaje = (m) => m.text && (
     <Alert tone={m.type === "ok" ? "success" : "danger"}>
@@ -269,16 +272,18 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
                 <Input label="Email (verificado)" type="email" leftIcon={<Mail size={16} />} {...fijo("email")} />
                 {esInstitucion && <Input label="Tipo de institución" leftIcon={<Building2 size={16} />} {...campo("tipo")} />}
                 {esInstitucion && <Input label="Teléfono" type="tel" leftIcon={<Phone size={16} />} {...campo("telefono")} />}
-                <Input label={esInstitucion ? "Provincia operativa (fija)" : "Provincia de residencia (fija)"} leftIcon={<MapPin size={16} />} {...fijo("provincia")} />
-                <Input label={esInstitucion ? "Ciudad operativa (fija)" : "Ciudad de residencia (fija)"} leftIcon={<MapPin size={16} />} {...fijo("ciudad")} />
-                <Input label="Zona / barrio" leftIcon={<MapPin size={16} />} {...campo("zona")} />
+                {!esAdmin && <Input label={esInstitucion ? "Provincia operativa (fija)" : "Provincia de residencia (fija)"} leftIcon={<MapPin size={16} />} {...fijo("provincia")} />}
+                {!esAdmin && <Input label={esInstitucion ? "Ciudad operativa (fija)" : "Ciudad de residencia (fija)"} leftIcon={<MapPin size={16} />} {...fijo("ciudad")} />}
+                {!esAdmin && FEATURE_FLAGS.SHOW_ZONA_FIELD && (
+                  <Input label="Zona / barrio (opcional)" leftIcon={<MapPin size={16} />} maxLength={100} {...campo("zona")} required={false} />
+                )}
                 {esInstitucion && <Input label="Dirección" leftIcon={<MapPin size={16} />} {...campo("direccion")} />}
               </div>
-              <p className="mt-3 mb-0 text-caption text-fg-muted">
+              {!esAdmin && <p className="mt-3 mb-0 text-caption text-fg-muted">
                 {esInstitucion
                   ? "La ciudad y provincia operativa declaradas en el registro institucional no pueden modificarse libremente desde el perfil."
                   : "La ciudad y provincia de residencia declaradas en el registro no se modifican desde el perfil. Podés consultar hasta 3 ciudades adicionales de interés desde tu panel ciudadano."}
-              </p>
+              </p>}
             </div>
           </div>
 
