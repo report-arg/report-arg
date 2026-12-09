@@ -19,7 +19,7 @@ ReportARG es una plataforma de participación ciudadana con experiencias separad
 - Los componentes compartidos están en `src/components/`; las composiciones de navegación están en `src/components/layout/`.
 - Las llamadas a la API usan `src/services/apiClient.js`, que agrega `/api` a `NEXT_PUBLIC_API_URL` e incorpora el token de sesión en el cliente.
 - La autenticación usa NextAuth. Revisá `src/app/api/auth/[...nextauth]/route.js` y `src/middleware.js` antes de cambiar acceso o redirecciones.
-- La identidad visual está en `src/components/brand/`, `src/styles/brand.css` y la página interna `/identidad-visual`. Los iconos de categorías se resuelven con un fallback para códigos desconocidos.
+- Los tokens del design system están en `src/styles/tokens.css` (ver la sección "Design system"). La identidad visual (logo e iconos propios) está en `src/components/brand/` y el catálogo en la página interna `/identidad-visual`. Los iconos de categorías se resuelven con un fallback para códigos desconocidos.
 - Las decisiones de dominio y base de datos se documentan en el repositorio backend, especialmente `docs/arquitectura_y_reglas.md` y `docs/sprint4_reclamos.md`. Contrastá esas decisiones con los endpoints implementados antes de usar un dato.
  
 ## Reglas territoriales e institucionales
@@ -98,6 +98,68 @@ Si una comprobación falla por un problema previo o por falta de configuración 
 - Diferenciá carga, error y ausencia de resultados. Una petición fallida no debe mostrarse como “no hay datos”.
 - No permitas envíos duplicados mientras una operación esté en curso y conservá los datos del formulario cuando una solicitud falle.
 
+## Design system (tokens, tema y estilos)
+
+El sistema visual se define en `src/styles/tokens.css` y es la única fuente de colores, tipografía, radios, sombras y capas. Las vistas usan **clases de Tailwind sobre tokens semánticos**; nunca valores sueltos. El catálogo visual vive en `/identidad-visual` y la documentación pública en el repositorio `report-arg/reportarg-design-system`.
+
+### Reglas obligatorias
+
+- **Colores solo por token semántico.** Prohibido usar la paleta cruda de Tailwind (`text-rose-600`, `bg-emerald-50`, `border-slate-200`, `text-blue-500`…), hex (`#2D3A8C`) o `style={{ color }}` en vistas. Si no existe el token que necesitás, consultá antes de inventar uno.
+- **No escribas pares `dark:`** para colores: cada token ya tiene su valor claro y oscuro. `dark:` solo se admite para casos excepcionales que no dependan de color.
+- **Tamaño mínimo de texto: 12px.** Prohibido `text-[8px]` a `text-[11px]`. Usá la escala tipográfica.
+- **Sin estilos en línea ni CSS nuevo por pantalla.** No agregues reglas a `home.css`, `brand.css` ni crees hojas por vista; son estilos heredados en retirada.
+- **Combiná clases con `cn()`** (`src/utils/cn.js`), que conoce la escala tipográfica, las sombras, los radios y las capas propias y resuelve conflictos.
+
+### Tokens de color
+
+| Uso | Clases |
+|---|---|
+| Fondo de la app | `bg-bg` |
+| Superficies | `bg-surface` (tarjetas), `bg-surface-sunken` (zonas hundidas, inputs deshabilitados), `bg-surface-raised` (menús, modales), `bg-surface-hover`, `bg-surface-selected`, `bg-surface-official` (comunicados) |
+| Texto | `text-fg` (principal), `text-fg-secondary`, `text-fg-muted`, `text-fg-disabled`, `text-on-primary` (sobre botón primario) |
+| Bordes | `border-border` (general), `border-border-strong`, `border-border-input` (controles, contraste 3:1), `divide-divider` |
+| Marca / acción | `bg-primary`, `hover:bg-primary-hover`, `bg-primary-subtle`, `text-primary-fg` (texto y links en color de marca), `ring-focus-ring` |
+| Estados semánticos | `success`, `warning`, `danger`, `info`, cada uno con `-subtle` (fondo suave) y `-border`; `success` y `danger` también con `-solid` (fondo sólido con texto blanco). Ej.: `bg-danger-subtle text-danger border-danger-border` |
+| Navegación | `bg-nav-bg`, `text-nav-fg`, `text-nav-fg-muted`, `bg-nav-hover`, `text-nav-active-fg`, `bg-topbar-bg`, `border-topbar-border` |
+| Overlay | `bg-overlay` |
+
+- **Estados de reclamo:** nunca elijas colores a mano. Usá `getEstadoConfig()` y `CLAIM_STATUSES` de `src/utils/reclamoStatus.js` (o `ReclamoStatusBadge`), que leen `--estado-*`.
+- **Gráficos (recharts):** para tooltips usá `TOOLTIP_PROPS` de `src/components/informes/chartTheme.js`; para ejes y grillas, `var(--fg-muted)` y `var(--border)`.
+
+### Tipografía
+
+Usá la escala con nombre en lugar de `text-sm font-bold` sueltos: cada clase ya define tamaño, interlineado y peso.
+
+| Clase | Tamaño | Uso |
+|---|---|---|
+| `text-display` | 36px | Títulos de portada |
+| `text-kpi` | 28px | Cifras de indicadores |
+| `text-title` | 24px | Título de página |
+| `text-heading` / `text-heading-sm` | 18 / 16px | Títulos de sección y de tarjeta |
+| `text-body` / `text-body-sm` | 15 / 14px | Texto corrido |
+| `text-label` | 14px | Etiquetas de formularios y botones |
+| `text-caption` | 13px | Ayudas, metadatos |
+| `text-micro` / `text-xs` | 12px | Rótulos y contadores (mínimo permitido) |
+
+### Forma, elevación y capas
+
+- **Radios:** `rounded-control` (12px, inputs y botones), `rounded-card` (16px, tarjetas), `rounded-panel` (20px, modales y paneles), `rounded-full` (avatares, pills).
+- **Sombras:** `shadow-card`, `shadow-raised` (menús), `shadow-floating` (modales, toasts). No uses `shadow-xl` ni sombras arbitrarias.
+- **Capas:** `z-sticky`, `z-sidebar`, `z-dropdown`, `z-overlay`, `z-modal`, `z-toast`. No uses `z-50` ni valores arbitrarios nuevos.
+- **Animaciones de entrada:** `animate-in fade-in`, `zoom-in-95`, `slide-in-from-*`. Respetan `prefers-reduced-motion`.
+- **Controles:** alto mínimo de 40px (`Button` `md`, `Input`, `Select`); objetivos táctiles de al menos 40px en mobile.
+
+### Tema claro y oscuro
+
+- El tema lo maneja `next-themes` con la clase `.dark` en `<html>`. La app arranca en **claro**; el usuario cambia con el botón sol/luna (`ThemeToggle`) de la barra superior y la elección se guarda en el navegador.
+- Todo componente nuevo debe verse bien en ambos temas **solo usando tokens**. Comprobalo alternando el botón.
+- La landing y las pantallas de acceso (`src/app/(auth)/`) tienen paneles con colores propios y se fuerzan a claro con la clase `theme-light`. Usala solo para pantallas públicas que no estén migradas a tokens.
+
+### Layout
+
+- Las vistas de los tres roles se montan dentro de `AppShell` (`src/components/layout/`), que ya aplica `max-w-[var(--container-max)]`, márgenes, barra lateral (`AppSidebar`), barra superior (`AppNavbar`) y navegación inferior en mobile (`AppBottomNav`). No repitas contenedores, anchos máximos ni paddings de página en las vistas.
+- Para cerrar sesión usá `cerrarSesion()` de `src/utils/cerrarSesion.js`.
+
 ## Componentes UI Reutilizables (`src/components/ui/`)
 
 Toda la interfaz debe mantener consistencia visual, accesible y responsive. **Es mandatorio usar los componentes del catálogo base (`src/components/ui/`) y está terminantemente prohibido usar controles HTML nativos sin estilizar o armar modales inline ad-hoc**:
@@ -151,12 +213,42 @@ Toda la interfaz debe mantener consistencia visual, accesible y responsive. **Es
    - Visor lightbox modal para evidencias fotográficas y adjuntos sin recorte de imagen, con zoom natural y control por teclado.
 
 7. **`Select` (`src/components/ui/Select.jsx`)**:
-   - Selector desplegable accesible que sustituye los selectores rígidos nativos por menús flotantes estilizados con bordes redondeados (`rounded-2xl`), soporte para tema claro/oscuro, ícono indicador `ChevronDown` animado, navegación completa por teclado (Escape, Flechas, Enter, Espacio) y cierre por click exterior.
+   - Selector desplegable accesible que sustituye los selectores rígidos nativos por menús flotantes estilizados con bordes redondeados (`rounded-control`), soporte para tema claro/oscuro, ícono indicador `ChevronDown` animado, navegación completa por teclado (Escape, Flechas, Enter, Espacio) y cierre por click exterior.
 
 8. **`Skeleton`, `FetchingContainer` y `ErrorStateBanner` (`src/components/ui/Skeleton.jsx` y `src/components/ui/SkeletonPresets.jsx`)**:
    - **Prohibido** usar textos planos (`"Cargando..."`), `animate-pulse` ad-hoc o spinners `Loader2` reemplazando tablas, cards o pantallas completas.
    - Usá `Skeleton` o los presets de `SkeletonPresets` en la carga inicial (`loading && items.length === 0`), `<FetchingContainer isFetching={loading}>` al filtrar/paginar sin destruir los datos previos, y `<ErrorStateBanner />` para errores recuperables.
    - Consultá la guía completa de patrones, cardinalidades y `loading.js` por ruta en [docs/skeletons_y_estados_de_carga.md](docs/skeletons_y_estados_de_carga.md).
+
+9. **`Card` y `PageSection`**:
+   - `Card`: contenedor base de tarjetas (`title`, `description`, `action`, `padding` `'none' | 'sm' | 'md'`, `official` para comunicados, `interactive` para tarjetas clicables). No armes tarjetas con `div` + `rounded-2xl border shadow`.
+   - `PageSection`: encabezado de sección con `title`, `description`, `eyebrow` y `actions` (pasan abajo en mobile).
+
+10. **`KpiCard`**:
+    - Tarjeta de indicador (`label`, `value`, `helper`, `icon`, `tone` `'primary' | 'success' | 'warning' | 'danger' | 'neutral'`, `loading`).
+    - Si filtra, pasá `onSelect` y `selected`: se renderiza como botón con `aria-pressed`. Con `href`, como enlace. **Prohibido `<div onClick>`** para tarjetas clicables.
+
+11. **`Alert`**:
+    - Mensajes en línea de éxito, error, advertencia o información (`tone`, `title`, `action`). Ya define `role="alert"` o `role="status"`. Reemplaza las cajas de mensaje armadas a mano.
+
+12. **`Tabs`**:
+    - Pestañas accesibles (`idBase`, `tabs` con `value`, `label` y `count` opcional, `value`, `onChange`, `label`), con navegación por flechas. Envolvé cada panel con `getTabPanelProps(idBase, value)`. No simules pestañas con botones.
+
+13. **`FilterBar`**:
+    - Contenedor de filtros con nombre accesible, acciones extra y botón "Limpiar filtros" (`onClear`).
+
+14. **`DataTable`**:
+    - Tabla con `columns`, `rows`, `caption` accesible y estados de carga, error (`error` + `onRetry`) y vacío integrados. Para mobile pasá `renderMobileCard` y evitá el desborde horizontal. Preferila para tablas nuevas.
+
+15. **`Avatar`**:
+    - Foto o iniciales (`name`, `src`, `size` `'sm' | 'md' | 'lg'`, o un tamaño por `className`). Si la imagen falla, muestra las iniciales.
+
+16. **`Drawer`**:
+    - Panel lateral (`isOpen`, `onClose`, `title`, `side`) con cierre por Escape y por fondo. Usalo para filtros o detalles en mobile en lugar de paneles `fixed` propios.
+
+17. **`ThemeToggle` y `Toaster`**:
+    - `ThemeToggle`: botón sol/luna; ya está en `AppNavbar`, no lo dupliques.
+    - `Toaster`: ya está montado en `src/app/layout.js` y sigue el tema. Para avisos usá `toast` de `sonner`.
 
 ## Convención oficial de nomenclatura
 
