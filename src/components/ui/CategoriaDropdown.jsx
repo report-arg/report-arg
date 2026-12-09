@@ -84,7 +84,7 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
         aria-expanded={isOpen}
         className={`w-full h-9 flex items-center justify-between gap-2.5 bg-surface border text-xs px-3.5 rounded-xl transition-all cursor-pointer shadow-xs focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed ${
           error
-            ? "border-rose-400 bg-rose-50/20 text-rose-900 focus:ring-2 focus:ring-rose-500/20"
+            ? "border-danger bg-danger-subtle/40 text-fg focus:ring-2 focus:ring-danger/20"
             : isOpen
             ? "border-primary ring-2 ring-primary/20 text-text-primary"
             : "border-border-subtle hover:border-border-strong text-text-secondary"
@@ -122,7 +122,7 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
         <div
           role="listbox"
           aria-label="Lista de categorías"
-          className={`absolute top-full mt-1.5 bg-surface rounded-xl shadow-lg border border-border-subtle z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100 ${
+          className={`absolute top-full mt-1.5 bg-surface-raised rounded-control shadow-floating border border-border z-dropdown overflow-hidden animate-in fade-in zoom-in-95 duration-100 ${
             menuClassName || "left-0 w-full"
           }`}
         >

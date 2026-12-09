@@ -167,10 +167,10 @@ export default function Combobox({
         <label
           id={`${comboboxId}-label`}
           htmlFor={comboboxId}
-          className="block text-xs font-semibold text-text-primary mb-1.5"
+          className="block text-label text-fg mb-1.5"
         >
           {label}
-          {required && <span className="text-rose-500 ml-1">*</span>}
+          {required && <span className="text-danger ml-1">*</span>}
         </label>
       )}
 
@@ -187,14 +187,14 @@ export default function Combobox({
         aria-invalid={Boolean(error)}
         disabled={disabled}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`w-full min-h-10 rounded-xl border bg-surface px-3 py-2 text-xs sm:text-sm text-left transition-all flex items-center justify-between gap-2 shadow-2xs select-none ${
+        className={`w-full min-h-10 rounded-control border bg-surface px-3 py-2 text-body-sm text-left transition-all flex items-center justify-between gap-2 shadow-2xs select-none ${
           disabled
             ? "border-border-subtle/50 text-text-muted/60 bg-surface-subtle/50 cursor-not-allowed"
             : isOpen
             ? "border-primary ring-2 ring-primary/20 text-text-primary cursor-pointer"
             : error
-            ? "border-rose-400 text-text-primary cursor-pointer focus-visible:outline-none focus-visible:border-rose-500 focus-visible:ring-2 focus-visible:ring-rose-500/20"
-            : "border-border-subtle text-text-primary hover:border-border-strong cursor-pointer focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+            ? "border-danger text-text-primary cursor-pointer focus-visible:outline-none focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/20"
+            : "border-border-input text-text-primary hover:border-fg-muted cursor-pointer focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
         } ${className}`}
       >
         <span className="truncate flex items-center gap-2">
@@ -230,7 +230,7 @@ export default function Combobox({
           id={listboxId}
           role="listbox"
           aria-labelledby={label ? `${comboboxId}-label` : undefined}
-          className="absolute left-0 right-0 top-full mt-1.5 rounded-2xl border border-border-subtle bg-surface p-2 shadow-xl z-50 animate-in fade-in-0 zoom-in-95 duration-100 flex flex-col gap-1.5"
+          className="absolute left-0 right-0 top-full mt-1.5 rounded-card border border-border bg-surface-raised p-2 shadow-floating z-dropdown animate-in fade-in-0 zoom-in-95 duration-100 flex flex-col gap-1.5"
           style={{ minWidth: "260px" }}
         >
           {/* Input de Búsqueda Integrado */}
@@ -282,9 +282,9 @@ export default function Combobox({
                     aria-selected={isSelected}
                     onClick={() => handleSelect(opt)}
                     onMouseEnter={() => setHighlightedIndex(idx)}
-                    className={`px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors flex items-center justify-between gap-2 select-none ${
+                    className={`px-3 py-2 rounded-sm text-body-sm font-medium cursor-pointer transition-colors flex items-center justify-between gap-2 select-none ${
                       isSelected
-                        ? "bg-primary-subtle text-primary font-semibold"
+                        ? "bg-primary-subtle text-primary-fg font-semibold"
                         : isHighlighted
                         ? "bg-surface-subtle text-text-primary"
                         : "text-text-secondary hover:text-text-primary hover:bg-surface-subtle/60"
@@ -315,14 +315,14 @@ export default function Combobox({
       {reserveErrorSpace ? (
         <div className="min-h-[18px] mt-1">
           {error && (
-            <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 leading-tight">
+            <p className="text-caption text-danger flex items-center gap-1 leading-tight">
               <AlertCircle size={12} className="shrink-0" />
               <span>{error}</span>
             </p>
           )}
         </div>
       ) : error ? (
-        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1 mt-1.5">
+        <p className="text-caption text-danger flex items-center gap-1 mt-1.5">
           <AlertCircle size={12} className="shrink-0" />
           <span>{error}</span>
         </p>

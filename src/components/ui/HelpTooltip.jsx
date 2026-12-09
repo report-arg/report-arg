@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { HelpCircle } from "lucide-react";
 
 /**
@@ -15,6 +15,7 @@ export default function HelpTooltip({
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
+  const tooltipId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -60,15 +61,18 @@ export default function HelpTooltip({
         }}
         aria-label={ariaLabel}
         aria-expanded={open}
-        className="inline-flex items-center justify-center w-5 h-5 rounded-full text-text-muted hover:text-primary hover:bg-primary-subtle/70 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary transition-colors cursor-pointer"
+        aria-controls={open ? tooltipId : undefined}
+        aria-describedby={open ? tooltipId : undefined}
+        className="inline-flex items-center justify-center w-6 h-6 rounded-full text-fg-muted hover:text-primary-fg hover:bg-primary-subtle focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring transition-colors cursor-pointer"
       >
         <HelpCircle size={14} />
       </button>
 
       {open && (
         <div
+          id={tooltipId}
           role="tooltip"
-          className={`absolute top-full mt-1.5 z-50 w-64 max-w-[calc(100vw-3rem)] p-3 rounded-xl bg-surface border border-border-strong shadow-lg text-[11px] font-normal text-text-secondary leading-relaxed text-left ${alignClasses}`}
+          className={`absolute top-full mt-1.5 z-50 w-64 max-w-[calc(100vw-3rem)] p-3 rounded-control bg-surface-raised border border-border-strong shadow-floating text-caption font-normal text-fg-secondary text-left ${alignClasses}`}
         >
           {content}
         </div>

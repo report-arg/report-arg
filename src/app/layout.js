@@ -2,7 +2,7 @@ import { Manrope } from "next/font/google";
 import AuthProvider from "@/components/providers/AuthProvider";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import { NotificationProvider } from "@/context/NotificationContext";
-import { Toaster } from "sonner";
+import Toaster from "@/components/ui/Toaster";
 import { FEATURE_FLAGS } from "@/utils/constants";
 import "./globals.css";
 
@@ -43,7 +43,7 @@ export default function RootLayout({ children }) {
           <AuthProvider>
             <NotificationProvider>
               {children}
-              <Toaster position="top-right" richColors />
+              <Toaster />
             </NotificationProvider>
           </AuthProvider>
         </ThemeProvider>

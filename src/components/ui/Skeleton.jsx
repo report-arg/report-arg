@@ -3,10 +3,10 @@
 import React from "react";
 
 const VARIANT_CLASSES = {
-  text: "h-4 rounded-md",
+  text: "h-4 rounded-sm",
   circular: "rounded-full",
   rectangular: "rounded-none",
-  rounded: "rounded-xl",
+  rounded: "rounded-control",
 };
 
 /**
@@ -31,7 +31,7 @@ export function Skeleton({
     <div
       aria-hidden="true"
       style={Object.keys(inlineStyle).length > 0 ? inlineStyle : undefined}
-      className={`bg-border-subtle/75 dark:bg-surface-elevated/80 animate-pulse motion-reduce:animate-none ${variantCls} ${className}`}
+      className={`bg-border/75 animate-pulse motion-reduce:animate-none ${variantCls} ${className}`}
       {...props}
     />
   );

@@ -2,14 +2,11 @@
 
 import React, { useState, useRef, useEffect, forwardRef } from "react";
 import { ChevronDown, Check } from "lucide-react";
+import { CLAIM_STATUSES, getEstadoConfig } from "@/utils/reclamoStatus";
 
 const DEFAULT_STATUS_OPTIONS = [
-  { value: "Todos", label: "Todos los estados", dotColor: "bg-slate-400" },
-  { value: "Pendiente", label: "Pendiente", dotColor: "bg-amber-500" },
-  { value: "En revisión", label: "En revisión", dotColor: "bg-sky-500" },
-  { value: "En proceso", label: "En proceso", dotColor: "bg-indigo-500" },
-  { value: "Resuelto", label: "Resuelto", dotColor: "bg-emerald-500" },
-  { value: "Cancelado", label: "Cancelado", dotColor: "bg-rose-500" },
+  { value: "Todos", label: "Todos los estados", dot: "var(--fg-disabled)" },
+  ...CLAIM_STATUSES.map((estado) => ({ value: estado, label: estado, dot: getEstadoConfig(estado).solid })),
 ];
 
 /**
@@ -64,8 +61,8 @@ const StatusDropdown = forwardRef(function StatusDropdown(
         } ${triggerClassName}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          {selectedOption.dotColor && value !== "Todos" && (
-            <span className={`w-2 h-2 rounded-full shrink-0 ${selectedOption.dotColor}`} />
+          {(selectedOption.dot || selectedOption.dotColor) && value !== "Todos" && (
+            <span className={`w-2 h-2 rounded-full shrink-0 ${selectedOption.dotColor || ""}`} style={{ backgroundColor: selectedOption.dot }} />
           )}
           <span className="font-semibold text-text-primary truncate">
             {selectedOption.label || placeholder}
@@ -85,7 +82,7 @@ const StatusDropdown = forwardRef(function StatusDropdown(
         <div
           role="listbox"
           aria-label="Lista de estados"
-          className={`absolute top-full mt-1.5 bg-surface rounded-xl shadow-lg border border-border-subtle z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100 ${
+          className={`absolute top-full mt-1.5 bg-surface-raised rounded-control shadow-floating border border-border z-dropdown overflow-hidden animate-in fade-in zoom-in-95 duration-100 ${
             menuClassName || "right-0 w-[200px]"
           }`}
         >
@@ -110,8 +107,8 @@ const StatusDropdown = forwardRef(function StatusDropdown(
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    {opt.dotColor && (
-                      <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dotColor}`} />
+                    {(opt.dot || opt.dotColor) && (
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${opt.dotColor || ""}`} style={{ backgroundColor: opt.dot }} />
                     )}
                     <span className="truncate">{opt.label}</span>
                   </div>

@@ -82,7 +82,7 @@ const SortDropdown = forwardRef(function SortDropdown(
         <div
           role="listbox"
           aria-label="Opciones de ordenamiento"
-          className={`absolute top-full mt-1.5 bg-surface rounded-xl shadow-lg border border-border-subtle z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100 ${
+          className={`absolute top-full mt-1.5 bg-surface-raised rounded-control shadow-floating border border-border z-dropdown overflow-hidden animate-in fade-in zoom-in-95 duration-100 ${
             menuClassName || "right-0 w-[220px]"
           }`}
         >

@@ -2,10 +2,11 @@
 
 import React from "react";
 import { PinReportArg, ReportProblemIcon } from "@/components/brand/icons";
+import Button from "./Button";
 
 /**
- * Componente modular para estados vacíos en la experiencia Ciudadano.
- * Respeta la Identidad Visual de ReportARG.
+ * Estado vacío de una sección. Solo para "no hay datos": un error de API
+ * se muestra con ErrorStateBanner, nunca con este componente.
  */
 export default function EmptyState({
   title = "Por acá está todo tranquilo",
@@ -17,28 +18,16 @@ export default function EmptyState({
   const isReportar = actionLabel?.toLowerCase().includes("reportar");
 
   return (
-    <div className="flex flex-col items-center justify-center p-8 my-4 text-center rounded-2xl bg-surface border border-border-subtle shadow-xs">
-      <div className="w-12 h-12 mb-3 rounded-full bg-primary-subtle text-primary flex items-center justify-center">
+    <div className="flex flex-col items-center justify-center p-8 my-4 text-center rounded-card bg-surface border border-border shadow-card">
+      <div className="w-12 h-12 mb-3 rounded-full bg-primary-subtle text-primary-fg flex items-center justify-center">
         <CustomIcon size={24} />
       </div>
-      <h4 className="text-base font-bold text-text-primary mb-1">
-        {title}
-      </h4>
-      <p className="text-xs text-text-muted max-w-sm mb-4 leading-relaxed">
-        {description}
-      </p>
+      <h4 className="text-heading-sm text-fg mb-1">{title}</h4>
+      <p className="text-body-sm text-fg-muted max-w-sm mb-4">{description}</p>
       {actionLabel && onAction && (
-        <button
-          onClick={onAction}
-          className={
-            isReportar
-              ? "btn-primary-report inline-flex cursor-pointer"
-              : "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-primary-hover rounded-lg transition-colors cursor-pointer shadow-xs"
-          }
-        >
-          {isReportar && <ReportProblemIcon size={16} />}
-          <span>{actionLabel}</span>
-        </button>
+        <Button onClick={onAction} leftIcon={isReportar ? <ReportProblemIcon size={16} /> : undefined}>
+          {actionLabel}
+        </Button>
       )}
     </div>
   );

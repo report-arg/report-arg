@@ -1,16 +1,28 @@
-export const ESTADO_LABELS = {
-  "Pendiente":   { label: "Pendiente",   cls: "pendiente",   bg: "#f1f5f9", text: "#334155", border: "#cbd5e1" },
-  "En revisión": { label: "En revisión", cls: "en_proceso",  bg: "#e0e7ff", text: "#3730a3", border: "#a5b4fc" },
-  "En proceso":  { label: "En proceso",  cls: "en_proceso",  bg: "#fef3c7", text: "#92400e", border: "#fde68a" },
-  "Resuelto":    { label: "Resuelto",    cls: "resuelto",    bg: "#dcfce7", text: "#166534", border: "#86efac" },
-  "Cancelado":   { label: "Cancelado",   cls: "rechazado",   bg: "#fee2e2", text: "#991b1b", border: "#fca5a5" },
+// Fuente única de los colores de estado de reclamo.
+// bg/text/border leen los tokens --estado-* (cambian con el tema);
+// solid es el color fijo para marcadores de mapa y gráficos.
+const estado = (label, cls, token, solid) => ({
+  label,
+  cls,
+  token,
+  bg: `var(--estado-${token}-bg)`,
+  text: `var(--estado-${token}-fg)`,
+  border: `color-mix(in srgb, var(--estado-${token}-fg) 30%, transparent)`,
+  solid,
+});
 
+export const ESTADO_LABELS = {
+  "Pendiente": estado("Pendiente", "pendiente", "pendiente", "#64748b"),
+  "En revisión": estado("En revisión", "en_proceso", "revision", "#6366f1"),
+  "En proceso": estado("En proceso", "en_proceso", "proceso", "#d97706"),
+  "Resuelto": estado("Resuelto", "resuelto", "resuelto", "#16a34a"),
+  "Cancelado": estado("Cancelado", "rechazado", "cancelado", "#dc2626"),
 };
 
 export const CLAIM_STATUSES = Object.keys(ESTADO_LABELS);
 
 export const PASOS_PROGRESO = ["Pendiente", "En revisión", "En proceso", "Resuelto"];
 
-export function getEstadoConfig(estado) {
-  return ESTADO_LABELS[estado] || { label: estado || "Pendiente", cls: "pendiente", bg: "#f1f5f9", text: "#334155", border: "#cbd5e1" };
+export function getEstadoConfig(nombre) {
+  return ESTADO_LABELS[nombre] || { ...ESTADO_LABELS.Pendiente, label: nombre || "Pendiente" };
 }

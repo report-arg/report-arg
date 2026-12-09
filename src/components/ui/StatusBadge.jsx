@@ -1,36 +1,26 @@
 "use client";
 
-import { getEstadoConfig } from "@/utils/reclamoStatus";
+import { ESTADO_LABELS } from "@/utils/reclamoStatus";
 import Badge from "./Badge";
 
-const STATUS_VARIANTS = {
-  // Reclamos
-  "Pendiente": { variant: "neutral", dot: "bg-slate-500" },
-  "En revisión": { variant: "primary", dot: "bg-primary" },
-  "En proceso": { variant: "warning", dot: "bg-amber-500" },
-  "Resuelto": { variant: "success", dot: "bg-emerald-500" },
-  "Cancelado": { variant: "danger", dot: "bg-rose-500" },
-
-  // Comunicados / Contenido
-  "Publicado": { variant: "success", dot: "bg-emerald-500" },
-  "Borrador": { variant: "neutral", dot: "bg-slate-400" },
-  "Archivado": { variant: "outline", dot: "bg-slate-400" },
-
-  // Usuarios / Cuentas
-  "Activo": { variant: "success", dot: "bg-emerald-500" },
-  "Inactivo": { variant: "danger", dot: "bg-rose-500" },
+// Estados que no son de reclamo (comunicados y cuentas)
+const OTHER_VARIANTS = {
+  "Publicado": "success",
+  "Borrador": "neutral",
+  "Archivado": "outline",
+  "Activo": "success",
+  "Inactivo": "danger",
 };
 
 /**
- * Badge de estado general reutilizable para ReportARG.
- * Soporta estados de reclamos, comunicados y usuarios, con indicador de punto (dot).
+ * Badge de estado con punto indicador. Los estados de reclamo usan los tokens
+ * --estado-* (misma fuente que el mapa y el dashboard); el resto, variantes de Badge.
  *
  * @param {Object} props
- * @param {string} props.status - Nombre del estado ('Pendiente', 'Resuelto', 'Activo', etc.)
- * @param {string} [props.label] - Texto opcional a mostrar si difiere del status
- * @param {boolean} [props.showDot=true] - Mostrar punto indicador de color
+ * @param {string} props.status - 'Pendiente', 'Resuelto', 'Activo', etc.
+ * @param {string} [props.label] - Texto a mostrar si difiere del estado
+ * @param {boolean} [props.showDot=true]
  * @param {'sm'|'md'|'lg'} [props.size='sm']
- * @param {string} [props.className]
  */
 export default function StatusBadge({
   status,
@@ -39,32 +29,24 @@ export default function StatusBadge({
   showDot = true,
   size = "sm",
   className = "",
+  style,
   ...rest
 }) {
   const normalized = status || estado || "Pendiente";
-  const statusInfo = STATUS_VARIANTS[normalized] || {
-    variant: "neutral",
-    dot: "bg-slate-500",
-  };
-
-  const displayText = label || normalized;
+  const reclamo = ESTADO_LABELS[normalized];
 
   return (
     <Badge
-      variant={statusInfo.variant}
+      variant={reclamo ? "default" : OTHER_VARIANTS[normalized] || "neutral"}
       size={size}
-      className={`font-semibold ${className}`}
+      className={className}
+      style={reclamo ? { backgroundColor: reclamo.bg, color: reclamo.text, borderColor: reclamo.border, ...style } : style}
       icon={
-        showDot ? (
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${statusInfo.dot} shrink-0`}
-            aria-hidden="true"
-          />
-        ) : undefined
+        showDot ? <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" aria-hidden="true" /> : undefined
       }
       {...rest}
     >
-      {displayText}
+      {label || normalized}
     </Badge>
   );
 }

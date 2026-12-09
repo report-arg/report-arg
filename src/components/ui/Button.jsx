@@ -3,6 +3,26 @@
 import React, { forwardRef } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/utils/cn";
+
+// Alturas: sm 32px, md 40px, lg 44px (tokens --control-*).
+const SIZE_CLASSES = {
+  sm: "min-h-8 px-3 py-1 text-caption gap-1.5 rounded-sm",
+  md: "min-h-10 px-4 py-2 text-label gap-2",
+  lg: "min-h-11 px-5 py-2.5 text-label gap-2.5 font-bold",
+  icon: "size-10 text-fg-muted hover:text-fg",
+};
+
+const VARIANT_CLASSES = {
+  primary: "bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active shadow-card",
+  secondary: "bg-surface text-fg border border-border hover:bg-surface-hover hover:border-border-strong",
+  outline: "bg-transparent text-fg border border-border-strong hover:bg-surface-hover",
+  ghost: "bg-transparent text-fg-secondary hover:text-fg hover:bg-surface-hover",
+  danger: "bg-danger-solid text-white hover:brightness-110 active:brightness-95 shadow-card",
+  "danger-soft": "bg-danger-subtle text-danger border border-danger-border hover:brightness-95 dark:hover:brightness-125",
+  success: "bg-success-solid text-white hover:brightness-110 active:brightness-95 shadow-card",
+  "success-soft": "bg-success-subtle text-success border border-success-border hover:brightness-95 dark:hover:brightness-125",
+};
 
 /**
  * Componente Button reutilizable de ReportARG.
@@ -41,50 +61,18 @@ const Button = forwardRef(function Button(
   },
   ref
 ) {
-  const baseClasses =
-    "inline-flex items-center justify-center font-semibold select-none transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0";
-
-  const sizeClasses = {
-    sm: "text-xs px-3 py-1.5 rounded-lg gap-1.5",
-    md: "text-xs px-4 py-2 rounded-xl gap-2",
-    lg: "text-sm px-5 py-2.5 rounded-xl gap-2.5 font-bold",
-    icon: "p-2 rounded-xl text-text-muted hover:text-text-primary",
-  }[size] || "text-xs px-4 py-2 rounded-xl gap-2";
-
-  const variantClasses = {
-    // 1. Primary Solid Brand Blue
-    primary:
-      "bg-primary hover:bg-[var(--color-primary-hover,#0046b3)] active:bg-[#00358A] text-white shadow-2xs hover:shadow-xs",
-    // 2. Secondary Soft Neutral
-    secondary:
-      "bg-surface-subtle text-text-primary border border-border-subtle hover:bg-surface-elevated hover:border-border-strong active:bg-surface-subtle/80 shadow-2xs",
-    // 3. Outline
-    outline:
-      "bg-transparent text-text-primary border border-border-strong hover:bg-surface-subtle active:bg-surface-subtle/80",
-    // 4. Ghost / Tertiary
-    ghost:
-      "bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-subtle active:bg-surface-subtle/80",
-    // 5. Danger Solid
-    danger:
-      "bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white shadow-2xs hover:shadow-xs",
-    // 6. Danger Soft
-    "danger-soft":
-      "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60",
-    // 7. Success Solid
-    success:
-      "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-2xs hover:shadow-xs",
-    // 8. Success Soft
-    "success-soft":
-      "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60",
-  }[variant] || "bg-primary text-white";
-
-  const widthClass = fullWidth ? "w-full" : "";
-  const combinedClasses = `${baseClasses} ${sizeClasses} ${variantClasses} ${widthClass} ${className}`;
+  const combinedClasses = cn(
+    "inline-flex items-center justify-center font-semibold select-none transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0 rounded-control",
+    SIZE_CLASSES[size] || SIZE_CLASSES.md,
+    VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
+    fullWidth && "w-full",
+    className
+  );
 
   const content = (
     <>
       {loading ? (
-        <Loader2 size={size === "sm" ? 13 : 15} className="animate-spin shrink-0" />
+        <Loader2 size={size === "sm" ? 14 : 16} className="animate-spin shrink-0" aria-hidden="true" />
       ) : (
         leftIcon && <span className="shrink-0 flex items-center">{leftIcon}</span>
       )}
@@ -111,6 +99,7 @@ const Button = forwardRef(function Button(
       ref={ref}
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={combinedClasses}
       {...rest}
     >

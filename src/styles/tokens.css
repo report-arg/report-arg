@@ -332,6 +332,8 @@
 @utility zoom-in-* { --ra-enter-scale: calc(--value(integer) / 100); }
 @utility slide-in-from-top-* { --ra-enter-y: calc(var(--spacing) * --value(integer) * -1); }
 @utility slide-in-from-bottom-* { --ra-enter-y: calc(var(--spacing) * --value(integer)); }
+@utility slide-in-from-left { --ra-enter-x: -100%; }
+@utility slide-in-from-right { --ra-enter-x: 100%; }
 
 /* Barra de progreso indeterminada (FetchingBar) */
 @keyframes ra-indeterminate {

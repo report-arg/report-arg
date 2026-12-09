@@ -1,7 +1,8 @@
 "use client";
 
-import { Loader2, AlertTriangle, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 import Modal from "./Modal";
+import Button from "./Button";
 
 /**
  * Modal de confirmación y acciones unificado para toda la aplicación ReportARG.
@@ -41,31 +42,11 @@ export default function ConfirmModal({
   children,
 }) {
   const variantConfig = {
-    primary: {
-      btnClass: "bg-primary hover:bg-[var(--color-primary-hover,#0046b3)] text-white",
-      iconBg: "bg-primary-subtle text-primary",
-      defaultIcon: <RefreshCw size={20} className={loading ? "animate-spin" : ""} />,
-    },
-    danger: {
-      btnClass: "bg-rose-600 hover:bg-rose-700 text-white",
-      iconBg: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400",
-      defaultIcon: <XCircle size={20} />,
-    },
-    success: {
-      btnClass: "bg-emerald-600 hover:bg-emerald-700 text-white",
-      iconBg: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400",
-      defaultIcon: <CheckCircle2 size={20} />,
-    },
-    warning: {
-      btnClass: "bg-amber-600 hover:bg-amber-700 text-white",
-      iconBg: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400",
-      defaultIcon: <AlertTriangle size={20} />,
-    },
-  }[variant] || {
-    btnClass: "bg-primary hover:bg-[var(--color-primary-hover,#0046b3)] text-white",
-    iconBg: "bg-primary-subtle text-primary",
-    defaultIcon: <RefreshCw size={20} />,
-  };
+    primary: { button: "primary", iconBg: "bg-primary-subtle text-primary-fg", defaultIcon: <RefreshCw size={20} /> },
+    danger: { button: "danger", iconBg: "bg-danger-subtle text-danger", defaultIcon: <XCircle size={20} /> },
+    success: { button: "success", iconBg: "bg-success-subtle text-success", defaultIcon: <CheckCircle2 size={20} /> },
+    warning: { button: "primary", iconBg: "bg-warning-subtle text-warning", defaultIcon: <AlertTriangle size={20} /> },
+  }[variant] || { button: "primary", iconBg: "bg-primary-subtle text-primary-fg", defaultIcon: <RefreshCw size={20} /> };
 
   const handleConfirm = (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -92,30 +73,13 @@ export default function ConfirmModal({
         {children && <div className="space-y-3 pt-1">{children}</div>}
 
         {/* Barra de acciones estandarizada */}
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border-subtle mt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            className="px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-subtle rounded-xl cursor-pointer transition-colors border border-transparent hover:border-border-subtle disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 border-t border-border mt-4">
+          <Button variant="ghost" onClick={onClose} disabled={loading}>
             {cancelText}
-          </button>
-
-          <button
-            type="submit"
-            disabled={loading || confirmDisabled}
-            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed ${variantConfig.btnClass}`}
-          >
-            {loading ? (
-              <>
-                <Loader2 size={13} className="animate-spin shrink-0" />
-                <span>{loadingText || "Procesando..."}</span>
-              </>
-            ) : (
-              <span>{confirmText}</span>
-            )}
-          </button>
+          </Button>
+          <Button type="submit" variant={variantConfig.button} loading={loading} loadingText={loadingText || "Procesando..."} disabled={confirmDisabled}>
+            {confirmText}
+          </Button>
         </div>
       </form>
     </Modal>

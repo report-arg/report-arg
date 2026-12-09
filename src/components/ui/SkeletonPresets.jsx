@@ -18,7 +18,7 @@ export function KpiGridSkeleton({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="p-4 sm:p-5 rounded-2xl bg-surface border border-border-subtle shadow-xs space-y-3"
+          className="p-4 sm:p-5 rounded-card bg-surface border border-border shadow-card space-y-3"
         >
           <div className="flex items-center justify-between gap-2">
             <Skeleton variant="text" className="h-3.5 w-24" />
@@ -41,7 +41,7 @@ export function ReclamoCardSkeleton({ count = 3, className = "space-y-3" }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs space-y-3"
+          className="p-4 rounded-card bg-surface border border-border shadow-card space-y-3"
         >
           <div className="flex items-start justify-between gap-3">
             <Skeleton variant="text" className="h-5 w-2/3" />
@@ -68,7 +68,7 @@ export function FeedCardSkeleton({ count = 3, withMedia = false, className = "sp
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="p-4 sm:p-5 rounded-2xl bg-surface border border-border-subtle shadow-xs space-y-3"
+          className="p-4 sm:p-5 rounded-card bg-surface border border-border shadow-card space-y-3"
         >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -324,27 +324,17 @@ export function ErrorStateBanner({
   return (
     <div
       role="alert"
-      className={`p-4 sm:p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${className}`}
+      className={`p-4 sm:p-5 rounded-card bg-danger-subtle border border-danger-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${className}`}
     >
       <div className="flex items-start gap-3">
-        <AlertCircle size={18} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+        <AlertCircle size={18} className="text-danger shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <p className="text-xs sm:text-sm font-bold text-rose-900 dark:text-rose-200 m-0">
-            {title}
-          </p>
-          <p className="text-xs text-rose-700 dark:text-rose-300 mt-0.5 m-0">
-            {message}
-          </p>
+          <p className="text-label text-fg m-0">{title}</p>
+          <p className="text-body-sm text-fg-secondary mt-0.5 m-0">{message}</p>
         </div>
       </div>
       {typeof onRetry === "function" && (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onRetry}
-          leftIcon={<RefreshCw size={13} />}
-          className="shrink-0 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 hover:bg-rose-100/70 dark:hover:bg-rose-900/40"
-        >
+        <Button variant="secondary" size="sm" onClick={onRetry} leftIcon={<RefreshCw size={14} />} className="shrink-0">
           Reintentar
         </Button>
       )}

@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { getEstadoConfig } from "@/utils/reclamoStatus";
 
 const STATUS_CONFIG = [
-  { key: "pendientes", label: "Pendiente", filterParam: "Pendiente", color: "#f59e0b", bgClass: "bg-amber-500", textClass: "text-amber-700 dark:text-amber-400" },
-  { key: "enRevision", label: "En revisión", filterParam: "En revisión", color: "#6366f1", bgClass: "bg-indigo-500", textClass: "text-indigo-700 dark:text-indigo-400" },
-  { key: "enProceso", label: "En proceso", filterParam: "En proceso", color: "#0ea5e9", bgClass: "bg-sky-500", textClass: "text-sky-700 dark:text-sky-400" },
-  { key: "resueltos", label: "Resuelto", filterParam: "Resuelto", color: "#10b981", bgClass: "bg-emerald-500", textClass: "text-emerald-700 dark:text-emerald-400" },
-  { key: "cancelados", label: "Cancelado", filterParam: "Cancelado", color: "#ef4444", bgClass: "bg-rose-500", textClass: "text-rose-700 dark:text-rose-400" },
-];
+  { key: "pendientes", label: "Pendiente" },
+  { key: "enRevision", label: "En revisión" },
+  { key: "enProceso", label: "En proceso" },
+  { key: "resueltos", label: "Resuelto" },
+  { key: "cancelados", label: "Cancelado" },
+].map((cfg) => ({ ...cfg, filterParam: cfg.label, color: getEstadoConfig(cfg.label).solid }));
 
 export default function DashboardStatusDistribution({
   statsReclamos = {},

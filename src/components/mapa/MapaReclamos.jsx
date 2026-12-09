@@ -13,24 +13,14 @@ L.Icon.Default.mergeOptions({
   shadowUrl:     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
-const ESTADO_COLOR = {
-  "Pendiente":   "#64748b",
-  "En revisión": "#6366f1",
-  "En proceso":  "#d97706",
-  "Resuelto":    "#16a34a",
-  "Cancelado":   "#dc2626",
-  // Compatibilidad legacy
-  recibido:   "#64748b",
-  en_proceso: "#d97706",
-  resuelto:   "#16a34a",
-  rechazado:  "#dc2626",
-};
+// Nombres legacy que todavía puede devolver la API
+const ESTADO_LEGACY = { recibido: "Pendiente", en_proceso: "En proceso", resuelto: "Resuelto", rechazado: "Cancelado" };
 
 const iconCache = new Map();
 let mapInstanceCounter = 0;
 
 function colorIcon(estado) {
-  const color = ESTADO_COLOR[estado] || "#2563eb";
+  const color = getEstadoConfig(ESTADO_LEGACY[estado] || estado).solid;
   if (iconCache.has(color)) return iconCache.get(color);
 
   const svg = encodeURIComponent(`

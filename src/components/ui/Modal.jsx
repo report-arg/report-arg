@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { cn } from "@/utils/cn";
 
 /**
  * Modal base accesible y reutilizable para toda la aplicación ReportARG.
@@ -28,7 +29,7 @@ export default function Modal({
   title,
   description,
   icon,
-  iconBgClass = "bg-primary-subtle text-primary",
+  iconBgClass = "bg-primary-subtle text-primary-fg",
   maxWidth = "md",
   showCloseButton = true,
   closeOnBackdrop = true,
@@ -37,6 +38,8 @@ export default function Modal({
   className = "",
 }) {
   const dialogRef = useRef(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   // Cierre con Escape y bloqueo de scroll en el body
   useEffect(() => {
@@ -51,10 +54,15 @@ export default function Modal({
     document.addEventListener("keydown", handleKeyDown);
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    const focusWasOutside = !dialog?.contains(previousFocus);
+    if (focusWasOutside) dialog?.focus();
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
+      if (focusWasOutside) previousFocus?.focus?.();
     };
   }, [isOpen, closeOnEscape, onClose]);
 
@@ -69,14 +77,21 @@ export default function Modal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[1100] flex items-center justify-center p-4 bg-overlay backdrop-blur-xs animate-in fade-in duration-150"
       onClick={closeOnBackdrop ? () => onClose?.() : undefined}
-      role="dialog"
-      aria-modal="true"
     >
       <div
         ref={dialogRef}
-        className={`relative w-full ${maxWidthClasses} bg-surface rounded-2xl p-5 sm:p-6 shadow-2xl border border-border-subtle animate-in zoom-in-95 duration-150 text-text-primary ${className}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
+        className={cn(
+          "relative w-full max-h-[90vh] overflow-y-auto bg-surface-raised rounded-panel p-5 sm:p-6 shadow-floating border border-border animate-in zoom-in-95 duration-150 text-fg focus:outline-hidden",
+          maxWidthClasses,
+          className
+        )}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Botón de cerrar 'X' */}
@@ -84,8 +99,8 @@ export default function Modal({
           <button
             type="button"
             onClick={() => onClose?.()}
-            className="absolute top-4 right-4 p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
-            aria-label="Cerrar modal"
+            className="absolute top-4 right-4 p-1.5 rounded-sm text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+            aria-label="Cerrar"
           >
             <X size={18} />
           </button>
@@ -100,19 +115,19 @@ export default function Modal({
           >
             {icon && (
               <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBgClass}`}
+                className={cn("w-10 h-10 rounded-control flex items-center justify-center shrink-0", iconBgClass)}
               >
                 {icon}
               </div>
             )}
             <div className="min-w-0 flex-1 pr-6">
               {title && (
-                <h3 className="text-base font-bold text-text-primary leading-snug m-0">
+                <h2 id={titleId} className="text-heading text-fg m-0">
                   {title}
-                </h3>
+                </h2>
               )}
               {description && (
-                <p className="text-xs text-text-muted mt-0.5 mb-0 leading-relaxed">
+                <p id={descriptionId} className="text-body-sm text-fg-muted mt-1 mb-0">
                   {description}
                 </p>
               )}
@@ -121,7 +136,7 @@ export default function Modal({
         )}
 
         {/* Cuerpo del modal */}
-        <div className="text-sm text-text-secondary">{children}</div>
+        <div className="text-body-sm text-fg-secondary">{children}</div>
       </div>
     </div>
   );
