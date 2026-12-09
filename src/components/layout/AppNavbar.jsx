@@ -11,7 +11,6 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { cerrarSesion } from "@/utils/cerrarSesion";
-import { FEATURE_FLAGS } from "@/utils/constants";
 
 const MENU_ITEM = "w-full flex items-center gap-2.5 min-h-10 px-3 rounded-sm text-body-sm text-fg-secondary hover:bg-surface-hover hover:text-fg cursor-pointer text-left";
 const LOCATION = "items-center gap-1.5 min-h-8 max-w-[170px] sm:max-w-none px-3 rounded-full bg-white/10 border border-white/15 text-caption text-white";
@@ -136,6 +135,8 @@ export default function AppNavbar({
           )
         )}
 
+        <ThemeToggle />
+
         {notificationsNode || (notificationsLink && <NotificationBell notificationsLink={notificationsLink} />)}
 
         <div ref={profileRef} className="relative">
@@ -178,12 +179,6 @@ export default function AppNavbar({
                   <button role="menuitem" type="button" onClick={() => { setProfileOpen(false); router.push(profileLink); }} className={MENU_ITEM}>
                     <Settings size={16} className="text-primary-fg" aria-hidden="true" /> Perfil
                   </button>
-                )}
-                {FEATURE_FLAGS.DARK_MODE && (
-                  <div className="px-3 py-2">
-                    <p className="text-micro uppercase text-fg-muted m-0 mb-1.5">Tema</p>
-                    <ThemeToggle compact />
-                  </div>
                 )}
                 <div className="my-1.5 border-t border-border" />
                 <button role="menuitem" type="button" onClick={cerrarSesion} className={`${MENU_ITEM} text-danger hover:text-danger`}>

@@ -11,7 +11,7 @@ import { LandingMotion } from '@/components/landing/LandingReveal';
 export default function LandingPage() {
   return (
     <LandingMotion>
-      <div className="landing">
+      <div className="landing theme-light">
         <a href="#contenido" className="lnd-skip">Saltar al contenido</a>
         <LandingNav />
         <main id="contenido">

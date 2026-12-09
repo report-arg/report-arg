@@ -3,7 +3,6 @@ import AuthProvider from "@/components/providers/AuthProvider";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import { NotificationProvider } from "@/context/NotificationContext";
 import Toaster from "@/components/ui/Toaster";
-import { FEATURE_FLAGS } from "@/utils/constants";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -36,8 +35,7 @@ export default function RootLayout({ children }) {
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
-          enableSystem={FEATURE_FLAGS.DARK_MODE}
-          forcedTheme={FEATURE_FLAGS.DARK_MODE ? undefined : "light"}
+          enableSystem={false}
           disableTransitionOnChange
         >
           <AuthProvider>

@@ -71,7 +71,8 @@
 }
 
 /* Semánticos — tema claro */
-:root {
+:root,
+.theme-light {
   color-scheme: light;
   --bg: #f4f8fc;
   --surface: #ffffff;
