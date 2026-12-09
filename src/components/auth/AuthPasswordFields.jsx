@@ -33,7 +33,7 @@ export default function AuthPasswordFields({
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            className="text-text-muted hover:text-primary transition-colors cursor-pointer p-0.5"
+            className="text-fg-muted hover:text-primary-fg transition-colors cursor-pointer p-0.5"
           >
             {showPassword ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
           </button>
@@ -56,7 +56,7 @@ export default function AuthPasswordFields({
             type="button"
             onClick={() => setShowConfirm((prev) => !prev)}
             aria-label={showConfirm ? 'Ocultar confirmación' : 'Mostrar confirmación'}
-            className="text-text-muted hover:text-primary transition-colors cursor-pointer p-0.5"
+            className="text-fg-muted hover:text-primary-fg transition-colors cursor-pointer p-0.5"
           >
             {showConfirm ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
           </button>

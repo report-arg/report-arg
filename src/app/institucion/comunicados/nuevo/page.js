@@ -145,23 +145,23 @@ export default function NuevoComunicadoPage() {
   return (
     <div className="w-full max-w-4xl mx-auto py-2 sm:py-4 pb-20 sm:pb-8">
       {/* Contenedor principal del formulario integrado */}
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs p-5 sm:p-7 md:p-8">
+      <div className="bg-surface rounded-2xl border border-border shadow-xs p-5 sm:p-7 md:p-8">
         
         {/* Encabezado integrado dentro de la card */}
-        <div className="mb-6 pb-4 border-b border-border-subtle">
+        <div className="mb-6 pb-4 border-b border-border">
           <button
             type="button"
             onClick={() => router.back()}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-primary transition-colors cursor-pointer mb-3"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-fg transition-colors cursor-pointer mb-3"
             aria-label="Volver a la pantalla anterior"
           >
             <ArrowLeft size={14} />
             <span>Volver</span>
           </button>
-          <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-fg tracking-tight">
             Nuevo comunicado
           </h1>
-          <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
+          <p className="text-xs sm:text-sm text-fg-muted mt-1 leading-relaxed">
             Informa a la comunidad de manera oficial y transparente.
           </p>
         </div>

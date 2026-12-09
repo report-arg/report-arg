@@ -4,20 +4,20 @@ import { AlertCircle, AlertTriangle, Info, RotateCw } from 'lucide-react';
 
 const VARIANT_STYLES = {
   error: {
-    container: 'bg-rose-50 border-rose-200 text-rose-700',
-    iconClass: 'text-rose-600',
+    container: 'bg-danger-subtle border-danger-border text-danger',
+    iconClass: 'text-danger',
     Icon: AlertCircle,
     role: 'alert',
   },
   warning: {
-    container: 'bg-amber-50 border-amber-300 text-amber-900',
-    iconClass: 'text-amber-600',
+    container: 'bg-warning-subtle border-warning-border text-warning',
+    iconClass: 'text-warning',
     Icon: AlertTriangle,
     role: 'status',
   },
   info: {
-    container: 'bg-primary-subtle border-official-border text-text-secondary',
-    iconClass: 'text-primary',
+    container: 'bg-primary-subtle border-info-border text-fg-secondary',
+    iconClass: 'text-primary-fg',
     Icon: Info,
     role: 'status',
   },

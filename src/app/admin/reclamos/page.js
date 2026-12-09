@@ -344,7 +344,7 @@ function AdminReclamosContent() {
         /* VISTA 2: CIUDAD SELECCIONADA -> GESTIÓN DE RECLAMOS DE ESA CIUDAD */
         <>
           {/* Banner de Localidad Activa con botón para cambiar ciudad */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-surface border border-border shadow-xs">
             <div className="flex items-center gap-3 min-w-0">
               <Button
                 variant="outline"
@@ -355,11 +355,11 @@ function AdminReclamosContent() {
                 Cambiar localidad
               </Button>
               <div className="min-w-0">
-                <h2 className="text-base font-semibold text-text-primary truncate m-0 flex items-center gap-2">
-                  <MapPin size={16} className="text-primary shrink-0" />
+                <h2 className="text-base font-semibold text-fg truncate m-0 flex items-center gap-2">
+                  <MapPin size={16} className="text-primary-fg shrink-0" />
                   {ciudadActual ? ciudadActual.nombre : `Localidad #${filtroCiudad}`}
                 </h2>
-                <p className="text-xs text-text-muted m-0 truncate">
+                <p className="text-xs text-fg-muted m-0 truncate">
                   {ciudadActual?.provincia ? `${ciudadActual.provincia} • ` : ""}
                   {ciudadActual?.institucion_principal_nombre
                     ? `Institución Principal: ${ciudadActual.institucion_principal_nombre}`
@@ -424,7 +424,7 @@ function AdminReclamosContent() {
           />
 
           {error && (
-            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-800 dark:text-rose-300 text-sm flex items-start gap-3">
+            <div className="p-4 rounded-2xl bg-danger-subtle border border-danger-border text-danger text-sm flex items-start gap-3">
               <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <div className="flex-1">
                 <p className="font-semibold m-0">Error en la consulta</p>

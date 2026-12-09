@@ -92,12 +92,12 @@ export default function CiudadanoCiudadPanel() {
     return (
       <>
         <div className="mb-4">
-          <div className="p-3 sm:p-3.5 rounded-2xl bg-surface border border-border-subtle shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-surface border border-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
-              <div className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
-                <Globe size={14} className="text-primary shrink-0" />
-                <span className="font-medium text-text-muted">Vista Comunitaria (Admin):</span>
-                <span className="font-bold text-text-primary">
+              <div className="inline-flex items-center gap-1.5 text-xs text-fg-secondary">
+                <Globe size={14} className="text-primary-fg shrink-0" />
+                <span className="font-medium text-fg-muted">Vista Comunitaria (Admin):</span>
+                <span className="font-bold text-fg">
                   {ciudadSeleccionada?.nombre
                     ? `${ciudadSeleccionada.nombre}${ciudadSeleccionada.provincia ? `, ${ciudadSeleccionada.provincia}` : ""}`
                     : "Ninguna ciudad seleccionada"}
@@ -181,24 +181,24 @@ export default function CiudadanoCiudadPanel() {
             <div
               role="region"
               aria-label="Estado de ciudad de residencia inactiva"
-              className="p-4 sm:p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 space-y-3"
+              className="p-4 sm:p-5 rounded-2xl bg-warning-subtle/80 border border-warning-border space-y-3"
             >
               <div className="flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
+                <div className="p-2 rounded-xl bg-amber-500/15 text-warning shrink-0 mt-0.5">
                   <AlertTriangle size={18} />
                 </div>
                 <div className="space-y-1 flex-1 min-w-0">
-                  <h2 className="text-sm font-bold text-text-primary">
+                  <h2 className="text-sm font-bold text-fg">
                     Tu ciudad de residencia ({ciudadResidencia.nombre}
                     {ciudadResidencia.provincia ? `, ${ciudadResidencia.provincia}` : ""}) aún no está activa en ReportARG
                   </h2>
-                  <p className="text-xs text-text-secondary leading-relaxed">
+                  <p className="text-xs text-fg-secondary leading-relaxed">
                     Mientras tu localidad no se encuentre activa, no es posible registrar nuevos reclamos ni adherirse a reportes vecinales. Podés solicitar la activación o reactivación de tu ciudad, o continuar como visitante consultando otra ciudad activa.
                   </p>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-amber-200/70 dark:border-amber-800/40 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="pt-2 border-t border-warning-border/70 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="flex-1 max-w-sm">
                   <Select
                     id="select-ciudad-visitante"
@@ -237,17 +237,17 @@ export default function CiudadanoCiudadPanel() {
           {mostrarAvisoInteresInactivas && (
             <div
               role="alert"
-              className="p-3.5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-3.5 rounded-2xl bg-danger-subtle/80 border border-danger-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="flex items-start gap-2.5 text-xs">
-                <AlertTriangle size={16} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <AlertTriangle size={16} className="text-danger shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-text-primary">
+                  <p className="font-bold text-fg">
                     {ciudadesInteresInactivas.length === 1
                       ? `La ciudad de interés ${ciudadesInteresInactivas[0].nombre} dejó de estar activa`
                       : "Algunas de tus ciudades de interés dejaron de estar activas"}
                   </p>
-                  <p className="text-text-secondary mt-0.5">
+                  <p className="text-fg-secondary mt-0.5">
                     Se bloquearon las operaciones y consultas activas para{" "}
                     {ciudadesInteresInactivas.map((c) => c.nombre).join(", ")}. Podés quitarla de tu lista o gestionar tus ciudades.
                   </p>
@@ -268,17 +268,17 @@ export default function CiudadanoCiudadPanel() {
           {/* Aviso único y compacto de modo visitante */}
           {mostrarBannerVisitante && (
             <div className="p-3 sm:px-4 rounded-2xl bg-primary-subtle/50 border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-              <div className="flex items-start sm:items-center gap-2 text-text-secondary">
-                <Globe size={15} className="text-primary shrink-0 mt-0.5 sm:mt-0" />
+              <div className="flex items-start sm:items-center gap-2 text-fg-secondary">
+                <Globe size={15} className="text-primary-fg shrink-0 mt-0.5 sm:mt-0" />
                 <span>
-                  <strong className="text-text-primary">
+                  <strong className="text-fg">
                     Modo visitante en {ciudadSeleccionada.nombre}
                   </strong>{" "}
                   (solo lectura) ·{" "}
                   {ciudadResidencia && !ciudadResidencia.activa ? (
                     <>
                       Tu ciudad{" "}
-                      <strong className="text-text-primary">
+                      <strong className="text-fg">
                         {ciudadResidencia.nombre}
                       </strong>{" "}
                       aún no está activa.
@@ -327,9 +327,9 @@ export default function CiudadanoCiudadPanel() {
       >
         <div className="space-y-5">
           {/* 1. Ciudad de Residencia */}
-          <div className="p-3.5 rounded-2xl bg-surface-subtle/60 border border-border-subtle space-y-2">
+          <div className="p-3.5 rounded-2xl bg-surface-sunken/60 border border-border space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
                 Ciudad de residencia (Fija)
               </span>
               <Badge variant={ciudadResidencia?.activa ? "success" : "warning"} size="sm">
@@ -339,11 +339,11 @@ export default function CiudadanoCiudadPanel() {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <p className="text-sm font-bold text-text-primary">
+                <p className="text-sm font-bold text-fg">
                   {ciudadResidencia?.nombre || "No registrada"}
                   {ciudadResidencia?.provincia ? `, ${ciudadResidencia.provincia}` : ""}
                 </p>
-                <p className="text-[11px] text-text-muted mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Determina tus permisos para crear reclamos y participar como vecino afectado.
                 </p>
               </div>
@@ -379,16 +379,16 @@ export default function CiudadanoCiudadPanel() {
           {/* 2. Listado de Ciudades de Interés */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted">
                 Ciudades adicionales de interés ({ciudadesInteres.length}/{maxCiudadesInteres})
               </h4>
-              <span className="text-[11px] text-text-muted">
+              <span className="text-xs text-fg-muted">
                 Solo lectura / consulta
               </span>
             </div>
 
             {ciudadesInteres.length === 0 ? (
-              <div className="p-4 rounded-2xl border border-dashed border-border-subtle text-center text-xs text-text-muted">
+              <div className="p-4 rounded-2xl border border-dashed border-border text-center text-xs text-fg-muted">
                 Todavía no guardaste ciudades adicionales de interés. Podés agregar hasta {maxCiudadesInteres} localidades activas para consultar su actividad.
               </div>
             ) : (
@@ -402,15 +402,15 @@ export default function CiudadanoCiudadPanel() {
                       key={ciudad.id}
                       className={`p-3 rounded-2xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
                         !ciudad.activa
-                          ? "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/50"
+                          ? "bg-danger-subtle/40 border-danger-border"
                           : esSeleccionada
                           ? "bg-primary-subtle/40 border-primary/40"
-                          : "bg-surface border-border-subtle"
+                          : "bg-surface border-border"
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-text-primary">
+                          <span className="text-xs font-bold text-fg">
                             {ciudad.nombre}, {ciudad.provincia}
                           </span>
                           <Badge
@@ -426,7 +426,7 @@ export default function CiudadanoCiudadPanel() {
                           )}
                         </div>
                         {!ciudad.activa && (
-                          <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">
+                          <p className="text-xs text-danger mt-1">
                             {ciudad.aviso_inactiva || "Esta ciudad dejó de estar activa y sus operaciones fueron bloqueadas."}
                           </p>
                         )}
@@ -463,17 +463,17 @@ export default function CiudadanoCiudadPanel() {
           </div>
 
           {/* 3. Formulario para agregar nueva ciudad de interés */}
-          <div className="pt-3 border-t border-border-subtle space-y-2.5">
-            <h4 className="text-xs font-bold text-text-primary">
+          <div className="pt-3 border-t border-border space-y-2.5">
+            <h4 className="text-xs font-bold text-fg">
               Agregar ciudad de interés
             </h4>
 
             {limiteAlcanzado ? (
-              <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle text-xs text-text-secondary">
+              <div className="p-3 rounded-xl bg-surface-sunken border border-border text-xs text-fg-secondary">
                 Alcanzaste el máximo permitido de {maxCiudadesInteres} ciudades adicionales de interés. Eliminá una ciudad guardada si deseás agregar otra.
               </div>
             ) : opcionesParaAgregar.length === 0 ? (
-              <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle text-xs text-text-muted">
+              <div className="p-3 rounded-xl bg-surface-sunken border border-border text-xs text-fg-muted">
                 No hay otras ciudades activas disponibles para agregar en este momento.
               </div>
             ) : (

@@ -30,7 +30,7 @@ export default function CategoriaFilterBar({
   loading = false,
 }) {
   return (
-    <div className="p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
       {/* Buscador */}
       <div className="relative flex-1">
         <Input
@@ -45,7 +45,7 @@ export default function CategoriaFilterBar({
           <button
             type="button"
             onClick={onLimpiarBusqueda}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary p-0.5 cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg p-0.5 cursor-pointer"
             title="Limpiar búsqueda"
             aria-label="Limpiar búsqueda"
           >

@@ -22,20 +22,20 @@ export default function DashboardStatusDistribution({
   const pendienteMasAntiguoDias = Number(statsReclamos.pendienteMasAntiguoDias || 0);
 
   return (
-    <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-surface border border-border-subtle shadow-xs flex flex-col justify-between">
+    <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-surface border border-border shadow-xs flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted m-0">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-fg-muted m-0">
               Distribución por Estado
             </h3>
-            <p className="text-xs text-text-secondary m-0 mt-0.5">
+            <p className="text-xs text-fg-secondary m-0 mt-0.5">
               Proporción sobre {total} reclamos registrados
             </p>
           </div>
           <Link
             href="/admin/reclamos"
-            className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 no-underline"
+            className="text-xs font-semibold text-primary-fg hover:underline flex items-center gap-1 no-underline"
           >
             Supervisar
             <ChevronRight size={12} />
@@ -43,9 +43,9 @@ export default function DashboardStatusDistribution({
         </div>
 
         {/* Barra segmentada compacta */}
-        <div className="w-full h-3 rounded-full bg-surface-subtle overflow-hidden flex my-4 border border-border-subtle/50">
+        <div className="w-full h-3 rounded-full bg-surface-sunken overflow-hidden flex my-4 border border-border/50">
           {total === 0 ? (
-            <div className="w-full h-full bg-border-subtle/40" />
+            <div className="w-full h-full bg-border/40" />
           ) : (
             STATUS_CONFIG.map((cfg) => {
               const cant = Number(statsReclamos[cfg.key] || 0);
@@ -73,21 +73,21 @@ export default function DashboardStatusDistribution({
               <Link
                 key={cfg.key}
                 href={`/admin/reclamos?estado=${encodeURIComponent(cfg.filterParam)}`}
-                className="flex items-center justify-between p-2 rounded-xl hover:bg-surface-subtle transition-colors group no-underline text-xs"
+                className="flex items-center justify-between p-2 rounded-xl hover:bg-surface-sunken transition-colors group no-underline text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: cfg.color }}
                   />
-                  <span className="font-semibold text-text-primary group-hover:text-primary transition-colors truncate">
+                  <span className="font-semibold text-fg group-hover:text-primary-fg transition-colors truncate">
                     {cfg.label}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-text-muted">{pct}%</span>
-                  <span className="font-bold text-text-primary w-10 text-right">
+                  <span className="text-fg-muted">{pct}%</span>
+                  <span className="font-bold text-fg w-10 text-right">
                     {cant.toLocaleString()}
                   </span>
                 </div>
@@ -97,23 +97,23 @@ export default function DashboardStatusDistribution({
         </div>
       </div>
 
-      <div className="pt-4 border-t border-border-subtle mt-4 text-[11px] text-text-muted flex flex-col gap-1.5">
+      <div className="pt-4 border-t border-border mt-4 text-xs text-fg-muted flex flex-col gap-1.5">
         <div className="flex justify-between items-center">
           <span>Resolución global</span>
-          <span className="font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="font-bold text-success">
             {total > 0
               ? `${(((statsReclamos.resueltos || 0) / total) * 100).toFixed(0)}% resueltos`
               : "Sin datos"}
           </span>
         </div>
         {sinAsignar > 0 && (
-          <div className="flex justify-between items-center text-amber-600 dark:text-amber-400 font-semibold pt-0.5">
+          <div className="flex justify-between items-center text-warning font-semibold pt-0.5">
             <span>Reclamos sin asignar</span>
             <span>{sinAsignar}</span>
           </div>
         )}
         {pendienteMasAntiguoDias > 0 && (
-          <div className="flex justify-between items-center text-text-muted">
+          <div className="flex justify-between items-center text-fg-muted">
             <span>Demora máxima en espera</span>
             <span>{pendienteMasAntiguoDias} días</span>
           </div>

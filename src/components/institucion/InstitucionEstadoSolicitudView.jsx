@@ -180,8 +180,8 @@ export default function InstitucionEstadoSolicitudView({
       <div
         className={`rounded-2xl border p-6 sm:p-8 shadow-xs space-y-5 ${
           esRechazada
-            ? "bg-surface border-rose-200 dark:border-rose-900/50"
-            : "bg-surface border-amber-200 dark:border-amber-900/50"
+            ? "bg-surface border-danger-border"
+            : "bg-surface border-warning-border"
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -189,8 +189,8 @@ export default function InstitucionEstadoSolicitudView({
             <div
               className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
                 esRechazada
-                  ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/60"
-                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/60"
+                  ? "bg-danger-subtle text-danger border-danger-border"
+                  : "bg-warning-subtle text-warning border-warning-border"
               }`}
             >
               {esRechazada ? <XCircle size={24} /> : <Clock size={24} />}
@@ -198,7 +198,7 @@ export default function InstitucionEstadoSolicitudView({
 
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-extrabold text-text-primary m-0">
+                <h1 className="text-lg sm:text-xl font-extrabold text-fg m-0">
                   {esRechazada
                     ? "Solicitud institucional rechazada"
                     : "Pendiente de verificación"}
@@ -207,7 +207,7 @@ export default function InstitucionEstadoSolicitudView({
                   {esRechazada ? "Rechazada" : "En revisión administrativa"}
                 </Badge>
               </div>
-              <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+              <p className="text-xs sm:text-sm text-fg-secondary m-0 leading-relaxed">
                 {esRechazada
                   ? "La administración revisó los datos de tu solicitud institucional y encontró observaciones que impiden habilitar la cuenta operativa."
                   : "Tu solicitud institucional fue recibida y está siendo verificada por el equipo de administración de ReportARG. Hasta que sea aprobada, la cuenta no tiene permisos para gestionar reclamos ni emitir comunicados oficiales."}
@@ -220,32 +220,32 @@ export default function InstitucionEstadoSolicitudView({
         {esRechazada && (
           <div className="space-y-3">
             {perfil?.motivo_rechazo && (
-              <div className="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 space-y-1">
-                <span className="text-xs font-bold text-rose-700 dark:text-rose-300 block">
+              <div className="p-4 rounded-xl bg-danger-subtle/70 border border-danger-border space-y-1">
+                <span className="text-xs font-bold text-danger block">
                   Motivo informado por la administración:
                 </span>
-                <p className="text-xs sm:text-sm text-rose-950 dark:text-rose-100 m-0 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-danger m-0 leading-relaxed font-medium">
                   “{perfil.motivo_rechazo}”
                 </p>
                 {perfil.fecha_rechazo && (
-                  <span className="text-[11px] text-rose-600/80 dark:text-rose-300/80 block pt-1">
+                  <span className="text-xs text-danger/80 block pt-1">
                     Fecha de revisión: {formatearFecha(perfil.fecha_rechazo)}
                   </span>
                 )}
               </div>
             )}
 
-            <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3">
+            <div className="p-4 rounded-xl bg-warning-subtle/80 border border-warning-border flex items-start gap-3">
               <AlertTriangle
                 size={18}
-                className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                className="text-warning shrink-0 mt-0.5"
               />
-              <div className="text-xs text-amber-950 dark:text-amber-100 space-y-1">
+              <div className="text-xs text-warning space-y-1">
                 <p className="font-bold m-0">
                   Importante: esta cuenta se cerrará automáticamente en {diasRestantes}{" "}
                   {diasRestantes === 1 ? "día" : "días"}
                 </p>
-                <p className="m-0 leading-relaxed text-amber-900/90 dark:text-amber-200/90">
+                <p className="m-0 leading-relaxed text-warning/90">
                   Si cargaste algún dato institucional con error, podés corregirlo y volver a
                   enviar la solicitud para una nueva verificación. Si te registraste como
                   institución por error y sos un vecino, podés transformar esta misma cuenta en
@@ -257,61 +257,61 @@ export default function InstitucionEstadoSolicitudView({
         )}
 
         {/* Resumen de los datos enviados en la solicitud */}
-        <div className="p-4 rounded-xl bg-surface-subtle border border-border-subtle space-y-3">
+        <div className="p-4 rounded-xl bg-surface-sunken border border-border space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-              <Building2 size={14} className="text-primary" />
+            <span className="text-xs font-bold text-fg flex items-center gap-1.5">
+              <Building2 size={14} className="text-primary-fg" />
               Datos registrados en tu solicitud
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-2.5 rounded-lg bg-surface border border-border-subtle">
-              <span className="text-[10px] font-bold uppercase text-text-muted block">
+            <div className="p-2.5 rounded-lg bg-surface border border-border">
+              <span className="text-xs font-bold uppercase text-fg-muted block">
                 Institución / Tipo
               </span>
-              <p className="font-semibold text-text-primary m-0 mt-0.5">
+              <p className="font-semibold text-fg m-0 mt-0.5">
                 {perfil?.nombre || "Sin nombre"} · {perfil?.tipo || "Institución"}
               </p>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-surface border border-border-subtle">
-              <span className="text-[10px] font-bold uppercase text-text-muted block">
+            <div className="p-2.5 rounded-lg bg-surface border border-border">
+              <span className="text-xs font-bold uppercase text-fg-muted block">
                 Ciudad / Jurisdicción
               </span>
-              <p className="font-semibold text-text-primary m-0 mt-0.5 flex items-center gap-1">
-                <MapPin size={12} className="text-text-muted shrink-0" />
+              <p className="font-semibold text-fg m-0 mt-0.5 flex items-center gap-1">
+                <MapPin size={12} className="text-fg-muted shrink-0" />
                 {perfil?.ciudad
                   ? `${perfil.ciudad}${perfil.provincia ? `, ${perfil.provincia}` : ""}`
                   : "No especificada"}
               </p>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-surface border border-border-subtle">
-              <span className="text-[10px] font-bold uppercase text-text-muted block">
+            <div className="p-2.5 rounded-lg bg-surface border border-border">
+              <span className="text-xs font-bold uppercase text-fg-muted block">
                 CUIT y Responsable
               </span>
-              <p className="font-semibold text-text-primary m-0 mt-0.5 flex items-center gap-1.5">
-                <FileSpreadsheet size={12} className="text-text-muted shrink-0" />
+              <p className="font-semibold text-fg m-0 mt-0.5 flex items-center gap-1.5">
+                <FileSpreadsheet size={12} className="text-fg-muted shrink-0" />
                 <span>CUIT: {perfil?.cuit || "No informado"}</span>
                 {perfil?.nombre_contacto && (
-                  <span className="text-text-muted font-normal">
+                  <span className="text-fg-muted font-normal">
                     ({perfil.nombre_contacto})
                   </span>
                 )}
               </p>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-surface border border-border-subtle">
-              <span className="text-[10px] font-bold uppercase text-text-muted block">
+            <div className="p-2.5 rounded-lg bg-surface border border-border">
+              <span className="text-xs font-bold uppercase text-fg-muted block">
                 Contacto Declarado
               </span>
-              <p className="font-semibold text-text-primary m-0 mt-0.5 flex items-center gap-1.5 truncate">
-                <Mail size={12} className="text-text-muted shrink-0" />
+              <p className="font-semibold text-fg m-0 mt-0.5 flex items-center gap-1.5 truncate">
+                <Mail size={12} className="text-fg-muted shrink-0" />
                 <span className="truncate">{perfil?.email}</span>
                 {perfil?.telefono && (
                   <>
-                    <Phone size={11} className="text-text-muted shrink-0 ml-1" />
+                    <Phone size={11} className="text-fg-muted shrink-0 ml-1" />
                     <span>{perfil.telefono}</span>
                   </>
                 )}
@@ -321,7 +321,7 @@ export default function InstitucionEstadoSolicitudView({
         </div>
 
         {/* Acciones disponibles */}
-        <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-2 border-t border-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
@@ -372,7 +372,7 @@ export default function InstitucionEstadoSolicitudView({
       >
         <form onSubmit={handleReenviarSolicitud} className="space-y-4">
           {errorSolicitud && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-semibold">
+            <div className="p-3 rounded-xl bg-danger-subtle border border-danger-border text-xs text-danger font-semibold">
               {errorSolicitud}
             </div>
           )}
@@ -447,7 +447,7 @@ export default function InstitucionEstadoSolicitudView({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border-subtle">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"
@@ -481,7 +481,7 @@ export default function InstitucionEstadoSolicitudView({
       >
         <form onSubmit={handleConvertirACiudadano} className="space-y-4">
           {errorConvertir && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-semibold">
+            <div className="p-3 rounded-xl bg-danger-subtle border border-danger-border text-xs text-danger font-semibold">
               {errorConvertir}
             </div>
           )}
@@ -508,16 +508,16 @@ export default function InstitucionEstadoSolicitudView({
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle text-xs text-text-secondary">
+          <div className="p-3 rounded-xl bg-surface-sunken border border-border text-xs text-fg-secondary">
             Ciudad de residencia asociada:{" "}
-            <strong className="text-text-primary">
+            <strong className="text-fg">
               {perfil?.ciudad
                 ? `${perfil.ciudad}${perfil.provincia ? `, ${perfil.provincia}` : ""}`
                 : "Según tu localidad registrada"}
             </strong>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border-subtle">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
             <Button
               type="button"
               variant="outline"

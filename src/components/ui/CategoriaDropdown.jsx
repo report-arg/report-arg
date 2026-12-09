@@ -64,8 +64,8 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
 
   if (loading) {
     return (
-      <div className={`flex items-center gap-2 p-3 text-xs text-text-muted bg-surface border border-border-subtle rounded-xl ${className}`}>
-        <Loader2 size={14} className="animate-spin text-primary" />
+      <div className={`flex items-center gap-2 p-3 text-xs text-fg-muted bg-surface border border-border rounded-xl ${className}`}>
+        <Loader2 size={14} className="animate-spin text-primary-fg" />
         <span>Cargando categorías...</span>
       </div>
     );
@@ -86,8 +86,8 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
           error
             ? "border-danger bg-danger-subtle/40 text-fg focus:ring-2 focus:ring-danger/20"
             : isOpen
-            ? "border-primary ring-2 ring-primary/20 text-text-primary"
-            : "border-border-subtle hover:border-border-strong text-text-secondary"
+            ? "border-primary ring-2 ring-primary/20 text-fg"
+            : "border-border hover:border-border-strong text-fg-secondary"
         } ${triggerClassName}`}
       >
         {selectedCat ? (
@@ -97,21 +97,21 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
                 selectedCat.codigo || selectedCat.nombre,
                 selectedCat.nombre
               );
-              return <SelectedIcon size={14} className="text-primary shrink-0" />;
+              return <SelectedIcon size={14} className="text-primary-fg shrink-0" />;
             })()}
-            <span className="font-semibold text-text-primary truncate">
+            <span className="font-semibold text-fg truncate">
               {selectedCat.nombre}
             </span>
           </div>
         ) : (
-          <span className="font-semibold text-text-primary truncate">
+          <span className="font-semibold text-fg truncate">
             {placeholder}
           </span>
         )}
 
         <ChevronDown
           size={14}
-          className={`text-text-muted shrink-0 transition-transform duration-200 ${
+          className={`text-fg-muted shrink-0 transition-transform duration-200 ${
             isOpen ? "rotate-180" : ""
           }`}
         />
@@ -126,7 +126,7 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
             menuClassName || "left-0 w-full"
           }`}
         >
-          <div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-border-subtle">
+          <div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-border">
             {showAllOption && (
               <button
                 type="button"
@@ -138,12 +138,12 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
                 }}
                 className={`w-full flex items-center justify-between px-4 py-3 text-left text-xs transition-colors cursor-pointer ${
                   value === null
-                    ? "bg-surface-subtle font-bold text-text-primary"
-                    : "font-medium text-text-secondary hover:bg-surface-subtle"
+                    ? "bg-surface-sunken font-bold text-fg"
+                    : "font-medium text-fg-secondary hover:bg-surface-sunken"
                 }`}
               >
                 <span>{allOptionLabel}</span>
-                {value === null && <Check size={14} className="text-primary" />}
+                {value === null && <Check size={14} className="text-primary-fg" />}
               </button>
             )}
 
@@ -169,8 +169,8 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
                   }}
                   className={`w-full flex items-center justify-between px-4 py-3 text-left text-xs transition-colors cursor-pointer group ${
                     isSelected
-                      ? "bg-primary-subtle font-bold text-text-primary"
-                      : "font-medium text-text-secondary hover:bg-surface-subtle"
+                      ? "bg-primary-subtle font-bold text-fg"
+                      : "font-medium text-fg-secondary hover:bg-surface-sunken"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -178,14 +178,14 @@ const CategoriaDropdown = forwardRef(function CategoriaDropdown(
                       size={15}
                       className={`shrink-0 ${
                         isSelected
-                          ? "text-primary"
-                          : "text-text-muted group-hover:text-text-secondary"
+                          ? "text-primary-fg"
+                          : "text-fg-muted group-hover:text-fg-secondary"
                       }`}
                     />
                     <span className="truncate">{cat.nombre}</span>
                   </div>
                   {isSelected && (
-                    <Check size={14} className="text-primary shrink-0 ml-2" />
+                    <Check size={14} className="text-primary-fg shrink-0 ml-2" />
                   )}
                 </button>
               );

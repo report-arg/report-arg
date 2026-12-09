@@ -18,7 +18,7 @@
   --lnd-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --lnd-nav-h: 76px;
 
-  font-family: var(--font-family-base);
+  font-family: var(--font-sans);
   color: var(--lnd-text);
   background: #fff;
   overflow-x: clip;

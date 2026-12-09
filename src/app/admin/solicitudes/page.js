@@ -124,7 +124,7 @@ export default function SolicitudesPage() {
       />
 
       {/* Barra de pestañas por tipo de solicitud */}
-      <div className="flex flex-wrap items-center gap-2 bg-surface p-2 rounded-2xl border border-border-subtle shadow-2xs">
+      <div className="flex flex-wrap items-center gap-2 bg-surface p-2 rounded-2xl border border-border shadow-2xs">
         {TABS_SOLICITUDES.map((tab) => {
           const Icon = tab.icon;
           const isActiva = tabActiva === tab.key;
@@ -141,10 +141,10 @@ export default function SolicitudesPage() {
               <span>{tab.label}</span>
               {tab.key === "instituciones" && Number(stats.pendientes) > 0 && (
                 <span
-                  className={`ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  className={`ml-1.5 px-2 py-0.5 rounded-full text-xs font-extrabold ${
                     isActiva
                       ? "bg-white/20 text-white"
-                      : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                      : "bg-amber-500/15 text-warning"
                   }`}
                 >
                   {stats.pendientes}
@@ -153,10 +153,10 @@ export default function SolicitudesPage() {
               {tab.key === "ciudades" &&
                 Number(ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes ?? 0) > 0 && (
                 <span
-                  className={`ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  className={`ml-1.5 px-2 py-0.5 rounded-full text-xs font-extrabold ${
                     isActiva
                       ? "bg-white/20 text-white"
-                      : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                      : "bg-amber-500/15 text-warning"
                   }`}
                 >
                   {ciudadesStats.ciudades_pendientes ?? ciudadesStats.pendientes}
@@ -169,10 +169,10 @@ export default function SolicitudesPage() {
 
       {/* Pestaña 1: Verificación de Instituciones */}
       {tabActiva === "instituciones" && (
-        <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
-          <div className="p-4 sm:p-5 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <h3 className="text-sm font-bold text-text-primary m-0">
+              <h3 className="text-sm font-bold text-fg m-0">
                 Solicitudes de Verificación Institucional
               </h3>
               <Badge
@@ -184,7 +184,7 @@ export default function SolicitudesPage() {
               </Badge>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-surface-subtle p-1 rounded-xl border border-border-subtle w-fit">
+            <div className="flex items-center gap-1.5 bg-surface-sunken p-1 rounded-xl border border-border w-fit">
               <Button
                 type="button"
                 size="sm"
@@ -192,8 +192,8 @@ export default function SolicitudesPage() {
                 onClick={() => setFiltroEstado("pendiente")}
                 className={
                   filtroEstado === "pendiente"
-                    ? "bg-surface text-primary font-bold shadow-2xs"
-                    : "text-text-muted"
+                    ? "bg-surface text-primary-fg font-bold shadow-2xs"
+                    : "text-fg-muted"
                 }
               >
                 Pendientes ({stats.pendientes ?? 0})
@@ -205,8 +205,8 @@ export default function SolicitudesPage() {
                 onClick={() => setFiltroEstado("rechazada")}
                 className={
                   filtroEstado === "rechazada"
-                    ? "bg-surface text-primary font-bold shadow-2xs"
-                    : "text-text-muted"
+                    ? "bg-surface text-primary-fg font-bold shadow-2xs"
+                    : "text-fg-muted"
                 }
               >
                 Rechazadas ({stats.rechazadas ?? 0})
@@ -218,7 +218,7 @@ export default function SolicitudesPage() {
             <TableSkeleton columns={4} rows={4} />
           ) : error ? (
             <div className="py-12 px-4 text-center">
-              <p className="text-xs text-rose-600 font-semibold mb-3">{error}</p>
+              <p className="text-xs text-danger font-semibold mb-3">{error}</p>
               <Button
                 onClick={() => cargarInstituciones()}
                 variant="outline"
@@ -229,15 +229,15 @@ export default function SolicitudesPage() {
             </div>
           ) : solicitudes.length === 0 ? (
             <div className="py-20 flex flex-col items-center justify-center text-center px-4">
-              <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-surface-sunken border border-border flex items-center justify-center text-fg-muted mb-3">
                 <Inbox size={24} />
               </div>
-              <h4 className="text-sm font-bold text-text-primary m-0">
+              <h4 className="text-sm font-bold text-fg m-0">
                 {filtroEstado === "pendiente"
                   ? "No hay solicitudes pendientes de verificación"
                   : "No hay solicitudes institucionales rechazadas activas"}
               </h4>
-              <p className="text-xs text-text-muted mt-1 max-w-sm m-0">
+              <p className="text-xs text-fg-muted mt-1 max-w-sm m-0">
                 {filtroEstado === "pendiente"
                   ? "Todas las instituciones registradas han sido evaluadas por la administración."
                   : "Las solicitudes rechazadas permanecen visibles durante 7 días por si la entidad corrige sus datos."}
@@ -256,7 +256,7 @@ export default function SolicitudesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
+                  <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
                     <th className="py-3 px-4">Nombre</th>
                     <th className="py-3 px-4">Ciudad y Provincia</th>
                     <th className="py-3 px-4">Estado</th>
@@ -264,14 +264,14 @@ export default function SolicitudesPage() {
                     <th className="py-3 px-4 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-border">
                   {solicitudes.map((inst) => {
                     const esRechazada =
                       inst.status === "rejected" || Boolean(inst.motivo_rechazo);
                     return (
                       <tr
                         key={inst.id}
-                        className="hover:bg-surface-subtle/50 transition-colors"
+                        className="hover:bg-surface-sunken/50 transition-colors"
                       >
                         {/* Nombre */}
                         <td className="py-3.5 px-4">
@@ -282,7 +282,7 @@ export default function SolicitudesPage() {
                               size="md"
                             />
                             <div className="min-w-0 space-y-1">
-                              <p className="font-bold text-text-primary m-0 truncate">
+                              <p className="font-bold text-fg m-0 truncate">
                                 {inst.nombre}
                               </p>
                               {inst.postula_principal && (
@@ -295,9 +295,9 @@ export default function SolicitudesPage() {
                         </td>
 
                         {/* Ciudad y Provincia */}
-                        <td className="py-3.5 px-4 text-text-secondary whitespace-nowrap">
-                          <div className="flex items-center gap-1.5 font-medium text-text-primary">
-                            <MapPin size={13} className="text-text-muted shrink-0" />
+                        <td className="py-3.5 px-4 text-fg-secondary whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 font-medium text-fg">
+                            <MapPin size={13} className="text-fg-muted shrink-0" />
                             <span>
                               {inst.ciudad_nombre
                                 ? `${inst.ciudad_nombre}${
@@ -323,7 +323,7 @@ export default function SolicitudesPage() {
 
                         {/* Antigüedad */}
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="text-xs text-text-muted flex items-center gap-1">
+                          <span className="text-xs text-fg-muted flex items-center gap-1">
                             <Clock size={12} className="shrink-0" />
                             {inst.creado_en ? tiempoRelativo(inst.creado_en) : "Reciente"}
                           </span>

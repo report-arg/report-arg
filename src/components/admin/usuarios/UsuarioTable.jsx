@@ -27,17 +27,17 @@ import UsuarioRoleModal from "./UsuarioRoleModal";
 const ROL_CONFIG = {
   admin: {
     label: "Administrador",
-    cls: "bg-primary/10 text-primary border-primary/20",
+    cls: "bg-primary/10 text-primary-fg border-primary/20",
     icon: Shield,
   },
   institucion: {
     label: "Institución",
-    cls: "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800/60",
+    cls: "bg-info-subtle text-info border-info-border",
     icon: Building2,
   },
   ciudadano: {
     label: "Ciudadano",
-    cls: "bg-surface-subtle text-text-secondary border-border-subtle",
+    cls: "bg-surface-sunken text-fg-secondary border-border",
     icon: UserIcon,
   },
 };
@@ -293,11 +293,11 @@ export default function UsuarioTable() {
       />
 
       {/* 2. Contenedor de la Tabla */}
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
         {/* Error */}
         {error && (
           <div className="p-6 text-center space-y-2">
-            <p className="text-xs text-rose-600 font-semibold m-0">{error}</p>
+            <p className="text-xs text-danger font-semibold m-0">{error}</p>
             <Button onClick={() => fetchUsuarios()} variant="outline" size="sm">
               Reintentar
             </Button>
@@ -312,11 +312,11 @@ export default function UsuarioTable() {
         {/* Vacío */}
         {!loading && !error && usuarios.length === 0 && (
           <div className="py-20 flex flex-col items-center justify-center text-center px-4">
-            <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted mb-3">
+            <div className="w-12 h-12 rounded-2xl bg-surface-sunken border border-border flex items-center justify-center text-fg-muted mb-3">
               <UserIcon size={24} />
             </div>
-            <h4 className="text-sm font-bold text-text-primary m-0">No se encontraron usuarios</h4>
-            <p className="text-xs text-text-muted mt-1 max-w-sm m-0">
+            <h4 className="text-sm font-bold text-fg m-0">No se encontraron usuarios</h4>
+            <p className="text-xs text-fg-muted mt-1 max-w-sm m-0">
               {hayFiltrosActivos
                 ? "No hay resultados para los filtros seleccionados."
                 : "No hay usuarios registrados en el sistema."}
@@ -341,7 +341,7 @@ export default function UsuarioTable() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
+                  <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
                     <th className="py-3 px-4">Usuario</th>
                     <th className="py-3 px-4">Rol Asignado</th>
                     <th className="py-3 px-4">Localidad / Ciudad</th>
@@ -350,7 +350,7 @@ export default function UsuarioTable() {
                     <th className="py-3 px-4 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-border">
                   {usuarios.map((u) => {
                     const rolCfg = ROL_CONFIG[u.rol] || ROL_CONFIG.ciudadano;
                     const RolIcon = rolCfg.icon;
@@ -367,7 +367,7 @@ export default function UsuarioTable() {
                     const reclamosCount = Number(u.reclamos_total ?? u.reportes ?? 0);
 
                     return (
-                      <tr key={u.id} className="hover:bg-surface-subtle/50 transition-colors">
+                      <tr key={u.id} className="hover:bg-surface-sunken/50 transition-colors">
                         {/* Usuario */}
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
@@ -378,15 +378,15 @@ export default function UsuarioTable() {
                               rol={u.rol}
                             />
                             <div className="min-w-0">
-                              <p className="font-bold text-text-primary m-0 truncate">
+                              <p className="font-bold text-fg m-0 truncate">
                                 {u.nombre || "Usuario sin nombre"}
                                 {esMiCuenta && (
-                                  <span className="ml-2 text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-sm font-semibold">
+                                  <span className="ml-2 text-xs bg-primary/10 text-primary-fg px-1.5 py-0.5 rounded-sm font-semibold">
                                     Tú
                                   </span>
                                 )}
                               </p>
-                              <p className="text-[11px] text-text-muted m-0 truncate">{u.email}</p>
+                              <p className="text-xs text-fg-muted m-0 truncate">{u.email}</p>
                             </div>
                           </div>
                         </td>
@@ -394,7 +394,7 @@ export default function UsuarioTable() {
                         {/* Rol */}
                         <td className="py-3.5 px-4">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${rolCfg.cls}`}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${rolCfg.cls}`}
                           >
                             <RolIcon size={12} />
                             {rolCfg.label}
@@ -403,9 +403,9 @@ export default function UsuarioTable() {
 
                         {/* Localidad / Ciudad */}
                         <td className="py-3.5 px-4">
-                          <div className="inline-flex items-center gap-1.5 text-text-secondary">
-                            <MapPin size={13} className="text-text-muted shrink-0" />
-                            <span className={u.ciudad_nombre ? "font-medium" : "text-text-muted italic"}>
+                          <div className="inline-flex items-center gap-1.5 text-fg-secondary">
+                            <MapPin size={13} className="text-fg-muted shrink-0" />
+                            <span className={u.ciudad_nombre ? "font-medium" : "text-fg-muted italic"}>
                               {ciudadTexto}
                             </span>
                           </div>
@@ -413,8 +413,8 @@ export default function UsuarioTable() {
 
                         {/* Reclamos Creados */}
                         <td className="py-3.5 px-4 text-center">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-subtle border border-border-subtle text-text-secondary">
-                            <FileText size={11} className="text-text-muted" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-surface-sunken border border-border text-fg-secondary">
+                            <FileText size={11} className="text-fg-muted" />
                             {reclamosCount}
                           </span>
                         </td>
@@ -422,13 +422,13 @@ export default function UsuarioTable() {
                         {/* Estado */}
                         <td className="py-3.5 px-4">
                           {esActivo ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-success-subtle text-success border border-success-border">
+                              <span className="w-1.5 h-1.5 rounded-full bg-success-solid" />
                               Activo
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50">
-                              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-danger-subtle text-danger border border-danger-border">
+                              <span className="w-1.5 h-1.5 rounded-full bg-danger-solid" />
                               Inactivo
                             </span>
                           )}
@@ -490,7 +490,7 @@ export default function UsuarioTable() {
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-border-subtle">
+            <div className="md:hidden divide-y divide-border">
               {usuarios.map((u) => {
                 const rolCfg = ROL_CONFIG[u.rol] || ROL_CONFIG.ciudadano;
                 const RolIcon = rolCfg.icon;
@@ -517,19 +517,19 @@ export default function UsuarioTable() {
                           rol={u.rol}
                         />
                         <div className="min-w-0">
-                          <h4 className="text-xs font-bold text-text-primary m-0 truncate">
+                          <h4 className="text-xs font-bold text-fg m-0 truncate">
                             {u.nombre || "Sin nombre"}
                             {esMiCuenta && (
-                              <span className="ml-1 text-[9px] bg-primary/10 text-primary px-1 py-0.5 rounded-sm font-semibold">
+                              <span className="ml-1 text-xs bg-primary/10 text-primary-fg px-1 py-0.5 rounded-sm font-semibold">
                                 Tú
                               </span>
                             )}
                           </h4>
-                          <p className="text-[11px] text-text-muted m-0 truncate">{u.email}</p>
+                          <p className="text-xs text-fg-muted m-0 truncate">{u.email}</p>
                         </div>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${rolCfg.cls}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border shrink-0 ${rolCfg.cls}`}
                       >
                         <RolIcon size={10} />
                         {rolCfg.label}
@@ -537,25 +537,25 @@ export default function UsuarioTable() {
                     </div>
 
                     {/* Metadata: Localidad y Reclamos */}
-                    <div className="flex items-center justify-between text-[11px] text-text-muted pt-1">
+                    <div className="flex items-center justify-between text-xs text-fg-muted pt-1">
                       <div className="flex items-center gap-1 truncate max-w-[65%]">
-                        <MapPin size={12} className="shrink-0 text-text-muted" />
+                        <MapPin size={12} className="shrink-0 text-fg-muted" />
                         <span className="truncate">{ciudadTexto}</span>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        <FileText size={12} className="text-text-muted" />
+                        <FileText size={12} className="text-fg-muted" />
                         <span>{reclamosCount} reclamos</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 border-t border-border-subtle/60">
+                    <div className="flex items-center justify-between pt-1 border-t border-border/60">
                       {esActivo ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Activo
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-success">
+                          <span className="w-1.5 h-1.5 rounded-full bg-success-solid" /> Activo
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Inactivo
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-danger">
+                          <span className="w-1.5 h-1.5 rounded-full bg-danger-solid" /> Inactivo
                         </span>
                       )}
 
@@ -599,9 +599,9 @@ export default function UsuarioTable() {
 
             {/* Paginación */}
             {totalPaginas > 1 && (
-              <div className="p-4 border-t border-border-subtle flex items-center justify-between text-xs text-text-muted">
+              <div className="p-4 border-t border-border flex items-center justify-between text-xs text-fg-muted">
                 <span>
-                  Total: <strong className="text-text-primary">{total}</strong> usuarios (página {pagina} de {totalPaginas})
+                  Total: <strong className="text-fg">{total}</strong> usuarios (página {pagina} de {totalPaginas})
                 </span>
                 <div className="flex items-center gap-1.5">
                   <Button

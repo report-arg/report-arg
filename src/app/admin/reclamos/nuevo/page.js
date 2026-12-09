@@ -29,21 +29,21 @@ export default function AdminReclamoNuevoRedirectPage() {
         }
       />
 
-      <div className="p-6 rounded-2xl bg-surface border border-border-subtle shadow-xs space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
+      <div className="p-6 rounded-2xl bg-surface border border-border shadow-xs space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary-fg flex items-center justify-center">
           <Globe size={24} />
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-base font-bold text-text-primary m-0">
+          <h3 className="text-base font-bold text-fg m-0">
             Registro en contexto comunitario
           </h3>
-          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed m-0">
+          <p className="text-xs sm:text-sm text-fg-secondary leading-relaxed m-0">
             Para preservar la integridad de asignación, trazabilidad territorial e institución responsable por localidad, los reportes se crean ingresando a la vista comunitaria con una ciudad activa seleccionada.
           </p>
         </div>
 
-        <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center gap-3">
+        <div className="pt-3 border-t border-border flex flex-wrap items-center gap-3">
           <Button
             variant="primary"
             onClick={() => router.push("/ciudadano/reclamos/nuevo")}

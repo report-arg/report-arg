@@ -65,9 +65,9 @@ export default function InstitucionRejectModal({
           <div className="flex items-center gap-1.5">
             <label
               htmlFor="motivo-rechazo-institucion"
-              className="text-xs font-semibold text-text-primary"
+              className="text-xs font-semibold text-fg"
             >
-              Motivo del rechazo <span className="text-rose-500">*</span>
+              Motivo del rechazo <span className="text-danger">*</span>
             </label>
             <HelpTooltip
               align="left"

@@ -61,8 +61,8 @@ export default function DashboardAttentionBanner({
     <div
       className={`p-5 rounded-2xl border transition-all ${
         requiereAtencion
-          ? "bg-amber-500/5 dark:bg-amber-500/10 border-amber-300 dark:border-amber-800/60"
-          : "bg-surface border-border-subtle"
+          ? "bg-amber-500/5 border-warning-border"
+          : "bg-surface border-border"
       }`}
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -71,27 +71,27 @@ export default function DashboardAttentionBanner({
             className={`p-2.5 rounded-xl shrink-0 mt-0.5 ${
               requiereAtencion
                 ? "bg-amber-500 text-white"
-                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                : "bg-success-solid/10 text-success"
             }`}
           >
             {requiereAtencion ? <AlertTriangle size={20} /> : <CheckCircle2 size={20} />}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-text-primary m-0">
+              <h3 className="text-sm font-bold text-fg m-0">
                 {requiereAtencion ? "Requiere Atención Administrativa" : "Estado Operativo Normal"}
               </h3>
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
                   requiereAtencion
-                    ? "bg-amber-500/20 text-amber-800 dark:text-amber-300"
-                    : "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                    ? "bg-amber-500/20 text-warning"
+                    : "bg-success-solid/20 text-success"
                 }`}
               >
                 {requiereAtencion ? "Pendientes detectados" : "Al día"}
               </span>
             </div>
-            <p className="text-xs text-text-secondary mt-1 m-0 leading-relaxed max-w-2xl">
+            <p className="text-xs text-fg-secondary mt-1 m-0 leading-relaxed max-w-2xl">
               {requiereAtencion
                 ? `Se detectaron tareas administrativas pendientes de supervisión: ${listaAlertas
                     .map((a) => a.texto)
@@ -111,7 +111,7 @@ export default function DashboardAttentionBanner({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all no-underline shadow-2xs ${
                   alerta.urgente
                     ? "bg-amber-600 hover:bg-amber-700 text-white"
-                    : "bg-surface hover:bg-surface-subtle text-text-primary border border-border-subtle"
+                    : "bg-surface hover:bg-surface-sunken text-fg border border-border"
                 }`}
               >
                 <span>{alerta.accion}</span>

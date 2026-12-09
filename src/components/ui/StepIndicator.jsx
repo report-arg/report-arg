@@ -21,8 +21,8 @@ export default function StepIndicator({ currentStep }) {
                 isActive
                   ? 'bg-primary text-white shadow-xs'
                   : isCompleted
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-surface border border-border-strong text-text-muted'
+                    ? 'bg-success-solid text-white'
+                    : 'bg-surface border border-border-strong text-fg-muted'
               }`}
             >
               {isCompleted ? <Check size={14} strokeWidth={2.5} aria-hidden /> : step.number}
@@ -33,10 +33,10 @@ export default function StepIndicator({ currentStep }) {
 
         const itemClass = `flex items-center gap-2 text-xs sm:text-sm font-semibold transition-colors ${
           isActive
-            ? 'text-primary'
+            ? 'text-primary-fg'
             : isCompleted
-              ? 'text-emerald-700'
-              : 'text-text-muted'
+              ? 'text-success'
+              : 'text-fg-muted'
         }`;
 
         return (
@@ -45,7 +45,7 @@ export default function StepIndicator({ currentStep }) {
               <Link
                 href={step.href}
                 title="Volver a elegir tipo de cuenta"
-                className={`${itemClass} hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md`}
+                className={`${itemClass} hover:text-primary-fg hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md`}
               >
                 {content}
               </Link>
@@ -56,7 +56,7 @@ export default function StepIndicator({ currentStep }) {
             {index < STEPS.length - 1 && (
               <div
                 className={`w-6 sm:w-10 h-0.5 rounded-full transition-colors ${
-                  currentStep > step.number ? 'bg-emerald-500' : 'bg-border-strong'
+                  currentStep > step.number ? 'bg-success-solid' : 'bg-border-strong'
                 }`}
               />
             )}

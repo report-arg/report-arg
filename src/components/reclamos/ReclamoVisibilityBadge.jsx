@@ -16,9 +16,9 @@ export default function ReclamoVisibilityBadge({ visibilidad = "publico", size =
       className={className}
       icon={
         esPrivado ? (
-          <ShieldAlert size={12} className="text-rose-600 dark:text-rose-400 shrink-0" />
+          <ShieldAlert size={12} className="text-danger shrink-0" />
         ) : (
-          <Eye size={12} className="text-sky-600 dark:text-sky-400 shrink-0" />
+          <Eye size={12} className="text-info shrink-0" />
         )
       }
     >

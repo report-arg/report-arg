@@ -58,20 +58,20 @@ const SortDropdown = forwardRef(function SortDropdown(
         aria-expanded={isOpen}
         className={`w-full h-9 flex items-center justify-between gap-2.5 bg-surface border text-xs px-3.5 rounded-xl transition-all cursor-pointer shadow-xs focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed ${
           isOpen
-            ? "border-primary ring-2 ring-primary/20 text-text-primary"
-            : "border-border-subtle hover:border-border-strong text-text-secondary"
+            ? "border-primary ring-2 ring-primary/20 text-fg"
+            : "border-border hover:border-border-strong text-fg-secondary"
         } ${triggerClassName}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <SelectedIcon size={14} className="text-primary shrink-0" />
-          <span className="font-semibold text-text-primary truncate">
+          <SelectedIcon size={14} className="text-primary-fg shrink-0" />
+          <span className="font-semibold text-fg truncate">
             {selectedOption?.label || placeholder}
           </span>
         </div>
 
         <ChevronDown
           size={14}
-          className={`text-text-muted shrink-0 transition-transform duration-200 ${
+          className={`text-fg-muted shrink-0 transition-transform duration-200 ${
             isOpen ? "rotate-180" : ""
           }`}
         />
@@ -86,7 +86,7 @@ const SortDropdown = forwardRef(function SortDropdown(
             menuClassName || "right-0 w-[220px]"
           }`}
         >
-          <div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-border-subtle">
+          <div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-border">
             {options.map((opt) => {
               const isSelected = opt.value === value;
               const OptionIcon = opt.icon || Clock;
@@ -103,8 +103,8 @@ const SortDropdown = forwardRef(function SortDropdown(
                   }}
                   className={`w-full flex items-center justify-between px-4 py-2.5 text-left text-xs transition-colors cursor-pointer group ${
                     isSelected
-                      ? "bg-primary-subtle font-bold text-text-primary"
-                      : "font-medium text-text-secondary hover:bg-surface-subtle"
+                      ? "bg-primary-subtle font-bold text-fg"
+                      : "font-medium text-fg-secondary hover:bg-surface-sunken"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -112,14 +112,14 @@ const SortDropdown = forwardRef(function SortDropdown(
                       size={14}
                       className={`shrink-0 ${
                         isSelected
-                          ? "text-primary"
-                          : "text-text-muted group-hover:text-text-secondary"
+                          ? "text-primary-fg"
+                          : "text-fg-muted group-hover:text-fg-secondary"
                       }`}
                     />
                     <span className="truncate">{opt.label}</span>
                   </div>
                   {isSelected && (
-                    <Check size={14} className="text-primary shrink-0 ml-2" />
+                    <Check size={14} className="text-primary-fg shrink-0 ml-2" />
                   )}
                 </button>
               );

@@ -117,7 +117,7 @@ export default function CiudadModals({
         {modalPrincipal && (
           <div className="space-y-3 pt-2">
             {(modalPrincipal.instituciones_elegibles || []).length === 0 ? (
-              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300 space-y-2">
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-warning/25 text-xs text-warning space-y-2">
                 <p className="font-bold m-0">
                   Sin instituciones verificadas elegibles en {modalPrincipal.nombre}
                 </p>
@@ -175,7 +175,7 @@ export default function CiudadModals({
           />
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-text-secondary">
+            <label className="block text-xs font-bold text-fg-secondary">
               Localidad oficial *
             </label>
             <Combobox

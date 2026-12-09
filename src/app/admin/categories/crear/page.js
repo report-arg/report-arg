@@ -82,9 +82,9 @@ export default function CrearCategoriaPage() {
         }
       />
 
-      <div className="bg-surface rounded-2xl border border-border-subtle p-6 max-w-2xl shadow-xs space-y-5">
+      <div className="bg-surface rounded-2xl border border-border p-6 max-w-2xl shadow-xs space-y-5">
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 text-xs font-semibold border border-rose-200 dark:border-rose-800/40">
+          <div className="p-3.5 rounded-xl bg-danger-subtle text-danger text-xs font-semibold border border-danger-border">
             {error}
           </div>
         )}
@@ -138,15 +138,15 @@ export default function CrearCategoriaPage() {
                     estado: e.target.checked ? "activo" : "inactivo",
                   }))
                 }
-                className="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer"
+                className="w-4 h-4 rounded text-primary-fg focus:ring-primary cursor-pointer"
               />
-              <span className="text-xs font-semibold text-text-primary">
+              <span className="text-xs font-semibold text-fg">
                 Categoría activa (habilitada para selección de vecinos e instituciones)
               </span>
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-subtle">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
             <Button
               type="button"
               onClick={() => router.push("/admin/categories")}

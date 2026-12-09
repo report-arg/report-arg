@@ -168,23 +168,23 @@ export default function Select({
         }}
         className={`w-full min-h-10 rounded-control border bg-surface px-3 py-2 text-body-sm text-left transition-all flex items-center justify-between gap-2 cursor-pointer shadow-2xs select-none ${
           disabled
-            ? "border-border-subtle/50 text-text-muted/50 cursor-not-allowed bg-surface-subtle/40"
+            ? "border-border/50 text-fg-muted/50 cursor-not-allowed bg-surface-sunken/40"
             : isOpen
-            ? "border-primary ring-2 ring-primary/20 text-text-primary"
+            ? "border-primary ring-2 ring-primary/20 text-fg"
             : error
-            ? "border-danger text-text-primary focus-visible:outline-none focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/20"
-            : "border-border-input text-text-primary hover:border-fg-muted hover:bg-surface-subtle/30 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+            ? "border-danger text-fg focus-visible:outline-none focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/20"
+            : "border-border-input text-fg hover:border-fg-muted hover:bg-surface-sunken/30 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
         } ${className}`}
       >
-        <span className={`truncate font-medium ${selectedOption ? "text-text-primary" : "text-text-muted"}`}>
+        <span className={`truncate font-medium ${selectedOption ? "text-fg" : "text-fg-muted"}`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
 
         {/* Flechita estilizada que rota suavemente */}
         <ChevronDown
           size={14}
-          className={`shrink-0 text-text-muted transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-primary" : ""
+          className={`shrink-0 text-fg-muted transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-primary-fg" : ""
           }`}
           aria-hidden="true"
         />
@@ -214,13 +214,13 @@ export default function Select({
                   isSelected
                     ? "bg-primary-subtle text-primary-fg font-semibold"
                     : isHighlighted
-                    ? "bg-surface-subtle text-text-primary"
-                    : "text-text-secondary hover:text-text-primary hover:bg-surface-subtle/60"
+                    ? "bg-surface-sunken text-fg"
+                    : "text-fg-secondary hover:text-fg hover:bg-surface-sunken/60"
                 }`}
               >
                 <span className="truncate">{opt.label}</span>
                 {isSelected && (
-                  <Check size={13} className="text-primary shrink-0" aria-hidden="true" />
+                  <Check size={13} className="text-primary-fg shrink-0" aria-hidden="true" />
                 )}
               </div>
             );

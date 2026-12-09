@@ -36,10 +36,10 @@ export default function UsersPage() {
   }, []);
 
   const statsCards = [
-    { label: "Total Usuarios", value: stats.total, icon: Users, color: "text-primary" },
-    { label: "Activos", value: stats.activos, icon: UserCheck, color: "text-emerald-600" },
-    { label: "Inactivos", value: stats.inactivos, icon: UserX, color: "text-rose-600" },
-    { label: "Administradores", value: stats.admins, icon: Shield, color: "text-amber-600" },
+    { label: "Total Usuarios", value: stats.total, icon: Users, color: "text-primary-fg" },
+    { label: "Activos", value: stats.activos, icon: UserCheck, color: "text-success" },
+    { label: "Inactivos", value: stats.inactivos, icon: UserX, color: "text-danger" },
+    { label: "Administradores", value: stats.admins, icon: Shield, color: "text-warning" },
   ];
 
   return (
@@ -65,16 +65,16 @@ export default function UsersPage() {
           return (
             <div
               key={item.label}
-              className="p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs"
+              className="p-4 rounded-2xl bg-surface border border-border shadow-xs"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-text-muted">{item.label}</span>
+                <span className="text-xs font-semibold text-fg-muted">{item.label}</span>
                 <Icon size={16} className={item.color} />
               </div>
               {loadingStats ? (
                 <Skeleton variant="text" className="h-8 w-14" />
               ) : (
-                <p className="text-2xl font-bold text-text-primary m-0">
+                <p className="text-2xl font-bold text-fg m-0">
                   {Number(item.value || 0).toLocaleString("es-AR")}
                 </p>
               )}

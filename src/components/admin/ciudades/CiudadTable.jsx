@@ -23,14 +23,14 @@ export default function CiudadTable({
   onAbrirDesactivar = () => {},
 }) {
   return (
-    <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
+    <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
       {/* Cabecera de la tabla */}
-      <div className="p-4 sm:p-5 border-b border-border-subtle flex items-center justify-between">
+      <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold text-text-primary m-0">
+          <h3 className="text-sm font-bold text-fg m-0">
             Padrón Territorial de Ciudades
           </h3>
-          <p className="text-xs text-text-muted m-0 mt-0.5">
+          <p className="text-xs text-fg-muted m-0 mt-0.5">
             {ciudades.length}{" "}
             {ciudades.length === 1 ? "localidad encontrada" : "localidades encontradas"}
           </p>
@@ -41,14 +41,14 @@ export default function CiudadTable({
         <TableSkeleton columns={5} rows={6} hasMobileCards={false} />
       ) : error ? (
         <div className="py-12 px-4 text-center">
-          <p className="text-xs text-rose-600 font-semibold mb-3">{error}</p>
+          <p className="text-xs text-danger font-semibold mb-3">{error}</p>
           <Button onClick={onReintentar} variant="outline" size="sm">
             Reintentar
           </Button>
         </div>
       ) : ciudades.length === 0 ? (
-        <div className="py-16 text-center text-text-muted text-xs space-y-2 px-4">
-          <p className="font-semibold text-text-primary m-0">
+        <div className="py-16 text-center text-fg-muted text-xs space-y-2 px-4">
+          <p className="font-semibold text-fg m-0">
             No se encontraron localidades con los filtros seleccionados.
           </p>
           <p className="m-0">
@@ -59,7 +59,7 @@ export default function CiudadTable({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
+              <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
                 <th className="py-3 px-4">Ciudad y Provincia</th>
                 <th className="py-3 px-4">Estado</th>
                 <th className="py-3 px-4">Institución Principal</th>
@@ -67,7 +67,7 @@ export default function CiudadTable({
                 <th className="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-border">
               {ciudades.map((c) => {
                 const esActiva = Number(c.activa ?? 1) === 1;
                 const tienePrincipal = Boolean(c.id_institucion_principal);
@@ -76,22 +76,22 @@ export default function CiudadTable({
                   : [];
 
                 return (
-                  <tr key={c.id} className="hover:bg-surface-subtle/50 transition-colors">
+                  <tr key={c.id} className="hover:bg-surface-sunken/50 transition-colors">
                     {/* Ciudad y Provincia */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
                         <div
                           className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
                             esActiva
-                              ? "bg-primary/10 text-primary border-primary/20"
-                              : "bg-surface-subtle text-text-muted border-border-subtle"
+                              ? "bg-primary/10 text-primary-fg border-primary/20"
+                              : "bg-surface-sunken text-fg-muted border-border"
                           }`}
                         >
                           <MapPin size={15} />
                         </div>
                         <div>
-                          <p className="font-bold text-text-primary m-0">{c.nombre}</p>
-                          <p className="text-[11px] text-text-muted m-0">{c.provincia}</p>
+                          <p className="font-bold text-fg m-0">{c.nombre}</p>
+                          <p className="text-xs text-fg-muted m-0">{c.provincia}</p>
                         </div>
                       </div>
                     </td>
@@ -114,12 +114,12 @@ export default function CiudadTable({
                       {tienePrincipal ? (
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center gap-1.5">
-                            <Crown size={13} className="text-amber-500 shrink-0" />
-                            <span className="font-bold text-text-primary">
+                            <Crown size={13} className="text-warning shrink-0" />
+                            <span className="font-bold text-fg">
                               {c.institucion_principal_nombre}
                             </span>
                           </div>
-                          <span className="text-[11px] text-text-muted">
+                          <span className="text-xs text-fg-muted">
                             Responsable general de la ciudad
                           </span>
                         </div>
@@ -128,7 +128,7 @@ export default function CiudadTable({
                           <Badge variant="danger" size="sm">
                             Sin institución principal
                           </Badge>
-                          <span className="text-[11px] text-text-muted">
+                          <span className="text-xs text-fg-muted">
                             {elegibles.length > 0
                               ? `${elegibles.length} ${
                                   elegibles.length === 1
@@ -143,18 +143,18 @@ export default function CiudadTable({
 
                     {/* Comunidad y Actividad */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <div className="flex flex-wrap items-center gap-3 text-text-secondary">
+                      <div className="flex flex-wrap items-center gap-3 text-fg-secondary">
                         <span
                           className="inline-flex items-center gap-1"
                           title="Instituciones verificadas y activas"
                         >
-                          <Building2 size={13} className="text-text-muted" />
-                          <strong className="text-text-primary">
+                          <Building2 size={13} className="text-fg-muted" />
+                          <strong className="text-fg">
                             {c.instituciones_verificadas ?? 0}
                           </strong>{" "}
                           inst.
                           {Number(c.instituciones_pendientes) > 0 && (
-                            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[10px] font-bold">
+                            <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-warning text-xs font-bold">
                               +{c.instituciones_pendientes} pend.
                             </span>
                           )}
@@ -164,8 +164,8 @@ export default function CiudadTable({
                           className="inline-flex items-center gap-1"
                           title="Ciudadanos registrados en la localidad"
                         >
-                          <Users size={13} className="text-text-muted" />
-                          <strong className="text-text-primary">
+                          <Users size={13} className="text-fg-muted" />
+                          <strong className="text-fg">
                             {c.ciudadanos_total ?? 0}
                           </strong>{" "}
                           vecinos
@@ -175,8 +175,8 @@ export default function CiudadTable({
                           className="inline-flex items-center gap-1"
                           title="Total de reclamos en la ciudad"
                         >
-                          <FileText size={13} className="text-text-muted" />
-                          <strong className="text-text-primary">
+                          <FileText size={13} className="text-fg-muted" />
+                          <strong className="text-fg">
                             {c.reclamos_total ?? 0}
                           </strong>{" "}
                           reclamos

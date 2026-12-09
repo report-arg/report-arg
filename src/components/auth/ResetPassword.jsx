@@ -116,14 +116,14 @@ export default function ResetPassword({ initialToken = '' }) {
       {/* Estado 1: Contraseña actualizada */}
       {token && changed ? (
         <div className="text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-success-subtle text-success border border-success-border flex items-center justify-center mx-auto">
             <CheckCircle2 size={28} aria-hidden />
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-fg">
               Contraseña actualizada
             </h2>
-            <p className="text-sm text-text-secondary mt-2 leading-relaxed">
+            <p className="text-sm text-fg-secondary mt-2 leading-relaxed">
               Tu contraseña se guardó correctamente. Ya podés iniciar sesión con tu nueva clave.
             </p>
           </div>
@@ -137,13 +137,13 @@ export default function ResetPassword({ initialToken = '' }) {
         /* Estado 2: Definir nueva contraseña */
         <div>
           <div className="mb-6">
-            <div className="w-11 h-11 rounded-2xl bg-primary-subtle text-primary border border-official-border flex items-center justify-center mb-4">
+            <div className="w-11 h-11 rounded-2xl bg-primary-subtle text-primary-fg border border-info-border flex items-center justify-center mb-4">
               <KeyRound size={22} aria-hidden />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary-fg">
               Elegí una nueva contraseña
             </h2>
-            <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">
+            <p className="text-sm text-fg-secondary mt-1.5 leading-relaxed">
               Ingresá y confirmá tu nueva contraseña para recuperar el acceso.
             </p>
           </div>
@@ -172,7 +172,7 @@ export default function ResetPassword({ initialToken = '' }) {
             <div className="pt-3 text-center">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-muted hover:text-primary font-medium hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-fg-muted hover:text-primary-fg font-medium hover:underline"
               >
                 <ArrowLeft size={14} aria-hidden />
                 <span>Volver al inicio de sesión</span>
@@ -183,16 +183,16 @@ export default function ResetPassword({ initialToken = '' }) {
       ) : sentEmail ? (
         /* Estado 3: Enlace enviado */
         <div className="text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-success-subtle text-success border border-success-border flex items-center justify-center mx-auto">
             <MailCheck size={28} aria-hidden />
           </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-fg">
               Enlace enviado
             </h2>
-            <p className="text-sm text-text-secondary mt-2 leading-relaxed">
+            <p className="text-sm text-fg-secondary mt-2 leading-relaxed">
               Te enviamos las instrucciones para restablecer tu acceso a{' '}
-              <strong className="text-text-primary break-all">{sentEmail}</strong>. Revisá también tu carpeta de spam.
+              <strong className="text-fg break-all">{sentEmail}</strong>. Revisá también tu carpeta de spam.
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function ResetPassword({ initialToken = '' }) {
             <div className="pt-1">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-muted hover:text-primary font-medium hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-fg-muted hover:text-primary-fg font-medium hover:underline"
               >
                 <ArrowLeft size={14} aria-hidden />
                 <span>Volver al inicio de sesión</span>
@@ -242,13 +242,13 @@ export default function ResetPassword({ initialToken = '' }) {
         /* Estado 4: Solicitar recuperación */
         <div>
           <div className="mb-6">
-            <div className="w-11 h-11 rounded-2xl bg-primary-subtle text-primary border border-official-border flex items-center justify-center mb-4">
+            <div className="w-11 h-11 rounded-2xl bg-primary-subtle text-primary-fg border border-info-border flex items-center justify-center mb-4">
               <KeyRound size={22} aria-hidden />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary-fg">
               Recuperar contraseña
             </h2>
-            <p className="text-sm text-text-secondary mt-1.5 leading-relaxed">
+            <p className="text-sm text-fg-secondary mt-1.5 leading-relaxed">
               Ingresá tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.
             </p>
           </div>
@@ -271,7 +271,7 @@ export default function ResetPassword({ initialToken = '' }) {
               {unverifiedEmail && (
                 <Link
                   href={`/verify?email=${encodeURIComponent(unverifiedEmail)}`}
-                  className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-semibold underline underline-offset-2 pl-5"
+                  className="inline-flex items-center gap-1 text-primary-fg hover:text-primary-hover font-semibold underline underline-offset-2 pl-5"
                 >
                   <span>Verificar mi correo ahora</span>
                   <ArrowRight size={13} aria-hidden />
@@ -293,7 +293,7 @@ export default function ResetPassword({ initialToken = '' }) {
             <div className="pt-3 text-center">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-text-muted hover:text-primary font-medium hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-fg-muted hover:text-primary-fg font-medium hover:underline"
               >
                 <ArrowLeft size={14} aria-hidden />
                 <span>Volver al inicio de sesión</span>

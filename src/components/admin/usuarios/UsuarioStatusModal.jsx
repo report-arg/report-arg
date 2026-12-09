@@ -48,16 +48,16 @@ export default function UsuarioStatusModal({
       loadingText={isInhabilitar ? "Inhabilitando..." : "Rehabilitando..."}
       icon={
         isInhabilitar ? (
-          <UserX size={20} className="text-rose-600" />
+          <UserX size={20} className="text-danger" />
         ) : (
-          <UserCheck size={20} className="text-emerald-600" />
+          <UserCheck size={20} className="text-success" />
         )
       }
     >
       <div className="mt-4 space-y-3">
         {isInhabilitar && (
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-fg-muted mb-1">
               Motivo de la inhabilitación (opcional para auditoría)
             </label>
             <Textarea
@@ -71,7 +71,7 @@ export default function UsuarioStatusModal({
         )}
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-800 dark:text-rose-300 text-xs">
+          <div className="p-3 rounded-xl bg-danger-subtle border border-danger-border text-danger text-xs">
             {error}
           </div>
         )}

@@ -131,7 +131,7 @@ export default function NotificationBell({
         <Bell size={18} />
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-bold text-white bg-rose-600 rounded-full shadow-xs ring-2 ring-[var(--home-card)] animate-in fade-in zoom-in"
+            className="absolute -top-1 -right-1 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-xs font-bold text-white bg-danger-solid rounded-full shadow-xs ring-2 ring-[var(--home-card)] animate-in fade-in zoom-in"
             aria-label={`${unreadCount} notificaciones no leídas`}
           >
             {unreadCount > 99 ? "99+" : unreadCount}
@@ -162,7 +162,7 @@ export default function NotificationBell({
                 type="button"
                 onClick={handleMarcarTodasLeidas}
                 disabled={actionLoading}
-                className="text-[11px] font-medium text-[var(--home-primary)] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
+                className="text-xs font-medium text-[var(--home-primary)] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
               >
                 <CheckCheck size={13} />
                 <span>Marcar todas</span>
@@ -182,7 +182,7 @@ export default function NotificationBell({
                 <p className="text-xs font-semibold text-[var(--home-text)]">
                   No tenés notificaciones nuevas.
                 </p>
-                <p className="text-[11px] text-[var(--home-muted)] mt-0.5">
+                <p className="text-xs text-[var(--home-muted)] mt-0.5">
                   Te avisaremos sobre novedades importantes.
                 </p>
               </div>
@@ -242,12 +242,12 @@ export default function NotificationBell({
                       </p>
 
                       {!revoked && motivoRechazo && (
-                        <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1 line-clamp-2">
+                        <p className="text-xs text-danger mt-1 line-clamp-2">
                           Motivo: {motivoRechazo}
                         </p>
                       )}
 
-                      <div className="flex items-center justify-between gap-2 mt-2 pt-1 border-t border-[var(--home-border)]/40 text-[10px] text-[var(--home-muted)]">
+                      <div className="flex items-center justify-between gap-2 mt-2 pt-1 border-t border-[var(--home-border)]/40 text-xs text-[var(--home-muted)]">
                         <span>{tiempoRelativo(displayDate) || n.tiempo || "Reciente"}</span>
                         {!revoked && href && (
                           <span className="text-[var(--home-primary)] font-semibold inline-flex items-center gap-0.5">

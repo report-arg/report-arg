@@ -21,13 +21,13 @@ export default function ReclamoFilters({
     (orden && orden !== "recientes");
 
   return (
-    <div className="mb-5 rounded-2xl border border-border-subtle bg-surface p-3 sm:px-4 sm:py-3 shadow-2xs">
+    <div className="mb-5 rounded-2xl border border-border bg-surface p-3 sm:px-4 sm:py-3 shadow-2xs">
       <div className="flex flex-wrap items-end gap-3">
         {/* Filtro Estado */}
         <div className="flex-1 min-w-[150px]">
           <label
             htmlFor={`${id}-estado`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Estado
           </label>
@@ -45,7 +45,7 @@ export default function ReclamoFilters({
         <div className="flex-1 min-w-[170px]">
           <label
             htmlFor={`${id}-categoria`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Categoría
           </label>
@@ -67,7 +67,7 @@ export default function ReclamoFilters({
           <div className="flex-1 min-w-[170px]">
             <label
               htmlFor={`${id}-orden`}
-              className="block text-[11px] font-semibold text-text-muted mb-1"
+              className="block text-xs font-semibold text-fg-muted mb-1"
             >
               Ordenar por
             </label>
@@ -90,8 +90,8 @@ export default function ReclamoFilters({
             aria-disabled={!hayFiltrosActivos}
             className={`h-9 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
               hayFiltrosActivos
-                ? "bg-surface-subtle text-text-primary hover:bg-border-subtle cursor-pointer border border-border-subtle"
-                : "bg-surface-subtle/40 text-text-muted/40 border border-border-subtle/40 cursor-not-allowed"
+                ? "bg-surface-sunken text-fg hover:bg-border cursor-pointer border border-border"
+                : "bg-surface-sunken/40 text-fg-muted/40 border border-border/40 cursor-not-allowed"
             }`}
           >
             {hayFiltrosActivos && <X size={12} className="shrink-0" />}
@@ -102,20 +102,20 @@ export default function ReclamoFilters({
 
       {/* Indicador sutil de filtros activos */}
       {hayFiltrosActivos && (
-        <div className="mt-2.5 pt-2 border-t border-border-subtle/60 flex flex-wrap items-center gap-1.5 text-[11px] text-text-muted">
-          <span className="font-semibold text-text-secondary">Filtros activos:</span>
+        <div className="mt-2.5 pt-2 border-t border-border/60 flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
+          <span className="font-semibold text-fg-secondary">Filtros activos:</span>
           {estado && estado !== "Todos" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
               {estado}
             </span>
           )}
           {categoria && categoria !== "Todas" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
               {categorias.find((c) => String(c.id) === String(categoria))?.nombre || "Categoría"}
             </span>
           )}
           {orden && orden !== "recientes" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
               {orden === "atencion"
                 ? "Requieren atención"
                 : orden === "antiguos"

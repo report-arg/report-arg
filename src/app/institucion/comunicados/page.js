@@ -207,12 +207,12 @@ export default function ComunicadosInstitucionPage() {
       />
 
       {/* Barra de Filtros Unificada */}
-      <div className="mb-5 rounded-2xl border border-border-subtle bg-surface p-3 sm:px-4 sm:py-3 shadow-2xs">
+      <div className="mb-5 rounded-2xl border border-border bg-surface p-3 sm:px-4 sm:py-3 shadow-2xs">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-wrap items-end gap-3 flex-1">
             {/* Filtro por Categoría */}
             <div className="w-full sm:w-auto min-w-[200px]">
-              <label className="block text-[11px] font-semibold text-text-muted mb-1">
+              <label className="block text-xs font-semibold text-fg-muted mb-1">
                 Categoría
               </label>
               <CategoriaDropdown
@@ -233,7 +233,7 @@ export default function ComunicadosInstitucionPage() {
                 <button
                   type="button"
                   onClick={() => setFiltroCategoria("todas")}
-                  className="h-9 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors bg-surface-subtle text-text-primary hover:bg-border-subtle cursor-pointer border border-border-subtle"
+                  className="h-9 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors bg-surface-sunken text-fg hover:bg-border cursor-pointer border border-border"
                 >
                   <X size={12} className="shrink-0" />
                   <span>Limpiar filtro</span>
@@ -243,7 +243,7 @@ export default function ComunicadosInstitucionPage() {
           </div>
 
           {/* Contador de resultados */}
-          <div className="text-xs text-text-muted shrink-0 pb-1.5 font-medium">
+          <div className="text-xs text-fg-muted shrink-0 pb-1.5 font-medium">
             {filtrados.length === 1
               ? "1 comunicado oficial"
               : `${filtrados.length} comunicados oficiales`}
@@ -286,7 +286,7 @@ export default function ComunicadosInstitucionPage() {
                       <button
                         type="button"
                         onClick={() => abrirModalEdicion(com)}
-                        className="p-1.5 text-text-muted hover:text-primary hover:bg-surface-subtle rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-fg-muted hover:text-primary-fg hover:bg-surface-sunken rounded-lg transition-colors cursor-pointer"
                         title="Editar comunicado"
                       >
                         <Pencil size={15} />
@@ -294,7 +294,7 @@ export default function ComunicadosInstitucionPage() {
                       <button
                         type="button"
                         onClick={() => setComunicadoAEliminar(com)}
-                        className="p-1.5 text-text-muted hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-1.5 text-fg-muted hover:text-danger hover:bg-danger-subtle rounded-lg transition-colors cursor-pointer"
                         title="Eliminar comunicado"
                       >
                         <Trash2 size={15} />
@@ -302,10 +302,10 @@ export default function ComunicadosInstitucionPage() {
                     </div>
                   </div>
 
-                  <h3 className="inst-com-title text-base font-bold text-text-primary mb-1.5">{com.titulo}</h3>
+                  <h3 className="inst-com-title text-base font-bold text-fg mb-1.5">{com.titulo}</h3>
 
                   {com.imagen && (
-                    <div className="relative w-full h-36 rounded-xl overflow-hidden border border-border-subtle my-2.5 bg-surface-subtle">
+                    <div className="relative w-full h-36 rounded-xl overflow-hidden border border-border my-2.5 bg-surface-sunken">
                       <Image src={com.imagen} alt={com.titulo} fill unoptimized className="object-cover" />
                     </div>
                   )}
@@ -313,12 +313,12 @@ export default function ComunicadosInstitucionPage() {
                   {com.descripcion && (
                     <RichTextContent
                       html={com.descripcion}
-                      className="inst-com-desc text-xs text-text-secondary line-clamp-3 leading-relaxed mb-3"
+                      className="inst-com-desc text-xs text-fg-secondary line-clamp-3 leading-relaxed mb-3"
                     />
                   )}
                 </div>
 
-                <div className="inst-com-footer pt-2.5 border-t border-border-subtle flex items-center justify-between text-xs text-text-muted mt-2">
+                <div className="inst-com-footer pt-2.5 border-t border-border flex items-center justify-between text-xs text-fg-muted mt-2">
                   <div className="flex items-center gap-1.5">
                     <Clock size={12} />
                     <span>{tiempoRelativo(com.fecha_creacion)}</span>
@@ -326,7 +326,7 @@ export default function ComunicadosInstitucionPage() {
                   <button
                     type="button"
                     onClick={() => abrirModalEdicion(com)}
-                    className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-primary-fg hover:underline cursor-pointer"
                   >
                     Editar
                   </button>
@@ -344,19 +344,19 @@ export default function ComunicadosInstitucionPage() {
           onClick={cerrarModalEdicion}
         >
           <div
-            className="w-full max-w-lg bg-surface rounded-2xl p-6 shadow-xl border border-border-subtle animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-surface rounded-2xl p-6 shadow-xl border border-border animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-border-subtle">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-border">
               <div className="flex items-center gap-2">
-                <Pencil size={18} className="text-primary" />
-                <h3 className="text-base font-bold text-text-primary">Editar Comunicado</h3>
+                <Pencil size={18} className="text-primary-fg" />
+                <h3 className="text-base font-bold text-fg">Editar Comunicado</h3>
               </div>
               <button
                 type="button"
                 onClick={cerrarModalEdicion}
                 disabled={guardando}
-                className="p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+                className="p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-sunken transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -365,27 +365,27 @@ export default function ComunicadosInstitucionPage() {
             <form onSubmit={handleGuardarEdicion} className="space-y-4">
               {/* Título */}
               <div>
-                <label className="block text-xs font-bold text-text-primary mb-1">
-                  Título del comunicado <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-fg mb-1">
+                  Título del comunicado <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
                   value={editTitulo}
                   onChange={e => setEditTitulo(e.target.value)}
                   maxLength={200}
-                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-border-subtle focus:outline-hidden focus:border-primary bg-surface"
+                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-border focus:outline-hidden focus:border-primary bg-surface"
                   placeholder="Título oficial del comunicado..."
                   required
                 />
-                <div className="flex justify-end text-[10px] text-text-muted mt-1">
+                <div className="flex justify-end text-xs text-fg-muted mt-1">
                   {editTitulo.length}/200
                 </div>
               </div>
 
               {/* Categoría */}
               <div>
-                <label className="block text-xs font-bold text-text-primary mb-1">
-                  Categoría <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold text-fg mb-1">
+                  Categoría <span className="text-danger">*</span>
                 </label>
                 <CategoriaDropdown
                   categorias={categorias}
@@ -399,7 +399,7 @@ export default function ComunicadosInstitucionPage() {
 
               {/* Contenido / Descripción */}
               <div>
-                <label className="block text-xs font-bold text-text-primary mb-1">
+                <label className="block text-xs font-bold text-fg mb-1">
                   Contenido o Detalle
                 </label>
                 <RichTextEditor
@@ -414,26 +414,26 @@ export default function ComunicadosInstitucionPage() {
 
               {/* Imagen */}
               <div>
-                <label className="block text-xs font-bold text-text-primary mb-1">
-                  Imagen o Banner <span className="text-text-muted font-normal">(Opcional)</span>
+                <label className="block text-xs font-bold text-fg mb-1">
+                  Imagen o Banner <span className="text-fg-muted font-normal">(Opcional)</span>
                 </label>
                 {editImagenPreview ? (
-                  <div className="relative w-full h-40 rounded-xl overflow-hidden border border-border-subtle bg-surface-subtle group">
+                  <div className="relative w-full h-40 rounded-xl overflow-hidden border border-border bg-surface-sunken group">
                     <Image src={editImagenPreview} alt="Preview" fill unoptimized className="object-cover" />
                     <button
                       type="button"
                       onClick={quitarImagenEdicion}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white hover:bg-rose-600 transition-colors cursor-pointer"
+                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-white hover:bg-danger-solid transition-colors cursor-pointer"
                       title="Quitar imagen"
                     >
                       <X size={15} />
                     </button>
                   </div>
                 ) : (
-                  <label className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border border-dashed border-border-subtle hover:border-primary/50 bg-surface-subtle/50 cursor-pointer transition-colors">
-                    <ImageIcon size={24} className="text-text-muted" />
-                    <span className="text-xs text-text-secondary font-medium">Hacé clic para adjuntar imagen</span>
-                    <span className="text-[10px] text-text-muted">JPG, PNG o WebP hasta 5MB</span>
+                  <label className="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border border-dashed border-border hover:border-primary/50 bg-surface-sunken/50 cursor-pointer transition-colors">
+                    <ImageIcon size={24} className="text-fg-muted" />
+                    <span className="text-xs text-fg-secondary font-medium">Hacé clic para adjuntar imagen</span>
+                    <span className="text-xs text-fg-muted">JPG, PNG o WebP hasta 5MB</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -445,12 +445,12 @@ export default function ComunicadosInstitucionPage() {
               </div>
 
               {/* Acciones */}
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border-subtle">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={cerrarModalEdicion}
                   disabled={guardando}
-                  className="px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-subtle rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-fg-secondary hover:bg-surface-sunken rounded-xl transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -481,23 +481,23 @@ export default function ComunicadosInstitucionPage() {
           onClick={() => !eliminando && setComunicadoAEliminar(null)}
         >
           <div
-            className="w-full max-w-sm bg-surface rounded-2xl p-5 shadow-xl border border-border-subtle animate-in fade-in zoom-in duration-150"
+            className="w-full max-w-sm bg-surface rounded-2xl p-5 shadow-xl border border-border animate-in fade-in zoom-in duration-150"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 text-rose-600 mb-2">
+            <div className="flex items-center gap-2.5 text-danger mb-2">
               <AlertTriangle size={20} />
               <h3 className="text-sm font-bold">¿Eliminar comunicado?</h3>
             </div>
-            <p className="text-xs text-text-muted leading-relaxed mb-3">
-              Estás a punto de eliminar <strong className="text-text-primary">&ldquo;{comunicadoAEliminar.titulo}&rdquo;</strong>.
+            <p className="text-xs text-fg-muted leading-relaxed mb-3">
+              Estás a punto de eliminar <strong className="text-fg">&ldquo;{comunicadoAEliminar.titulo}&rdquo;</strong>.
               Esta publicación desaparecerá inmediatamente del feed público y de tu panel. Esta acción no se puede deshacer.
             </p>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
               <button
                 type="button"
                 onClick={() => setComunicadoAEliminar(null)}
                 disabled={eliminando}
-                className="px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-subtle rounded-lg transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-secondary hover:bg-surface-sunken rounded-lg transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
@@ -505,7 +505,7 @@ export default function ComunicadosInstitucionPage() {
                 type="button"
                 onClick={handleConfirmarEliminar}
                 disabled={eliminando}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-danger-solid hover:bg-danger-solid rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 {eliminando ? (
                   <>

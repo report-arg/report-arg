@@ -34,7 +34,7 @@ export default function SolicitudActivacionPage() {
       : "Ciudadano";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--background)]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
       {session?.user ? (
         <div className="sticky top-0 z-30">
           <AppNavbar

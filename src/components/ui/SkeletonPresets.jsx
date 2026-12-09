@@ -88,7 +88,7 @@ export function FeedCardSkeleton({ count = 3, withMedia = false, className = "sp
           {withMedia && idx === 0 && (
             <Skeleton variant="rounded" className="h-44 w-full rounded-xl" />
           )}
-          <div className="pt-2 border-t border-border-subtle flex items-center justify-between">
+          <div className="pt-2 border-t border-border flex items-center justify-between">
             <Skeleton variant="text" className="h-3.5 w-24" />
             <Skeleton variant="text" className="h-3.5 w-20" />
           </div>
@@ -105,17 +105,17 @@ export function FeedCardSkeleton({ count = 3, withMedia = false, className = "sp
 export function TableSkeleton({ columns = 5, rows = 6, hasMobileCards = true }) {
   return (
     <div
-      className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden"
+      className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden"
       aria-hidden="true"
     >
       {/* Vista Desktop */}
       <div className={hasMobileCards ? "hidden md:block" : "block"}>
-        <div className="bg-surface-subtle border-b border-border-subtle px-4 py-3 grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+        <div className="bg-surface-sunken border-b border-border px-4 py-3 grid gap-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
           {Array.from({ length: columns }).map((_, cIdx) => (
             <Skeleton key={cIdx} variant="text" className="h-3 w-20" />
           ))}
         </div>
-        <div className="divide-y divide-border-subtle">
+        <div className="divide-y divide-border">
           {Array.from({ length: rows }).map((_, rIdx) => (
             <div
               key={rIdx}
@@ -136,7 +136,7 @@ export function TableSkeleton({ columns = 5, rows = 6, hasMobileCards = true }) 
 
       {/* Vista Mobile */}
       {hasMobileCards && (
-        <div className="md:hidden divide-y divide-border-subtle">
+        <div className="md:hidden divide-y divide-border">
           {Array.from({ length: Math.min(rows, 4) }).map((_, idx) => (
             <div key={idx} className="p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
@@ -163,7 +163,7 @@ export function ReclamoDetailSkeleton() {
   return (
     <div className="w-full max-w-4xl mx-auto pb-8 space-y-3" aria-hidden="true">
       <Skeleton variant="rounded" className="h-8 w-36" />
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs divide-y divide-border-subtle overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-border shadow-xs divide-y divide-border overflow-hidden">
         <div className="p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <Skeleton variant="text" className="h-7 w-3/4" />
@@ -205,7 +205,7 @@ export function NotificationListSkeleton({ count = 5 }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="p-4 rounded-xl bg-surface border border-border-subtle flex items-start gap-3"
+          className="p-4 rounded-xl bg-surface border border-border flex items-start gap-3"
         >
           <Skeleton variant="circular" className="w-9 h-9 shrink-0" />
           <div className="flex-1 space-y-2">
@@ -225,7 +225,7 @@ export function NotificationListSkeleton({ count = 5 }) {
 export function ChartCardSkeleton({ heightClass = "h-72", className = "" }) {
   return (
     <div
-      className={`rounded-2xl bg-surface border border-border-subtle p-5 sm:p-6 shadow-xs flex flex-col justify-between ${heightClass} ${className}`}
+      className={`rounded-2xl bg-surface border border-border p-5 sm:p-6 shadow-xs flex flex-col justify-between ${heightClass} ${className}`}
       aria-hidden="true"
     >
       <div className="space-y-1.5">
@@ -250,10 +250,10 @@ export function ChartCardSkeleton({ heightClass = "h-72", className = "" }) {
 export function FormCardSkeleton({ fields = 5, className = "" }) {
   return (
     <div
-      className={`rounded-2xl bg-surface border border-border-subtle p-5 sm:p-6 shadow-xs space-y-5 ${className}`}
+      className={`rounded-2xl bg-surface border border-border p-5 sm:p-6 shadow-xs space-y-5 ${className}`}
       aria-hidden="true"
     >
-      <div className="flex items-center gap-4 pb-4 border-b border-border-subtle">
+      <div className="flex items-center gap-4 pb-4 border-b border-border">
         <Skeleton variant="circular" className="w-16 h-16 shrink-0" />
         <div className="space-y-2 flex-1">
           <Skeleton variant="text" className="h-5 w-44" />
@@ -302,7 +302,7 @@ export function ComunicadoGridSkeleton({ count = 3 }) {
               <Skeleton variant="text" className="h-3.5 w-4/5" />
             </div>
           </div>
-          <div className="pt-3 border-t border-border-subtle flex items-center justify-between">
+          <div className="pt-3 border-t border-border flex items-center justify-between">
             <Skeleton variant="text" className="h-3.5 w-20" />
             <Skeleton variant="text" className="h-3.5 w-12" />
           </div>

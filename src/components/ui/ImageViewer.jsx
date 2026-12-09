@@ -79,7 +79,7 @@ export default function ImageViewer({
           {/* Spinner mientras carga */}
           {cargando && !errorCarga && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/80">
-              <Loader2 size={28} className="animate-spin text-primary" />
+              <Loader2 size={28} className="animate-spin text-primary-fg" />
               <span className="text-xs">Cargando imagen...</span>
             </div>
           )}
@@ -87,7 +87,7 @@ export default function ImageViewer({
           {/* Estado de error controlado */}
           {errorCarga ? (
             <div className="py-12 px-6 text-center text-white/90 max-w-sm">
-              <AlertTriangle size={36} className="mx-auto mb-2 text-amber-400" />
+              <AlertTriangle size={36} className="mx-auto mb-2 text-warning" />
               <p className="text-sm font-bold">No se pudo cargar la imagen</p>
               <p className="text-xs text-white/70 mt-1 mb-4 leading-relaxed">
                 El archivo no está disponible, fue eliminado o el enlace no es accesible.

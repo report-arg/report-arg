@@ -2,10 +2,10 @@ import { Check, ArrowRight, Lock } from "lucide-react";
 import { PASOS_SECUENCIA } from "@/utils/claimTimelineUtils";
 
 function getSegmentClass(segIdx, currentIdx, isTerminalResolved) {
-  if (isTerminalResolved) return "bg-emerald-500";
-  if (segIdx < currentIdx - 1) return "bg-emerald-500";
+  if (isTerminalResolved) return "bg-success-solid";
+  if (segIdx < currentIdx - 1) return "bg-success-solid";
   if (segIdx === currentIdx - 1) return "bg-primary";
-  return "bg-border-subtle";
+  return "bg-border";
 }
 
 export default function ReclamoTimeline({ 
@@ -45,7 +45,7 @@ export default function ReclamoTimeline({
                   <div
                     key={segIdx}
                     className={`flex-1 h-0.5 transition-colors ${
-                      isCompletedSeg ? 'bg-emerald-500' : 'bg-border-subtle'
+                      isCompletedSeg ? 'bg-success-solid' : 'bg-border'
                     }`}
                   />
                 );
@@ -85,7 +85,7 @@ export default function ReclamoTimeline({
                 >
                   <div className="relative z-10">
                     {isCompleted && (
-                      <span className="w-9 h-9 rounded-full bg-surface border-2 border-emerald-500 text-emerald-600 flex items-center justify-center shadow-xs">
+                      <span className="w-9 h-9 rounded-full bg-surface border-2 border-success text-success flex items-center justify-center shadow-xs">
                         <Check size={16} strokeWidth={2.5} />
                       </span>
                     )}
@@ -96,31 +96,31 @@ export default function ReclamoTimeline({
                       </span>
                     )}
                     {isNext && (
-                      <span className="w-9 h-9 rounded-full bg-surface border-2 border-primary/40 group-hover:border-primary group-hover:bg-primary-subtle text-primary/70 group-hover:text-primary flex items-center justify-center shadow-xs transition-all">
+                      <span className="w-9 h-9 rounded-full bg-surface border-2 border-primary/40 group-hover:border-primary group-hover:bg-primary-subtle text-primary-fg/70 group-hover:text-primary-fg flex items-center justify-center shadow-xs transition-all">
                         <ArrowRight size={15} strokeWidth={2.2} className="group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     )}
                     {isLocked && (
-                      <span className="w-9 h-9 rounded-full bg-surface border border-border-subtle text-text-muted/60 flex items-center justify-center">
+                      <span className="w-9 h-9 rounded-full bg-surface border border-border text-fg-muted/60 flex items-center justify-center">
                         <Lock size={13} />
                       </span>
                     )}
                   </div>
                   <h4 className={`mt-2.5 text-sm leading-tight ${
-                    isCurrent ? 'font-bold text-primary' : isNext ? 'font-semibold text-text-primary group-hover:text-primary transition-colors' : isCompleted ? 'font-medium text-text-secondary' : 'font-normal text-text-muted'
+                    isCurrent ? 'font-bold text-primary-fg' : isNext ? 'font-semibold text-fg group-hover:text-primary-fg transition-colors' : isCompleted ? 'font-medium text-fg-secondary' : 'font-normal text-fg-muted'
                   }`}>
                     {paso.label}
                   </h4>
                   <div className="mt-1">
-                    {isCompleted && <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">Completado</span>}
-                    {isCurrent && <span className="text-[11px] font-bold text-primary bg-primary-subtle px-2.5 py-0.5 rounded-full border border-primary/30 shadow-2xs">Actual</span>}
+                    {isCompleted && <span className="text-xs font-medium text-success bg-success-subtle px-2.5 py-0.5 rounded-full border border-success-border/70">Completado</span>}
+                    {isCurrent && <span className="text-xs font-bold text-primary-fg bg-primary-subtle px-2.5 py-0.5 rounded-full border border-primary/30 shadow-2xs">Actual</span>}
                     {isNext && (
-                      <span className="text-[11px] font-semibold text-primary bg-primary-subtle/60 group-hover:bg-primary group-hover:text-white px-2.5 py-0.5 rounded-full border border-primary/30 transition-all inline-flex items-center gap-1 shadow-2xs">
+                      <span className="text-xs font-semibold text-primary-fg bg-primary-subtle/60 group-hover:bg-primary group-hover:text-white px-2.5 py-0.5 rounded-full border border-primary/30 transition-all inline-flex items-center gap-1 shadow-2xs">
                         <span>Siguiente</span>
                         <ArrowRight size={10} className="group-hover:translate-x-0.5 transition-transform" />
                       </span>
                     )}
-                    {isLocked && <span className="text-[11px] text-text-muted">Bloqueado</span>}
+                    {isLocked && <span className="text-xs text-fg-muted">Bloqueado</span>}
                   </div>
                 </div>
               );
@@ -130,7 +130,7 @@ export default function ReclamoTimeline({
               <div key={paso.key} className="flex flex-col items-center text-center z-10 w-28">
                 <div className="relative">
                   {isCompleted && (
-                    <span className="w-8 h-8 rounded-full bg-surface border-2 border-emerald-500 text-emerald-600 flex items-center justify-center shadow-xs">
+                    <span className="w-8 h-8 rounded-full bg-surface border-2 border-success text-success flex items-center justify-center shadow-xs">
                       <Check size={14} strokeWidth={2.5} />
                     </span>
                   )}
@@ -141,17 +141,17 @@ export default function ReclamoTimeline({
                     </span>
                   )}
                   {isFuture && (
-                    <span className="w-8 h-8 rounded-full bg-surface border border-border-subtle text-text-muted/40 flex items-center justify-center">
-                      <span className="w-2 h-2 rounded-full bg-border-subtle" />
+                    <span className="w-8 h-8 rounded-full bg-surface border border-border text-fg-muted/40 flex items-center justify-center">
+                      <span className="w-2 h-2 rounded-full bg-border" />
                     </span>
                   )}
                 </div>
                 <span className={`mt-1.5 text-xs leading-tight ${
-                  isCurrent ? 'font-bold text-primary' : isCompleted ? 'font-semibold text-text-primary' : 'font-normal text-text-muted'
+                  isCurrent ? 'font-bold text-primary-fg' : isCompleted ? 'font-semibold text-fg' : 'font-normal text-fg-muted'
                 }`}>
                   {paso.label}
                 </span>
-                <span className={`mt-0.5 text-[10px] ${isCurrent ? 'text-primary font-medium' : 'text-text-muted'}`}>
+                <span className={`mt-0.5 text-xs ${isCurrent ? 'text-primary-fg font-medium' : 'text-fg-muted'}`}>
                   {isCurrent ? (tiempoEnEstado ? `Actual · ${tiempoEnEstado}` : 'Actual') : isCompleted ? 'Completado' : 'Pendiente'}
                 </span>
               </div>
@@ -171,7 +171,7 @@ export default function ReclamoTimeline({
           const isNext = !isTerminalResolved && idx === currentStepIdx + 1;
           const isLocked = !isTerminalResolved && idx > currentStepIdx + 1;
           const segColorInteractive = !isLast ? getSegmentClass(idx, currentStepIdx, isTerminalResolved) : '';
-          const segColorCitizen = isCompleted ? 'bg-emerald-500' : 'bg-border-subtle';
+          const segColorCitizen = isCompleted ? 'bg-success-solid' : 'bg-border';
 
           if (isInteractive) {
             return (
@@ -194,7 +194,7 @@ export default function ReclamoTimeline({
                 <div className="flex flex-col items-center w-8 shrink-0">
                   <div className="relative z-10">
                     {isCompleted && (
-                      <span className="w-8 h-8 rounded-full bg-surface border-2 border-emerald-500 text-emerald-600 flex items-center justify-center shadow-xs">
+                      <span className="w-8 h-8 rounded-full bg-surface border-2 border-success text-success flex items-center justify-center shadow-xs">
                         <Check size={14} strokeWidth={2.5} />
                       </span>
                     )}
@@ -205,12 +205,12 @@ export default function ReclamoTimeline({
                       </span>
                     )}
                     {isNext && (
-                      <span className="w-8 h-8 rounded-full bg-surface border-2 border-primary/40 text-primary flex items-center justify-center shadow-xs">
+                      <span className="w-8 h-8 rounded-full bg-surface border-2 border-primary/40 text-primary-fg flex items-center justify-center shadow-xs">
                         <ArrowRight size={14} strokeWidth={2.2} />
                       </span>
                     )}
                     {isLocked && (
-                      <span className="w-8 h-8 rounded-full bg-surface border border-border-subtle text-text-muted/60 flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-surface border border-border text-fg-muted/60 flex items-center justify-center">
                         <Lock size={12} />
                       </span>
                     )}
@@ -219,20 +219,20 @@ export default function ReclamoTimeline({
                 </div>
                 <div className="flex-1 flex items-center justify-between min-w-0">
                   <span className={`text-sm ${
-                    isCurrent ? 'font-bold text-primary' : isCompleted ? 'font-medium text-text-secondary' : isNext ? 'font-semibold text-text-primary' : 'font-normal text-text-muted'
+                    isCurrent ? 'font-bold text-primary-fg' : isCompleted ? 'font-medium text-fg-secondary' : isNext ? 'font-semibold text-fg' : 'font-normal text-fg-muted'
                   }`}>
                     {paso.label}
                   </span>
                   <div>
-                    {isCompleted && <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">Completado</span>}
-                    {isCurrent && <span className="text-[11px] font-bold text-primary bg-primary-subtle px-2.5 py-0.5 rounded-full border border-primary/30 shadow-2xs">Actual</span>}
+                    {isCompleted && <span className="text-xs font-medium text-success bg-success-subtle px-2.5 py-0.5 rounded-full border border-success-border/70">Completado</span>}
+                    {isCurrent && <span className="text-xs font-bold text-primary-fg bg-primary-subtle px-2.5 py-0.5 rounded-full border border-primary/30 shadow-2xs">Actual</span>}
                     {isNext && (
-                      <span className="text-[11px] font-semibold text-primary bg-primary-subtle/60 px-2.5 py-0.5 rounded-full border border-primary/30 inline-flex items-center gap-1 shadow-2xs">
+                      <span className="text-xs font-semibold text-primary-fg bg-primary-subtle/60 px-2.5 py-0.5 rounded-full border border-primary/30 inline-flex items-center gap-1 shadow-2xs">
                         <span>Siguiente</span>
                         <ArrowRight size={10} />
                       </span>
                     )}
-                    {isLocked && <span className="text-[11px] text-text-muted">Bloqueado</span>}
+                    {isLocked && <span className="text-xs text-fg-muted">Bloqueado</span>}
                   </div>
                 </div>
               </div>
@@ -244,7 +244,7 @@ export default function ReclamoTimeline({
               <div className="flex flex-col items-center w-8 shrink-0">
                 <div className="relative z-10">
                   {isCompleted && (
-                    <span className="w-7 h-7 rounded-full bg-surface border-2 border-emerald-500 text-emerald-600 flex items-center justify-center shadow-xs">
+                    <span className="w-7 h-7 rounded-full bg-surface border-2 border-success text-success flex items-center justify-center shadow-xs">
                       <Check size={12} strokeWidth={2.5} />
                     </span>
                   )}
@@ -255,8 +255,8 @@ export default function ReclamoTimeline({
                     </span>
                   )}
                   {isFuture && (
-                    <span className="w-7 h-7 rounded-full bg-surface border border-border-subtle text-text-muted/40 flex items-center justify-center">
-                      <span className="w-1.5 h-1.5 rounded-full bg-border-subtle" />
+                    <span className="w-7 h-7 rounded-full bg-surface border border-border text-fg-muted/40 flex items-center justify-center">
+                      <span className="w-1.5 h-1.5 rounded-full bg-border" />
                     </span>
                   )}
                 </div>
@@ -264,12 +264,12 @@ export default function ReclamoTimeline({
               </div>
               <div className="flex-1 flex items-center justify-between min-w-0">
                 <span className={`text-xs ${
-                  isCurrent ? 'font-bold text-primary' : isCompleted ? 'font-medium text-text-secondary' : 'font-normal text-text-muted'
+                  isCurrent ? 'font-bold text-primary-fg' : isCompleted ? 'font-medium text-fg-secondary' : 'font-normal text-fg-muted'
                 }`}>
                   {paso.label}
                 </span>
-                <span className={`text-[10px] ${
-                  isCompleted ? 'text-emerald-700 dark:text-emerald-400' : isCurrent ? 'font-bold text-primary' : 'text-text-muted'
+                <span className={`text-xs ${
+                  isCompleted ? 'text-success' : isCurrent ? 'font-bold text-primary-fg' : 'text-fg-muted'
                 }`}>
                   {isCurrent ? (tiempoEnEstado ? `Actual · ${tiempoEnEstado}` : 'Actual') : isCompleted ? 'Completado' : 'Pendiente'}
                 </span>

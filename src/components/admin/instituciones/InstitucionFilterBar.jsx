@@ -35,7 +35,7 @@ export default function InstitucionFilterBar({
   ];
 
   return (
-    <div className="bg-surface rounded-2xl border border-border-subtle p-4 sm:p-5 flex flex-col gap-4 shadow-2xs">
+    <div className="bg-surface rounded-2xl border border-border p-4 sm:p-5 flex flex-col gap-4 shadow-2xs">
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Buscador */}
         <div className="flex-1">
@@ -94,7 +94,7 @@ export default function InstitucionFilterBar({
 
       {/* Pestañas de estado */}
       {showStatusFilters && (
-        <div className="flex flex-wrap items-center gap-1.5 bg-surface-subtle p-1 rounded-xl border border-border-subtle w-fit">
+        <div className="flex flex-wrap items-center gap-1.5 bg-surface-sunken p-1 rounded-xl border border-border w-fit">
           {ESTADOS.map((est) => {
             const active = filtroEstado === est.key;
             return (
@@ -106,8 +106,8 @@ export default function InstitucionFilterBar({
                 onClick={() => onFiltroEstadoChange?.(est.key)}
                 className={
                   active
-                    ? "bg-surface text-primary shadow-2xs border-border-subtle font-bold"
-                    : "text-text-muted hover:text-text-primary border-transparent"
+                    ? "bg-surface text-primary-fg shadow-2xs border-border font-bold"
+                    : "text-fg-muted hover:text-fg border-transparent"
                 }
               >
                 {est.label}

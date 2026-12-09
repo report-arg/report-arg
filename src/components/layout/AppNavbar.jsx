@@ -154,7 +154,7 @@ export default function AppNavbar({
             <span className="relative w-[34px] h-[34px] rounded-full overflow-hidden bg-primary text-white flex items-center justify-center text-caption font-bold shrink-0">
               {fotoUrl ? <Image src={fotoUrl} alt="" fill unoptimized className="object-cover" /> : iniciales}
             </span>
-            <ChevronDown size={14} className={`text-slate-300 transition-transform ${profileOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+            <ChevronDown size={14} className={`text-fg-muted transition-transform ${profileOpen ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
 
           {profileOpen && (

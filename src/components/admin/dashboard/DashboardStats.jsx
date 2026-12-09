@@ -127,7 +127,7 @@ export default function DashboardStats() {
     <div className="space-y-6">
       {/* Botón de recarga sutil en encabezado del dashboard */}
       <div className="flex items-center justify-between">
-        <p className="text-xs text-text-muted m-0">
+        <p className="text-xs text-fg-muted m-0">
           Supervisión centralizada del estado territorial, solicitudes y salud operativa.
         </p>
         <Button
@@ -135,7 +135,7 @@ export default function DashboardStats() {
           disabled={refreshing}
           variant="outline"
           size="sm"
-          leftIcon={<RefreshCw size={13} className={refreshing ? "animate-spin text-primary" : ""} />}
+          leftIcon={<RefreshCw size={13} className={refreshing ? "animate-spin text-primary-fg" : ""} />}
         >
           {refreshing ? "Actualizando..." : "Actualizar datos"}
         </Button>
@@ -143,11 +143,11 @@ export default function DashboardStats() {
 
       {/* Alerta de error si ocurrió algún fallo de red */}
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 text-rose-800 dark:text-rose-300 flex items-center justify-between text-xs">
+        <div className="p-4 rounded-2xl bg-danger-subtle border border-danger-border text-danger flex items-center justify-between text-xs">
           <span>{error}</span>
           <button
             onClick={() => cargarDatos()}
-            className="underline font-bold hover:text-rose-950 cursor-pointer"
+            className="underline font-bold hover:text-danger cursor-pointer"
           >
             Reintentar
           </button>

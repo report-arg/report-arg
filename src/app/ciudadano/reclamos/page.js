@@ -93,15 +93,15 @@ function MisReclamosContent() {
           description="Tus reclamos personales pertenecen exclusivamente a tu ciudad de residencia."
         />
 
-        <div className="max-w-xl mx-auto rounded-2xl bg-surface border border-border-subtle shadow-xs p-6 sm:p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary border border-primary/20 flex items-center justify-center mx-auto">
+        <div className="max-w-xl mx-auto rounded-2xl bg-surface border border-border shadow-xs p-6 sm:p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary-fg border border-primary/20 flex items-center justify-center mx-auto">
             <Globe size={22} />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-base sm:text-lg font-bold text-text-primary m-0">
+            <h2 className="text-base sm:text-lg font-bold text-fg m-0">
               Estás explorando {ciudadSeleccionada?.nombre || "otra ciudad"} como visitante
             </h2>
-            <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+            <p className="text-xs sm:text-sm text-fg-secondary m-0 leading-relaxed">
               {ciudadResidencia?.activa && ciudadResidencia?.id
                 ? `Para no mezclar información entre ciudades, volvé a ${ciudadResidencia.nombre} para consultar y gestionar tus reclamos.`
                 : "Tu ciudad de residencia todavía no se encuentra activa en ReportARG. Cuando sea habilitada, vas a poder crear y seguir tus reclamos aquí."}
@@ -211,12 +211,12 @@ function MisReclamosContent() {
               <Link
                 key={r.id}
                 href={`/ciudadano/reclamos/${r.id}`}
-                className="block p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="block p-4 rounded-2xl bg-surface border border-border shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {/* Fila Superior: Título + Estado Badge + Chevron */}
                 <div className="flex items-start justify-between gap-3 mb-1.5">
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-bold text-text-primary group-hover:text-primary transition-colors leading-snug line-clamp-2">
+                    <h2 className="text-base font-bold text-fg group-hover:text-primary-fg transition-colors leading-snug line-clamp-2">
                       {r.titulo}
                     </h2>
                   </div>
@@ -225,21 +225,21 @@ function MisReclamosContent() {
                     <StatusBadge status={r.estado} size="sm" />
                     <ChevronRight
                       size={16}
-                      className="text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all"
+                      className="text-fg-muted group-hover:text-primary-fg group-hover:translate-x-0.5 transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Fila de Metadatos Limpia (Privado/Público, Categoría, Institución, Ubicación, Editado) */}
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-muted mb-3">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-fg-muted mb-3">
                   {/* Visibilidad */}
                   {r.visibilidad === "privado" ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-rose-700 dark:text-rose-400">
+                    <span className="inline-flex items-center gap-1 font-semibold text-danger">
                       <ShieldAlert size={12} className="shrink-0" />
                       <span>Privado</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-text-muted">
+                    <span className="inline-flex items-center gap-1 text-fg-muted">
                       <Eye size={12} className="shrink-0" />
                       <span>Público</span>
                     </span>
@@ -247,9 +247,9 @@ function MisReclamosContent() {
 
                   {r.categoriaNombre && (
                     <>
-                      <span className="text-border-subtle select-none">·</span>
-                      <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
-                        <CategoryIcon size={13} className="text-primary shrink-0" />
+                      <span className="text-border select-none">·</span>
+                      <span className="inline-flex items-center gap-1.5 font-medium text-fg">
+                        <CategoryIcon size={13} className="text-primary-fg shrink-0" />
                         <span>{r.categoriaNombre}</span>
                       </span>
                     </>
@@ -257,9 +257,9 @@ function MisReclamosContent() {
 
                   {r.institucionNombre && (
                     <>
-                      <span className="text-border-subtle select-none">·</span>
-                      <span className="inline-flex items-center gap-1 text-text-secondary">
-                        <Building2 size={12} className="shrink-0 text-text-muted" />
+                      <span className="text-border select-none">·</span>
+                      <span className="inline-flex items-center gap-1 text-fg-secondary">
+                        <Building2 size={12} className="shrink-0 text-fg-muted" />
                         <span className="truncate max-w-[200px]">{r.institucionNombre}</span>
                       </span>
                     </>
@@ -267,8 +267,8 @@ function MisReclamosContent() {
 
                   {r.direccion && (
                     <>
-                      <span className="text-border-subtle select-none">·</span>
-                      <span className="inline-flex items-center gap-1 text-text-muted">
+                      <span className="text-border select-none">·</span>
+                      <span className="inline-flex items-center gap-1 text-fg-muted">
                         <MapPin size={12} className="shrink-0" />
                         <span className="truncate max-w-[180px]">{r.direccion}</span>
                       </span>
@@ -277,8 +277,8 @@ function MisReclamosContent() {
 
                   {r.editado === 1 && (
                     <>
-                      <span className="text-border-subtle select-none">·</span>
-                      <span className="text-[11px] text-text-muted italic">
+                      <span className="text-border select-none">·</span>
+                      <span className="text-xs text-fg-muted italic">
                         (editado)
                       </span>
                     </>
@@ -286,14 +286,14 @@ function MisReclamosContent() {
                 </div>
 
                 {/* Barra de Progreso Compacta + Referencia Temporal Única */}
-                <div className="pt-2.5 border-t border-border-subtle/70">
+                <div className="pt-2.5 border-t border-border/70">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="w-full sm:max-w-xs">
                       <ReclamoProgress estado={r.estado} />
                     </div>
 
                     <div
-                      className="text-xs text-text-muted font-medium sm:text-right shrink-0"
+                      className="text-xs text-fg-muted font-medium sm:text-right shrink-0"
                       title={fechaTooltip}
                     >
                       {getTextoTemporalCiudadano(r)}

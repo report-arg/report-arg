@@ -190,15 +190,15 @@ export default function UsuarioForm() {
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Alertas informativas y de error */}
       {apiError && (
-        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2.5">
-          <AlertTriangle size={16} className="shrink-0 text-rose-600" />
+        <div className="p-4 rounded-2xl bg-danger-subtle border border-danger-border text-danger text-xs flex items-center gap-2.5">
+          <AlertTriangle size={16} className="shrink-0 text-danger" />
           <span>{apiError}</span>
         </div>
       )}
 
       {infoMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2.5">
-          <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+        <div className="p-4 rounded-2xl bg-success-subtle border border-success-border text-success text-xs flex items-center gap-2.5">
+          <CheckCircle2 size={16} className="shrink-0 text-success" />
           <span>{infoMessage}</span>
         </div>
       )}
@@ -206,10 +206,10 @@ export default function UsuarioForm() {
       {/* Formulario */}
       <form
         onSubmit={handleSubmit}
-        className="p-6 sm:p-8 rounded-2xl bg-surface border border-border-subtle shadow-xs space-y-6"
+        className="p-6 sm:p-8 rounded-2xl bg-surface border border-border shadow-xs space-y-6"
       >
         {/* Cabecera visual del formulario con avatar */}
-        <div className="flex flex-col sm:flex-row items-center gap-5 pb-6 border-b border-border-subtle">
+        <div className="flex flex-col sm:flex-row items-center gap-5 pb-6 border-b border-border">
           <UsuarioPhotoUpload
             preview={preview}
             uploading={uploadingFoto}
@@ -217,10 +217,10 @@ export default function UsuarioForm() {
           />
 
           <div className="text-center sm:text-left min-w-0">
-            <h2 className="text-base font-bold text-text-primary m-0">
+            <h2 className="text-base font-bold text-fg m-0">
               Alta de Nuevo Usuario
             </h2>
-            <p className="text-xs text-text-secondary m-0 mt-0.5">
+            <p className="text-xs text-fg-secondary m-0 mt-0.5">
               Completá los datos para registrar un nuevo ciudadano o administrador y vincular su localidad de origen.
             </p>
           </div>
@@ -230,8 +230,8 @@ export default function UsuarioForm() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Nombre Completo */}
           <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Nombre Completo <span className="text-rose-500">*</span>
+            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              Nombre Completo <span className="text-danger">*</span>
             </label>
             <Input
               type="text"
@@ -246,8 +246,8 @@ export default function UsuarioForm() {
 
           {/* Email */}
           <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Correo Electrónico <span className="text-rose-500">*</span>
+            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              Correo Electrónico <span className="text-danger">*</span>
             </label>
             <Input
               type="email"
@@ -262,8 +262,8 @@ export default function UsuarioForm() {
 
           {/* Contraseña Inicial */}
           <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Contraseña Inicial <span className="text-rose-500">*</span>
+            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              Contraseña Inicial <span className="text-danger">*</span>
             </label>
             <Input
               type="password"
@@ -278,22 +278,22 @@ export default function UsuarioForm() {
 
           {/* Rol del Usuario */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Rol de Acceso <span className="text-rose-500">*</span>
+            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              Rol de Acceso <span className="text-danger">*</span>
             </label>
             <Select
               value={form.rol}
               onChange={(val) => handleInputChange("rol", val)}
               options={OPCIONES_ROL}
             />
-            <p className="text-[10px] text-text-muted m-0 leading-relaxed pt-1">
+            <p className="text-xs text-fg-muted m-0 leading-relaxed pt-1">
               El alta de cuentas institucionales se canaliza mediante el padrón formal para asegurar su asignación territorial y datos fiscales.
             </p>
           </div>
 
           {/* Ciudad / Localidad de Origen */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
               Localidad de Residencia
             </label>
             <Select
@@ -303,15 +303,15 @@ export default function UsuarioForm() {
               disabled={loadingCiudades}
               placeholder={loadingCiudades ? "Cargando localidades..." : "Seleccionar localidad"}
             />
-            <p className="text-[10px] text-text-muted m-0 leading-relaxed pt-1">
+            <p className="text-xs text-fg-muted m-0 leading-relaxed pt-1">
               Vincula la comunidad local del usuario para su experiencia ciudadana.
             </p>
           </div>
 
           {/* Estado Inicial */}
           <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Estado Inicial de la Cuenta <span className="text-rose-500">*</span>
+            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
+              Estado Inicial de la Cuenta <span className="text-danger">*</span>
             </label>
             <Select
               value={form.estado}
@@ -322,7 +322,7 @@ export default function UsuarioForm() {
         </div>
 
         {/* Acciones de Guardar / Cancelar */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-subtle">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
           <Button
             type="button"
             variant="outline"

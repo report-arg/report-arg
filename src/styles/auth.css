@@ -57,7 +57,7 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
   font-weight: 700;
   line-height: 1.2;
   margin-bottom: 1.5rem;
-  font-family: var(--font-family-base);
+  font-family: var(--font-sans);
 }
 
 .login-description {
@@ -110,7 +110,7 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
   }
 
   .login-logo-mobile-subtitle {
-    color: var(--text-muted);
+    color: var(--fg-muted);
     font-size: 0.9rem;
     margin-top: 0.25rem;
   }

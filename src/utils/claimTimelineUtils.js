@@ -25,13 +25,13 @@ export function getNombreEvento(tipo) {
 export function getNodeStyle(tipoEvento) {
   switch (tipoEvento) {
     case 'CANCELACION':
-      return { dot: 'bg-rose-500 ring-2 ring-rose-500/20', text: 'text-rose-700 dark:text-rose-400' };
+      return { dot: 'bg-danger-solid ring-2 ring-danger/20', text: 'text-danger' };
     case 'RESOLUCION':
-      return { dot: 'bg-emerald-500 ring-2 ring-emerald-500/20', text: 'text-emerald-700 dark:text-emerald-400' };
+      return { dot: 'bg-success-solid ring-2 ring-success/20', text: 'text-success' };
     case 'REAPERTURA':
-      return { dot: 'bg-amber-500 ring-2 ring-amber-500/20', text: 'text-amber-700 dark:text-amber-400' };
+      return { dot: 'bg-amber-500 ring-2 ring-warning/20', text: 'text-warning' };
     default:
-      return { dot: 'bg-primary ring-2 ring-primary/20', text: 'text-text-primary' };
+      return { dot: 'bg-primary ring-2 ring-primary/20', text: 'text-fg' };
   }
 }
 
@@ -51,11 +51,11 @@ export function renderContenidoEvento(ev, institucionNombre) {
     const motivo = partes[1]?.trim();
 
     return (
-      <div className="text-xs text-text-secondary mt-0.5 space-y-0.5 leading-relaxed">
+      <div className="text-xs text-fg-secondary mt-0.5 space-y-0.5 leading-relaxed">
         {accion && <p>{accion.endsWith('.') ? accion : `${accion}.`}</p>}
         {motivo && (
-          <p className="text-text-secondary">
-            <span className="font-semibold text-text-primary">Motivo:</span> {motivo}
+          <p className="text-fg-secondary">
+            <span className="font-semibold text-fg">Motivo:</span> {motivo}
           </p>
         )}
       </div>
@@ -68,11 +68,11 @@ export function renderContenidoEvento(ev, institucionNombre) {
     const motivo = partes[1]?.trim();
 
     return (
-      <div className="text-xs text-text-secondary mt-0.5 space-y-0.5 leading-relaxed">
+      <div className="text-xs text-fg-secondary mt-0.5 space-y-0.5 leading-relaxed">
         {accion && <p>{accion.endsWith('.') ? accion : `${accion}.`}</p>}
         {motivo && (
-          <p className="text-text-secondary">
-            <span className="font-semibold text-text-primary">Motivo:</span> {motivo}
+          <p className="text-fg-secondary">
+            <span className="font-semibold text-fg">Motivo:</span> {motivo}
           </p>
         )}
       </div>
@@ -85,11 +85,11 @@ export function renderContenidoEvento(ev, institucionNombre) {
     const mensaje = partes[1]?.trim();
 
     return (
-      <div className="text-xs text-text-secondary mt-0.5 space-y-0.5 leading-relaxed">
+      <div className="text-xs text-fg-secondary mt-0.5 space-y-0.5 leading-relaxed">
         {accion && <p>{accion.endsWith('.') ? accion : `${accion}.`}</p>}
         {mensaje && (
-          <p className="text-text-secondary">
-            <span className="font-semibold text-text-primary">Resolución:</span> &ldquo;{mensaje}&rdquo;
+          <p className="text-fg-secondary">
+            <span className="font-semibold text-fg">Resolución:</span> &ldquo;{mensaje}&rdquo;
           </p>
         )}
       </div>
@@ -97,7 +97,7 @@ export function renderContenidoEvento(ev, institucionNombre) {
   }
 
   return (
-    <p className="text-xs text-text-secondary mt-0.5 leading-relaxed">
+    <p className="text-xs text-fg-secondary mt-0.5 leading-relaxed">
       {detalleBase.endsWith('.') ? detalleBase : `${detalleBase}.`}
     </p>
   );

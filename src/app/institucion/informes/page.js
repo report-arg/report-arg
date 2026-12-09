@@ -23,9 +23,9 @@ import InformePdfPreviewModal from "@/components/informes/InformePdfPreviewModal
 import { generateInformePdf } from "@/utils/generateInformePdf";
 import { esRangoFechasInvalido, MENSAJE_RANGO_FECHAS_INVALIDO } from "@/utils/dateFormatters";
 
-const CLASE_FECHA_BASE = "h-9 rounded-xl border bg-surface px-3 text-xs text-text-primary shadow-2xs transition-all focus:outline-hidden focus:ring-2";
-const CLASE_FECHA_VALIDA = "border-border-subtle hover:border-border-strong focus:border-primary focus:ring-primary/20";
-const CLASE_FECHA_INVALIDA = "border-rose-400 dark:border-rose-700 focus:border-rose-500 focus:ring-rose-500/20";
+const CLASE_FECHA_BASE = "h-9 rounded-xl border bg-surface px-3 text-xs text-fg shadow-2xs transition-all focus:outline-hidden focus:ring-2";
+const CLASE_FECHA_VALIDA = "border-border hover:border-border-strong focus:border-primary focus:ring-primary/20";
+const CLASE_FECHA_INVALIDA = "border-danger-border focus:border-danger focus:ring-danger/20";
 
 const PERIODOS = [
   { value: "este_mes", label: "Este mes" },
@@ -117,7 +117,7 @@ export default function InformesInstitucionPage() {
         }
       />
 
-      <section className="mb-6 rounded-xl border border-border-subtle bg-surface p-4" aria-label="Período de análisis">
+      <section className="mb-6 rounded-xl border border-border bg-surface p-4" aria-label="Período de análisis">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="w-full sm:w-64">
             <Select
@@ -130,7 +130,7 @@ export default function InformesInstitucionPage() {
           </div>
           {periodo === "personalizado" && (
             <div className="flex flex-col gap-3 sm:flex-row">
-              <label className="flex flex-col gap-1 text-[11px] font-semibold text-text-muted">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-fg-muted">
                 Desde
                 <input
                   type="date"
@@ -141,7 +141,7 @@ export default function InformesInstitucionPage() {
                   className={claseFecha}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-[11px] font-semibold text-text-muted">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-fg-muted">
                 Hasta
                 <input
                   type="date"
@@ -155,7 +155,7 @@ export default function InformesInstitucionPage() {
             </div>
           )}
         </div>
-        {informe?.periodo && <p className="mb-0 mt-3 flex items-center gap-1 text-xs text-text-muted"><CalendarDays size={14} /> Cohorte: {informe.periodo.desde} al {informe.periodo.hasta} (Argentina)</p>}
+        {informe?.periodo && <p className="mb-0 mt-3 flex items-center gap-1 text-xs text-fg-muted"><CalendarDays size={14} /> Cohorte: {informe.periodo.desde} al {informe.periodo.hasta} (Argentina)</p>}
       </section>
 
       {loading && !informe ? (
@@ -179,17 +179,17 @@ export default function InformesInstitucionPage() {
           </section>
 
           <section className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <section className="rounded-xl border border-border-subtle bg-surface p-4 sm:p-5"><h2 className="m-0 text-base font-bold text-text-primary">Distribución por estado</h2><p className="mb-0 mt-1 text-xs text-text-secondary">Seleccioná un estado para ver sus reclamos.</p><StatusDonutChart items={informe.porEstado} onSelect={(item) => openBandeja({ estado: item.nombre })} /></section>
-            <section className="rounded-xl border border-border-subtle bg-surface p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div><h2 className="m-0 text-base font-bold text-text-primary">Reclamos por categoría</h2><p className="mb-0 mt-1 text-xs text-text-secondary">Cantidad de reclamos recibidos</p></div><p className="m-0 hidden text-right text-[11px] font-medium text-primary sm:block">Seleccioná una categoría<br />para ver sus reclamos</p></div><CategoryDistributionChart items={informe.porCategoria} onSelect={(item) => openBandeja({ categoria: String(item.id) })} /></section>
+            <section className="rounded-xl border border-border bg-surface p-4 sm:p-5"><h2 className="m-0 text-base font-bold text-fg">Distribución por estado</h2><p className="mb-0 mt-1 text-xs text-fg-secondary">Seleccioná un estado para ver sus reclamos.</p><StatusDonutChart items={informe.porEstado} onSelect={(item) => openBandeja({ estado: item.nombre })} /></section>
+            <section className="rounded-xl border border-border bg-surface p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div><h2 className="m-0 text-base font-bold text-fg">Reclamos por categoría</h2><p className="mb-0 mt-1 text-xs text-fg-secondary">Cantidad de reclamos recibidos</p></div><p className="m-0 hidden text-right text-xs font-medium text-primary-fg sm:block">Seleccioná una categoría<br />para ver sus reclamos</p></div><CategoryDistributionChart items={informe.porCategoria} onSelect={(item) => openBandeja({ categoria: String(item.id) })} /></section>
           </section>
 
-          <section className="mt-6 rounded-xl border border-border-subtle bg-surface p-4 sm:p-5"><h2 className="m-0 text-base font-bold text-text-primary">Evolución de reclamos recibidos</h2><p className="mb-0 mt-1 text-xs text-text-secondary">Cantidad de reclamos creados por día dentro del período seleccionado.</p><ClaimTrendChart data={informe.porDia} /></section>
+          <section className="mt-6 rounded-xl border border-border bg-surface p-4 sm:p-5"><h2 className="m-0 text-base font-bold text-fg">Evolución de reclamos recibidos</h2><p className="mb-0 mt-1 text-xs text-fg-secondary">Cantidad de reclamos creados por día dentro del período seleccionado.</p><ClaimTrendChart data={informe.porDia} /></section>
 
-          <section className="mt-6 rounded-xl border border-border-subtle bg-surface p-4 sm:p-5">
-            <div className="flex items-center gap-2"><UsersRound size={18} className="text-primary" /><h2 className="m-0 text-base font-bold text-text-primary">Mayor impacto ciudadano</h2></div>
-            {informe.mayorImpacto.length === 0 ? <p className="mb-0 mt-5 text-sm text-text-secondary">No hay reclamos para mostrar en este período.</p> : (
-              <ol className="m-0 mt-4 list-none divide-y divide-border-subtle p-0">
-                {informe.mayorImpacto.map((reclamo) => <li key={reclamo.id} className="first:pt-0"><Link href={`/institucion/reclamos/${reclamo.id}`} className="flex items-center gap-3 rounded-lg py-3 transition-colors hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-xs font-bold text-primary">{reclamo.afectadosCount}</span><div className="min-w-0 flex-1"><p className="m-0 truncate text-sm font-semibold text-text-primary">{reclamo.titulo || "Reclamo sin título"}</p><p className="mb-0 mt-0.5 text-xs text-text-secondary">{reclamo.categoriaNombre || "Sin categoría"} · {reclamo.estado}</p></div>{reclamo.afectadosCount > 0 && <span className="flex items-center gap-1 text-xs font-semibold text-text-secondary"><UsersRound size={14} /> afectados</span>}<span className="sr-only">Abrir reclamo</span></Link></li>)}
+          <section className="mt-6 rounded-xl border border-border bg-surface p-4 sm:p-5">
+            <div className="flex items-center gap-2"><UsersRound size={18} className="text-primary-fg" /><h2 className="m-0 text-base font-bold text-fg">Mayor impacto ciudadano</h2></div>
+            {informe.mayorImpacto.length === 0 ? <p className="mb-0 mt-5 text-sm text-fg-secondary">No hay reclamos para mostrar en este período.</p> : (
+              <ol className="m-0 mt-4 list-none divide-y divide-border p-0">
+                {informe.mayorImpacto.map((reclamo) => <li key={reclamo.id} className="first:pt-0"><Link href={`/institucion/reclamos/${reclamo.id}`} className="flex items-center gap-3 rounded-lg py-3 transition-colors hover:bg-surface-sunken focus:outline-none focus:ring-2 focus:ring-primary"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-bold text-primary-fg">{reclamo.afectadosCount}</span><div className="min-w-0 flex-1"><p className="m-0 truncate text-sm font-semibold text-fg">{reclamo.titulo || "Reclamo sin título"}</p><p className="mb-0 mt-0.5 text-xs text-fg-secondary">{reclamo.categoriaNombre || "Sin categoría"} · {reclamo.estado}</p></div>{reclamo.afectadosCount > 0 && <span className="flex items-center gap-1 text-xs font-semibold text-fg-secondary"><UsersRound size={14} /> afectados</span>}<span className="sr-only">Abrir reclamo</span></Link></li>)}
               </ol>
             )}
           </section>

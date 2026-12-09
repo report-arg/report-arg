@@ -104,7 +104,7 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
   const searchNode = (
     <div ref={searchRef} className="relative hidden md:block w-56 lg:w-72">
       <div className="relative flex items-center">
-        <Search size={14} className="absolute left-3 text-slate-300 pointer-events-none" />
+        <Search size={14} className="absolute left-3 text-fg-muted pointer-events-none" />
         <input
           type="text"
           value={searchQuery}
@@ -112,13 +112,13 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
           onFocus={() => searchQuery.trim() && setSearchOpen(true)}
           placeholder="Buscar usuarios, reclamos, ciudades..."
           aria-label="Buscar en el panel"
-          className="w-full min-h-9 text-body-sm py-1.5 pl-9 pr-7 rounded-control bg-white/10 border border-white/15 focus:bg-white/15 focus:border-nav-active-fg text-white placeholder:text-slate-300 outline-hidden transition-colors"
+          className="w-full min-h-9 text-body-sm py-1.5 pl-9 pr-7 rounded-control bg-white/10 border border-white/15 focus:bg-white/15 focus:border-nav-active-fg text-white placeholder:text-fg-muted outline-hidden transition-colors"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="absolute right-2.5 text-slate-300 hover:text-white cursor-pointer"
+            className="absolute right-2.5 text-fg-muted hover:text-white cursor-pointer"
             aria-label="Limpiar búsqueda"
           >
             <X size={13} />
@@ -129,12 +129,12 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
       {searchOpen && (
         <div className="absolute top-full mt-2 left-0 right-0 bg-surface-raised rounded-control border border-border shadow-floating z-dropdown max-h-80 overflow-y-auto p-1.5">
           {searchLoading ? (
-            <div className="flex items-center justify-center py-6 text-text-muted text-xs gap-2">
-              <Loader2 size={15} className="animate-spin text-primary" />
+            <div className="flex items-center justify-center py-6 text-fg-muted text-xs gap-2">
+              <Loader2 size={15} className="animate-spin text-primary-fg" />
               <span>Buscando...</span>
             </div>
           ) : searchResults.length === 0 ? (
-            <p className="py-4 text-center text-xs text-text-muted m-0">
+            <p className="py-4 text-center text-xs text-fg-muted m-0">
               No se encontraron resultados para &quot;{debouncedQuery}&quot;
             </p>
           ) : (
@@ -158,14 +158,14 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
                       setSearchQuery("");
                       router.push(item.href || "/admin");
                     }}
-                    className="w-full text-left p-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center justify-between gap-2 cursor-pointer group"
+                    className="w-full text-left p-2 rounded-lg hover:bg-surface-sunken transition-colors flex items-center justify-between gap-2 cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="p-1.5 rounded-md bg-surface-subtle text-text-muted group-hover:text-primary group-hover:bg-primary/10 transition-colors shrink-0">
+                      <span className="p-1.5 rounded-md bg-surface-sunken text-fg-muted group-hover:text-primary-fg group-hover:bg-primary/10 transition-colors shrink-0">
                         <ItemIcon size={13} />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-text-primary truncate m-0 group-hover:text-primary transition-colors">
+                        <p className="text-xs font-semibold text-fg truncate m-0 group-hover:text-primary-fg transition-colors">
                           {item.label}
                         </p>
                         <p className="text-micro tracking-normal font-medium text-fg-muted truncate m-0">
@@ -173,7 +173,7 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
                         </p>
                       </div>
                     </div>
-                    <ArrowRight size={12} className="text-text-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                    <ArrowRight size={12} className="text-fg-muted opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                   </button>
                 );
               })}

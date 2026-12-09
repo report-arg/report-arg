@@ -77,7 +77,7 @@ const Textarea = forwardRef(function Textarea(
         aria-describedby={
           hasError ? errorId : helperText ? helperId : undefined
         }
-        className={`w-full text-body-sm p-3 rounded-control border transition-colors resize-y leading-relaxed bg-surface text-text-primary placeholder:text-placeholder disabled:opacity-50 disabled:cursor-not-allowed ${
+        className={`w-full text-body-sm p-3 rounded-control border transition-colors resize-y leading-relaxed bg-surface text-fg placeholder:text-placeholder disabled:opacity-50 disabled:cursor-not-allowed ${
           hasError
             ? "border-danger focus:border-danger focus:outline-hidden focus:ring-2 focus:ring-danger/20"
             : "border-border-input hover:border-fg-muted focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20"

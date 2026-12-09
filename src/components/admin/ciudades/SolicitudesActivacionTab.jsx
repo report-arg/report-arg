@@ -129,10 +129,10 @@ export default function SolicitudesActivacionTab({
   };
 
   return (
-    <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
+      <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h3 className="text-sm font-bold text-text-primary m-0">
+          <h3 className="text-sm font-bold text-fg m-0">
             Solicitudes de Activación de Ciudades
           </h3>
           <Badge variant={filtroEstado === "pendiente" ? "warning" : "success"} size="sm">
@@ -147,7 +147,7 @@ export default function SolicitudesActivacionTab({
           </Badge>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-surface-subtle p-1 rounded-xl border border-border-subtle w-fit">
+        <div className="flex flex-wrap items-center gap-1.5 bg-surface-sunken p-1 rounded-xl border border-border w-fit">
           {[
             { key: "pendiente", label: `En espera (${stats.ciudades_pendientes ?? 0})` },
             { key: "aprobada", label: `Activadas (${stats.ciudades_aprobadas ?? 0})` },
@@ -160,8 +160,8 @@ export default function SolicitudesActivacionTab({
               onClick={() => setFiltroEstado(item.key)}
               className={
                 filtroEstado === item.key
-                  ? "bg-surface text-primary font-bold shadow-2xs"
-                  : "text-text-muted"
+                  ? "bg-surface text-primary-fg font-bold shadow-2xs"
+                  : "text-fg-muted"
               }
             >
               {item.label}
@@ -174,22 +174,22 @@ export default function SolicitudesActivacionTab({
         <TableSkeleton columns={4} rows={4} />
       ) : error ? (
         <div className="py-12 px-4 text-center space-y-3">
-          <p className="text-xs text-rose-600 font-semibold m-0">{error}</p>
+          <p className="text-xs text-danger font-semibold m-0">{error}</p>
           <Button onClick={cargarSolicitudes} variant="outline" size="sm">
             Reintentar
           </Button>
         </div>
       ) : ciudadesGrupo.length === 0 ? (
         <div className="py-16 flex flex-col items-center justify-center text-center px-4 space-y-2.5">
-          <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted">
+          <div className="w-12 h-12 rounded-2xl bg-surface-sunken border border-border flex items-center justify-center text-fg-muted">
             <Inbox size={24} />
           </div>
-          <h4 className="text-sm font-bold text-text-primary m-0">
+          <h4 className="text-sm font-bold text-fg m-0">
             {filtroEstado === "pendiente"
               ? "No hay ciudades en espera de activación"
               : "Todavía no hay ciudades activadas desde solicitudes"}
           </h4>
-          <p className="text-xs text-text-muted max-w-md m-0 leading-relaxed">
+          <p className="text-xs text-fg-muted max-w-md m-0 leading-relaxed">
             {filtroEstado === "pendiente"
               ? "Cuando vecinos o instituciones soliciten activar o reactivar una localidad, aparecerán agrupadas aquí priorizando las que ya cuentan con institución principal."
               : "Cuando actives una ciudad con solicitudes en espera, su historial aparecerá registrado en esta vista."}
@@ -206,14 +206,14 @@ export default function SolicitudesActivacionTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
+              <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
                 <th className="py-3 px-4">Ciudad</th>
                 <th className="py-3 px-4">Demanda</th>
                 <th className="py-3 px-4">Preparación institucional</th>
                 <th className="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle">
+            <tbody className="divide-y divide-border">
               {ciudadesGrupo.map((grupo) => {
                 const esPendiente = grupo.estado === "pendiente";
                 const instVerificadas = grupo.instituciones_verificadas || [];
@@ -222,13 +222,13 @@ export default function SolicitudesActivacionTab({
                 const destacadaPendiente = instPendientes[0] || null;
 
                 return (
-                  <tr key={grupo.key} className="hover:bg-surface-subtle/50 transition-colors">
+                  <tr key={grupo.key} className="hover:bg-surface-sunken/50 transition-colors">
                     {/* Ciudad */}
                     <td className="py-3.5 px-4">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <MapPin size={13} className="text-primary shrink-0" />
-                          <span className="font-bold text-text-primary">
+                          <MapPin size={13} className="text-primary-fg shrink-0" />
+                          <span className="font-bold text-fg">
                             {grupo.nombre_ciudad}, {grupo.provincia}
                           </span>
                           <Badge
@@ -238,7 +238,7 @@ export default function SolicitudesActivacionTab({
                             {grupo.tipo_solicitud === "reactivacion" ? "Reactivación" : "Activación"}
                           </Badge>
                         </div>
-                        <span className="text-[11px] text-text-muted flex items-center gap-1">
+                        <span className="text-xs text-fg-muted flex items-center gap-1">
                           <Clock size={11} className="shrink-0" />
                           Última solicitud:{" "}
                           {grupo.ultima_solicitud ? tiempoRelativo(grupo.ultima_solicitud) : "Reciente"}
@@ -249,14 +249,14 @@ export default function SolicitudesActivacionTab({
                     {/* Demanda agrupada */}
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <div className="space-y-1">
-                        <p className="font-bold text-text-primary m-0 flex items-center gap-1.5">
-                          <Users size={13} className="text-primary shrink-0" />
+                        <p className="font-bold text-fg m-0 flex items-center gap-1.5">
+                          <Users size={13} className="text-primary-fg shrink-0" />
                           <span>
                             {grupo.total_solicitudes}{" "}
                             {grupo.total_solicitudes === 1 ? "solicitud" : "solicitudes"}
                           </span>
                         </p>
-                        <p className="text-[11px] text-text-muted m-0">
+                        <p className="text-xs text-fg-muted m-0">
                           {grupo.ciudadanos_count}{" "}
                           {grupo.ciudadanos_count === 1 ? "ciudadano" : "ciudadanos"} ·{" "}
                           {grupo.instituciones_count}{" "}
@@ -283,13 +283,13 @@ export default function SolicitudesActivacionTab({
                               </Badge>
                             )}
                           </div>
-                          <p className="text-[11px] text-text-secondary m-0 flex items-center gap-1">
-                            <Building2 size={11} className="shrink-0 text-text-muted" />
-                            <span className="font-semibold text-text-primary">
+                          <p className="text-xs text-fg-secondary m-0 flex items-center gap-1">
+                            <Building2 size={11} className="shrink-0 text-fg-muted" />
+                            <span className="font-semibold text-fg">
                               {destacadaVerificada.nombre}
                             </span>
                             {instVerificadas.length > 1 && (
-                              <span className="text-text-muted">
+                              <span className="text-fg-muted">
                                 (+{instVerificadas.length - 1} más)
                               </span>
                             )}
@@ -307,13 +307,13 @@ export default function SolicitudesActivacionTab({
                               </Badge>
                             )}
                           </div>
-                          <p className="text-[11px] text-text-secondary m-0 flex items-center gap-1">
-                            <Building2 size={11} className="shrink-0 text-text-muted" />
-                            <span className="font-semibold text-text-primary">
+                          <p className="text-xs text-fg-secondary m-0 flex items-center gap-1">
+                            <Building2 size={11} className="shrink-0 text-fg-muted" />
+                            <span className="font-semibold text-fg">
                               {destacadaPendiente.nombre}
                             </span>
                             {instPendientes.length > 1 && (
-                              <span className="text-text-muted">
+                              <span className="text-fg-muted">
                                 (+{instPendientes.length - 1} más)
                               </span>
                             )}
@@ -324,7 +324,7 @@ export default function SolicitudesActivacionTab({
                           <Badge variant="neutral" size="sm">
                             En espera de institución
                           </Badge>
-                          <p className="text-[11px] text-text-muted m-0">
+                          <p className="text-xs text-fg-muted m-0">
                             Solo demanda vecinal por ahora
                           </p>
                         </div>

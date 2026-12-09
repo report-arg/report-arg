@@ -72,8 +72,8 @@ export default function InstitucionStatusModal({
       >
         <div className="space-y-3 text-left">
           {esPrincipalDeCiudadActiva ? (
-            <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
-              <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
+            <div className="p-3.5 rounded-xl bg-warning-subtle border border-warning-border text-xs text-warning flex items-start gap-2.5">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5 text-warning" />
               <div>
                 <p className="font-bold m-0 mb-1">
                   Acción protegida: Institución Principal de ciudad activa
@@ -87,9 +87,9 @@ export default function InstitucionStatusModal({
             </div>
           ) : (
             <>
-              <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle text-xs text-text-secondary leading-relaxed">
+              <div className="p-3 rounded-xl bg-surface-sunken border border-border text-xs text-fg-secondary leading-relaxed">
                 Al suspender esta institución especializada, sus{" "}
-                <strong className="text-text-primary">
+                <strong className="text-fg">
                   reclamos abiertos (Pendiente, En revisión, En proceso)
                 </strong>{" "}
                 se reasignarán automáticamente a la institución principal de{" "}

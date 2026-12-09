@@ -182,12 +182,12 @@ export default function InstitucionHome() {
       {perfilInstitucion && (
         <section
           aria-label="Alcance operativo institucional"
-          className="mb-6 p-4 rounded-2xl bg-surface border border-border-subtle shadow-2xs flex flex-col gap-3"
+          className="mb-6 p-4 rounded-2xl bg-surface border border-border shadow-2xs flex flex-col gap-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-bold text-text-primary">
-                <MapPin size={14} className="text-primary shrink-0" />
+              <span className="inline-flex items-center gap-1.5 font-bold text-fg">
+                <MapPin size={14} className="text-primary-fg shrink-0" />
                 {perfilInstitucion.ciudad_activa || perfilInstitucion.ciudad || "Jurisdicción asignada"}
                 {perfilInstitucion.provincia_activa || perfilInstitucion.provincia
                   ? `, ${perfilInstitucion.provincia_activa || perfilInstitucion.provincia}`
@@ -223,12 +223,12 @@ export default function InstitucionHome() {
 
           {puedeGestionarReclamos && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted mr-1">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-fg-muted mr-1">
                 <Tag size={12} />
                 Alcance de categorías:
               </span>
               {Number(perfilInstitucion.es_principal) === 1 ? (
-                <span className="text-xs text-text-secondary">
+                <span className="text-xs text-fg-secondary">
                   Cobertura general automática para todas las categorías sin institución especializada asignada.
                 </span>
               ) : Array.isArray(perfilInstitucion.categorias) && perfilInstitucion.categorias.length > 0 ? (
@@ -238,7 +238,7 @@ export default function InstitucionHome() {
                   </Badge>
                 ))
               ) : (
-                <span className="text-xs text-text-muted">
+                <span className="text-xs text-fg-muted">
                   Sin categorías especializadas asignadas por la administración.
                 </span>
               )}
@@ -249,13 +249,13 @@ export default function InstitucionHome() {
 
       {!puedeGestionarReclamos ? (
         <section aria-label="Resumen de comunicados oficiales" className="space-y-6">
-          <div className="bg-surface rounded-2xl border border-border-subtle p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-surface rounded-2xl border border-border p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <h2 className="text-base font-bold text-text-primary m-0 flex items-center gap-2">
-                <Megaphone size={18} className="text-primary" />
+              <h2 className="text-base font-bold text-fg m-0 flex items-center gap-2">
+                <Megaphone size={18} className="text-primary-fg" />
                 Tus comunicados oficiales
               </h2>
-              <p className="text-xs text-text-secondary m-0">
+              <p className="text-xs text-fg-secondary m-0">
                 {comunicados.length === 0
                   ? "Todavía no publicaste comunicados oficiales en tu ciudad."
                   : `Tenés ${comunicados.length} ${comunicados.length === 1 ? "comunicado publicado" : "comunicados publicados"} visibles para los vecinos.`}
@@ -280,19 +280,19 @@ export default function InstitucionHome() {
 
           {comunicados.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-text-primary m-0">
+              <h3 className="text-sm font-bold text-fg m-0">
                 Últimos comunicados publicados
               </h3>
               {comunicados.slice(0, 5).map((com) => (
                 <div
                   key={com.id || com.id_comunicado}
-                  className="bg-surface rounded-xl p-4 border border-border-subtle shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="bg-surface rounded-xl p-4 border border-border shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="text-sm font-bold text-text-primary m-0 truncate">
+                    <p className="text-sm font-bold text-fg m-0 truncate">
                       {com.titulo}
                     </p>
-                    <p className="text-xs text-text-muted m-0">
+                    <p className="text-xs text-fg-muted m-0">
                       {com.categoriaNombre || com.categoria || "Comunicado oficial"}
                       {com.fecha_creacion ? ` · ${tiempoRelativo(com.fecha_creacion)}` : ""}
                     </p>
@@ -312,39 +312,39 @@ export default function InstitucionHome() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <Link
             href="/institucion/reclamos?estado=Pendiente"
-            className="p-4 rounded-xl bg-surface border border-border-subtle hover:border-rose-500/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
+            className="p-4 rounded-xl bg-surface border border-border hover:border-danger/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-text-muted">Pendientes</span>
-              <AlertTriangle size={16} className="text-rose-500" />
+              <span className="text-xs font-semibold text-fg-muted">Pendientes</span>
+              <AlertTriangle size={16} className="text-danger" />
             </div>
-            <p className="text-2xl font-bold text-text-primary mt-2 mb-0 group-hover:text-rose-600 transition-colors">
+            <p className="text-2xl font-bold text-fg mt-2 mb-0 group-hover:text-danger transition-colors">
               {pendientes.length}
             </p>
           </Link>
 
           <Link
             href="/institucion/reclamos?estado=En%20revisi%C3%B3n"
-            className="p-4 rounded-xl bg-surface border border-border-subtle hover:border-amber-500/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
+            className="p-4 rounded-xl bg-surface border border-border hover:border-warning/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-text-muted">En revisión</span>
-              <Search size={16} className="text-amber-500" />
+              <span className="text-xs font-semibold text-fg-muted">En revisión</span>
+              <Search size={16} className="text-warning" />
             </div>
-            <p className="text-2xl font-bold text-text-primary mt-2 mb-0 group-hover:text-amber-600 transition-colors">
+            <p className="text-2xl font-bold text-fg mt-2 mb-0 group-hover:text-warning transition-colors">
               {enRevision.length}
             </p>
           </Link>
 
           <Link
             href="/institucion/reclamos?estado=En%20proceso"
-            className="p-4 rounded-xl bg-surface border border-border-subtle hover:border-blue-500/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
+            className="p-4 rounded-xl bg-surface border border-border hover:border-blue-500/40 shadow-xs hover:shadow-sm transition-all group cursor-pointer"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-text-muted">En proceso</span>
+              <span className="text-xs font-semibold text-fg-muted">En proceso</span>
               <Clock size={16} className="text-blue-500" />
             </div>
-            <p className="text-2xl font-bold text-text-primary mt-2 mb-0 group-hover:text-blue-600 transition-colors">
+            <p className="text-2xl font-bold text-fg mt-2 mb-0 group-hover:text-blue-600 transition-colors">
               {enProceso.length}
             </p>
           </Link>
@@ -354,26 +354,26 @@ export default function InstitucionHome() {
       {/* Sección principal: Necesitan atención */}
       <div className="mb-10">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
+          <h2 className="text-lg font-bold text-fg flex items-center gap-2">
             Necesitan atención
             {reclamosAtencion.length > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-danger-subtle text-danger text-xs font-bold">
                 {reclamosAtencion.length}
               </span>
             )}
           </h2>
-          <Link href="/institucion/reclamos" className="text-sm font-semibold text-primary hover:underline">
+          <Link href="/institucion/reclamos" className="text-sm font-semibold text-primary-fg hover:underline">
             Ver todos &rarr;
           </Link>
         </div>
-        <p className="text-sm text-text-secondary mb-6">
+        <p className="text-sm text-fg-secondary mb-6">
           Reclamos demorados, con mayor impacto o pendientes de revisión.
         </p>
 
         {reclamosAtencion.length === 0 ? (
-          <div className="py-12 border-2 border-dashed border-border-subtle rounded-xl flex flex-col items-center justify-center text-center">
-            <h3 className="text-sm font-bold text-text-primary mb-1">Sin reclamos que requieran atención</h3>
-            <p className="text-sm text-text-secondary">
+          <div className="py-12 border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center text-center">
+            <h3 className="text-sm font-bold text-fg mb-1">Sin reclamos que requieran atención</h3>
+            <p className="text-sm text-fg-secondary">
               No hay reclamos activos en este momento.
             </p>
           </div>
@@ -382,28 +382,28 @@ export default function InstitucionHome() {
             {reclamosAtencion.map(reclamo => {
               const tiempo = tiempoRelativo(reclamo.fecha_creacion);
               return (
-                <div key={reclamo.id} className="bg-surface rounded-xl p-4 sm:p-5 border border-border-subtle hover:border-primary/40 transition-colors shadow-xs flex flex-col sm:flex-row sm:items-center gap-4">
+                <div key={reclamo.id} className="bg-surface rounded-xl p-4 sm:p-5 border border-border hover:border-primary/40 transition-colors shadow-xs flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted bg-surface-subtle px-2 py-1 rounded-md">
+                      <span className="text-xs font-bold uppercase tracking-wider text-fg-muted bg-surface-sunken px-2 py-1 rounded-md">
                         {reclamo.categoriaNombre}
                       </span>
                       <ReclamoTracking reclamo={reclamo} advertir />
                       <ReclamoStatusBadge estado={reclamo.estado} />
                     </div>
                     
-                    <h3 className="text-sm sm:text-base font-bold text-text-primary truncate mb-1">
+                    <h3 className="text-sm sm:text-base font-bold text-fg truncate mb-1">
                       {reclamo.titulo}
                     </h3>
                     
-                    <div className="flex items-center gap-3 text-xs font-medium text-text-secondary flex-wrap">
+                    <div className="flex items-center gap-3 text-xs font-medium text-fg-secondary flex-wrap">
                       <span className="truncate max-w-[200px]">{reclamo.direccion}</span>
-                      <span className="w-1 h-1 rounded-full bg-border-subtle"></span>
+                      <span className="w-1 h-1 rounded-full bg-border"></span>
                       <span>Recibido {tiempo.toLowerCase()}</span>
                       {reclamo.afectadosCount > 0 && (
                         <>
-                          <span className="w-1 h-1 rounded-full bg-border-subtle"></span>
-                          <span className="text-primary font-semibold">
+                          <span className="w-1 h-1 rounded-full bg-border"></span>
+                          <span className="text-primary-fg font-semibold">
                             {reclamo.afectadosCount} vecino{reclamo.afectadosCount !== 1 ? 's' : ''} afectado{reclamo.afectadosCount !== 1 ? 's' : ''}
                           </span>
                         </>
@@ -414,7 +414,7 @@ export default function InstitucionHome() {
                   <div className="shrink-0 mt-3 sm:mt-0">
                     <Link
                       href={`/institucion/reclamos/${reclamo.id}`}
-                      className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 bg-surface-subtle hover:bg-[var(--color-brand-50)] text-primary text-xs font-bold rounded-lg transition-colors border border-border-subtle hover:border-[var(--color-brand-200)]"
+                      className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 bg-surface-sunken hover:bg-[var(--color-brand-50)] text-primary-fg text-xs font-bold rounded-lg transition-colors border border-border hover:border-[var(--color-brand-200)]"
                     >
                       Gestionar reclamo
                     </Link>

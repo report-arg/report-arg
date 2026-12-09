@@ -56,21 +56,21 @@ export default function SolicitudActivacionDetalleModal({
       <div className="space-y-5">
         {/* Resumen de demanda */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle">
-            <p className="text-[11px] font-semibold text-text-muted m-0">Solicitudes</p>
-            <p className="text-lg font-extrabold text-text-primary m-0 mt-0.5">
+          <div className="p-3 rounded-xl bg-surface-sunken border border-border">
+            <p className="text-xs font-semibold text-fg-muted m-0">Solicitudes</p>
+            <p className="text-lg font-extrabold text-fg m-0 mt-0.5">
               {ciudadGrupo.total_solicitudes}
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle">
-            <p className="text-[11px] font-semibold text-text-muted m-0">Ciudadanos</p>
-            <p className="text-lg font-extrabold text-text-primary m-0 mt-0.5">
+          <div className="p-3 rounded-xl bg-surface-sunken border border-border">
+            <p className="text-xs font-semibold text-fg-muted m-0">Ciudadanos</p>
+            <p className="text-lg font-extrabold text-fg m-0 mt-0.5">
               {ciudadGrupo.ciudadanos_count}
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-surface-subtle border border-border-subtle">
-            <p className="text-[11px] font-semibold text-text-muted m-0">Instituciones</p>
-            <p className="text-lg font-extrabold text-text-primary m-0 mt-0.5">
+          <div className="p-3 rounded-xl bg-surface-sunken border border-border">
+            <p className="text-xs font-semibold text-fg-muted m-0">Instituciones</p>
+            <p className="text-lg font-extrabold text-fg m-0 mt-0.5">
               {ciudadGrupo.instituciones_count}
             </p>
           </div>
@@ -78,13 +78,13 @@ export default function SolicitudActivacionDetalleModal({
 
         {/* Instituciones registradas en la localidad */}
         <div className="space-y-2.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted m-0 flex items-center gap-1.5">
-            <Building2 size={13} className="text-primary" />
+          <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted m-0 flex items-center gap-1.5">
+            <Building2 size={13} className="text-primary-fg" />
             Instituciones en {ciudadGrupo.nombre_ciudad}
           </h4>
 
           {verificadas.length === 0 && pendientes.length === 0 ? (
-            <div className="p-3.5 rounded-xl bg-surface-subtle/70 border border-dashed border-border-subtle text-xs text-text-muted">
+            <div className="p-3.5 rounded-xl bg-surface-sunken/70 border border-dashed border-border text-xs text-fg-muted">
               Todavía no hay instituciones registradas en esta localidad. La ciudad quedará en espera hasta que se verifique una institución principal.
             </div>
           ) : (
@@ -92,11 +92,11 @@ export default function SolicitudActivacionDetalleModal({
               {verificadas.map((inst) => (
                 <div
                   key={`ver-${inst.id}`}
-                  className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="p-3 rounded-xl bg-success-subtle/50 border border-success-border flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-bold text-text-primary truncate">
+                      <span className="text-xs font-bold text-fg truncate">
                         {inst.nombre}
                       </span>
                       <Badge variant="success" size="sm" icon={<CheckCircle size={11} />}>
@@ -109,7 +109,7 @@ export default function SolicitudActivacionDetalleModal({
                       )}
                     </div>
                     {inst.email && (
-                      <p className="text-[11px] text-text-muted m-0 truncate">{inst.email}</p>
+                      <p className="text-xs text-fg-muted m-0 truncate">{inst.email}</p>
                     )}
                   </div>
                 </div>
@@ -118,11 +118,11 @@ export default function SolicitudActivacionDetalleModal({
               {pendientes.map((inst) => (
                 <div
                   key={`pend-${inst.id}`}
-                  className="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  className="p-3 rounded-xl bg-warning-subtle/50 border border-warning-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-bold text-text-primary truncate">
+                      <span className="text-xs font-bold text-fg truncate">
                         {inst.nombre}
                       </span>
                       <Badge variant="warning" size="sm" icon={<Clock size={11} />}>
@@ -135,7 +135,7 @@ export default function SolicitudActivacionDetalleModal({
                       )}
                     </div>
                     {inst.email && (
-                      <p className="text-[11px] text-text-muted m-0 truncate">{inst.email}</p>
+                      <p className="text-xs text-fg-muted m-0 truncate">{inst.email}</p>
                     )}
                   </div>
 
@@ -162,13 +162,13 @@ export default function SolicitudActivacionDetalleModal({
         {/* Solicitantes registrados */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted m-0 flex items-center gap-1.5">
-              <Users size={13} className="text-primary" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-fg-muted m-0 flex items-center gap-1.5">
+              <Users size={13} className="text-primary-fg" />
               Personas y entidades que solicitaron ({solicitantes.length})
             </h4>
           </div>
 
-          <div className="max-h-56 overflow-y-auto divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface">
+          <div className="max-h-56 overflow-y-auto divide-y divide-border rounded-xl border border-border bg-surface">
             {solicitantes.map((sol) => {
               const esInst = sol.tipo_solicitante === "institucion";
               return (
@@ -184,7 +184,7 @@ export default function SolicitudActivacionDetalleModal({
                     >
                       {esInst ? "Institución" : "Ciudadano"}
                     </Badge>
-                    <span className="font-semibold text-text-primary truncate">
+                    <span className="font-semibold text-fg truncate">
                       {sol.nombre}
                     </span>
                     {sol.postula_principal && (
@@ -193,7 +193,7 @@ export default function SolicitudActivacionDetalleModal({
                       </Badge>
                     )}
                   </div>
-                  <span className="text-[11px] text-text-muted shrink-0">
+                  <span className="text-xs text-fg-muted shrink-0">
                     {sol.fecha_creacion ? tiempoRelativo(sol.fecha_creacion) : "Reciente"}
                   </span>
                 </div>
@@ -203,7 +203,7 @@ export default function SolicitudActivacionDetalleModal({
         </div>
 
         {/* Pie de acciones */}
-        <div className="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-end gap-2">
+        <div className="pt-3 border-t border-border flex flex-wrap items-center justify-end gap-2">
           <Button variant="outline" size="sm" onClick={onClose}>
             Cerrar
           </Button>

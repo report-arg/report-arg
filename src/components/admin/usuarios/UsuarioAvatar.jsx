@@ -7,7 +7,7 @@ export default function UsuarioAvatar({ nombre, foto, email, rol }) {
       <img
         src={foto}
         alt={nombre || email || "Avatar"}
-        className="w-9 h-9 rounded-full object-cover border border-border-subtle shrink-0"
+        className="w-9 h-9 rounded-full object-cover border border-border shrink-0"
       />
     );
   }
@@ -21,14 +21,14 @@ export default function UsuarioAvatar({ nombre, foto, email, rol }) {
 
   const bgCls =
     rol === "admin"
-      ? "bg-primary/15 text-primary"
+      ? "bg-primary/15 text-primary-fg"
       : rol === "institucion"
-      ? "bg-sky-500/15 text-sky-600 dark:text-sky-400"
-      : "bg-surface-subtle text-text-muted";
+      ? "bg-sky-500/15 text-info"
+      : "bg-surface-sunken text-fg-muted";
 
   return (
     <div
-      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 border border-border-subtle/60 ${bgCls}`}
+      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 border border-border/60 ${bgCls}`}
     >
       {iniciales}
     </div>

@@ -120,8 +120,8 @@ export default function InstitucionApproveModal({
                   disabled={loading}
                   className="h-4 w-4 m-0 rounded border-border-strong accent-primary shrink-0"
                 />
-                <span className="inline-flex items-center gap-1.5 font-bold text-text-primary leading-snug">
-                  <Star size={14} className="text-primary shrink-0" />
+                <span className="inline-flex items-center gap-1.5 font-bold text-fg leading-snug">
+                  <Star size={14} className="text-primary-fg shrink-0" />
                   <span>
                     Designar como institución principal de {institucion.ciudad_nombre || "su ciudad"}
                   </span>
@@ -144,7 +144,7 @@ export default function InstitucionApproveModal({
                     disabled={loading}
                     className="h-4 w-4 m-0 rounded border-border-strong accent-emerald-600 shrink-0"
                   />
-                  <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400 leading-snug">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-success leading-snug">
                     <Power size={14} className="shrink-0" />
                     <span>Activar también la ciudad {institucion.ciudad_nombre || ""} ahora</span>
                   </span>
@@ -161,7 +161,7 @@ export default function InstitucionApproveModal({
 
         {/* 3. Operaciones habilitadas */}
         <div className="flex flex-col gap-2.5 pt-1">
-          <p className="text-xs font-bold text-text-primary m-0">
+          <p className="text-xs font-bold text-fg m-0">
             Operaciones habilitadas
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -169,7 +169,7 @@ export default function InstitucionApproveModal({
               className={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl border text-xs leading-none select-none transition-colors ${
                 puedeGestionarReclamos
                   ? "bg-primary-subtle/30 border-primary/40"
-                  : "bg-surface border-border-subtle opacity-75"
+                  : "bg-surface border-border opacity-75"
               } ${esPrincipal ? "cursor-not-allowed" : "cursor-pointer"}`}
             >
               <input
@@ -179,8 +179,8 @@ export default function InstitucionApproveModal({
                 disabled={loading || esPrincipal}
                 className="h-4 w-4 m-0 rounded border-border-strong accent-primary shrink-0"
               />
-              <span className="inline-flex items-center gap-1.5 font-bold text-text-primary leading-snug">
-                <FileText size={14} className="text-primary shrink-0" />
+              <span className="inline-flex items-center gap-1.5 font-bold text-fg leading-snug">
+                <FileText size={14} className="text-primary-fg shrink-0" />
                 <span>Gestionar reclamos</span>
               </span>
             </label>
@@ -189,7 +189,7 @@ export default function InstitucionApproveModal({
               className={`flex items-center gap-2.5 px-3.5 py-3 rounded-xl border text-xs leading-none cursor-pointer select-none transition-colors ${
                 puedePublicarComunicados
                   ? "bg-primary-subtle/30 border-primary/40"
-                  : "bg-surface border-border-subtle opacity-75"
+                  : "bg-surface border-border opacity-75"
               }`}
             >
               <input
@@ -199,15 +199,15 @@ export default function InstitucionApproveModal({
                 disabled={loading}
                 className="h-4 w-4 m-0 rounded border-border-strong accent-primary shrink-0"
               />
-              <span className="inline-flex items-center gap-1.5 font-bold text-text-primary leading-snug">
-                <Megaphone size={14} className="text-primary shrink-0" />
+              <span className="inline-flex items-center gap-1.5 font-bold text-fg leading-snug">
+                <Megaphone size={14} className="text-primary-fg shrink-0" />
                 <span>Publicar comunicados</span>
               </span>
             </label>
           </div>
 
           {sinOperaciones && (
-            <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 m-0">
+            <p className="text-xs font-semibold text-danger m-0">
               Seleccioná al menos una operación para verificar la institución.
             </p>
           )}
@@ -215,18 +215,18 @@ export default function InstitucionApproveModal({
 
         {/* 4. Categorías según tipo de institución */}
         {esPrincipal ? (
-          <div className="px-3.5 py-3 rounded-xl bg-surface-subtle border border-border-subtle flex items-center gap-2 text-xs text-text-secondary">
-            <Tag size={13} className="text-primary shrink-0" />
+          <div className="px-3.5 py-3 rounded-xl bg-surface-sunken border border-border flex items-center gap-2 text-xs text-fg-secondary">
+            <Tag size={13} className="text-primary-fg shrink-0" />
             <span>
-              <strong className="text-text-primary">Cobertura general automática:</strong>{" "}
+              <strong className="text-fg">Cobertura general automática:</strong>{" "}
               gestiona todas las categorías sin especialista asignado.
             </span>
           </div>
         ) : !puedeGestionarReclamos ? (
-          <div className="px-3.5 py-3 rounded-xl bg-surface-subtle border border-border-subtle flex items-center gap-2 text-xs text-text-secondary">
-            <Megaphone size={13} className="text-primary shrink-0" />
+          <div className="px-3.5 py-3 rounded-xl bg-surface-sunken border border-border flex items-center gap-2 text-xs text-fg-secondary">
+            <Megaphone size={13} className="text-primary-fg shrink-0" />
             <span>
-              <strong className="text-text-primary">Solo publicación de comunicados oficiales</strong>{" "}
+              <strong className="text-fg">Solo publicación de comunicados oficiales</strong>{" "}
               (sin gestión de reclamos).
             </span>
           </div>
@@ -235,8 +235,8 @@ export default function InstitucionApproveModal({
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <Tag size={13} className="text-primary" />
-                  <span className="text-xs font-bold text-text-primary">
+                  <Tag size={13} className="text-primary-fg" />
+                  <span className="text-xs font-bold text-fg">
                     Categorías de reclamos (opcional)
                   </span>
                   <HelpTooltip
@@ -264,8 +264,8 @@ export default function InstitucionApproveModal({
                       onClick={() => toggleCategoria(catId)}
                       className={`px-3 py-2.5 rounded-xl border text-left text-xs font-semibold transition-all flex items-center justify-between gap-2 cursor-pointer ${
                         selected
-                          ? "bg-primary-subtle border-primary text-primary"
-                          : "bg-surface border-border-subtle text-text-secondary hover:border-border-strong hover:text-text-primary"
+                          ? "bg-primary-subtle border-primary text-primary-fg"
+                          : "bg-surface border-border text-fg-secondary hover:border-border-strong hover:text-fg"
                       }`}
                     >
                       <span className="truncate">{cat.nombre}</span>
@@ -279,7 +279,7 @@ export default function InstitucionApproveModal({
         )}
 
         {/* Acciones */}
-        <div className="pt-3 border-t border-border-subtle flex items-center justify-end gap-2">
+        <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
           <Button
             type="button"
             variant="outline"

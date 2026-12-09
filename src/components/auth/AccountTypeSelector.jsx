@@ -47,16 +47,16 @@ export default function AccountTypeSelector() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-background text-text-primary">
+      <div className="min-h-screen flex flex-col bg-bg text-fg">
         {/* Barra pública reutilizable */}
         <PublicNavbar
           forceScrolled
           rightContent={
-            <div className="text-xs sm:text-sm text-text-muted flex items-center gap-1.5">
+            <div className="text-xs sm:text-sm text-fg-muted flex items-center gap-1.5">
               <span className="hidden sm:inline">¿Ya tenés cuenta?</span>
               <Link
                 href="/login"
-                className="text-primary hover:text-primary-hover font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                className="text-primary-fg hover:text-primary-hover font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
               >
                 Iniciar sesión
               </Link>
@@ -81,10 +81,10 @@ export default function AccountTypeSelector() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: EASE, delay: 0.06 }}
             >
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-fg">
                 Elegí tu tipo de cuenta
               </h1>
-              <p className="mt-3 text-sm sm:text-base text-text-secondary max-w-xl mx-auto leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base text-fg-secondary max-w-xl mx-auto leading-relaxed">
                 Seleccioná el perfil que mejor se adapte a tus necesidades para comenzar a usar la plataforma.
               </p>
             </motion.div>
@@ -112,7 +112,7 @@ export default function AccountTypeSelector() {
                     className={`group relative w-full text-left rounded-2xl border p-6 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                       isSelected
                         ? 'bg-primary-subtle/70 border-primary ring-2 ring-primary/15 shadow-sm'
-                        : 'bg-surface border-border-subtle hover:border-primary/40 hover:shadow-md shadow-xs'
+                        : 'bg-surface border-border hover:border-primary/40 hover:shadow-md shadow-xs'
                     }`}
                   >
                     {/* Indicador de selección */}
@@ -132,16 +132,16 @@ export default function AccountTypeSelector() {
                       className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 transition-colors ${
                         isSelected
                           ? 'bg-primary text-white shadow-xs'
-                          : 'bg-primary-subtle text-primary'
+                          : 'bg-primary-subtle text-primary-fg'
                       }`}
                     >
                       <Icon size={22} aria-hidden />
                     </div>
 
-                    <h2 className="text-xl font-bold text-text-primary mb-1.5 leading-tight">
+                    <h2 className="text-xl font-bold text-fg mb-1.5 leading-tight">
                       {label}
                     </h2>
-                    <p className="text-sm text-text-secondary leading-relaxed">
+                    <p className="text-sm text-fg-secondary leading-relaxed">
                       {description}
                     </p>
                   </motion.button>
@@ -167,7 +167,7 @@ export default function AccountTypeSelector() {
               </Button>
 
               {showWarning && (
-                <p role="alert" className="text-rose-600 text-sm mt-3 font-medium">
+                <p role="alert" className="text-danger text-sm mt-3 font-medium">
                   Antes de continuar, elegí un tipo de cuenta.
                 </p>
               )}
@@ -176,7 +176,7 @@ export default function AccountTypeSelector() {
         </main>
 
         {/* Footer limpio */}
-        <footer className="w-full px-4 sm:px-8 py-4 border-t border-border-subtle bg-surface/60 text-center text-xs text-text-muted">
+        <footer className="w-full px-4 sm:px-8 py-4 border-t border-border bg-surface/60 text-center text-xs text-fg-muted">
           © {new Date().getFullYear()} ReportARG. Todos los derechos reservados.
         </footer>
       </div>

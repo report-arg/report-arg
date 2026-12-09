@@ -143,10 +143,10 @@ export default function InstitucionRegister() {
       <StepIndicator currentStep={2} />
 
       <div className="mb-6">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary-fg">
           Crear cuenta institucional
         </h2>
-        <p className="text-sm text-text-secondary mt-1">
+        <p className="text-sm text-fg-secondary mt-1">
           Completá los datos del responsable y la información formal de tu institución.
         </p>
       </div>
@@ -316,16 +316,16 @@ export default function InstitucionRegister() {
           Registrarme
         </Button>
 
-        <div className="pt-3 space-y-2 text-center text-xs sm:text-sm text-text-secondary">
+        <div className="pt-3 space-y-2 text-center text-xs sm:text-sm text-fg-secondary">
           <p>
             ¿Querés registrarte como ciudadano?{' '}
-            <Link href="/register/citizen" className="text-primary hover:text-primary-hover font-semibold hover:underline">
+            <Link href="/register/citizen" className="text-primary-fg hover:text-primary-hover font-semibold hover:underline">
               Ir al registro ciudadano
             </Link>
           </p>
           <p>
             ¿Ya tenés cuenta?{' '}
-            <Link href="/login" className="text-primary hover:text-primary-hover font-semibold hover:underline">
+            <Link href="/login" className="text-primary-fg hover:text-primary-hover font-semibold hover:underline">
               Iniciá sesión
             </Link>
           </p>

@@ -149,7 +149,7 @@ export default function CiudadanoHomePage() {
         title={`Hola, ${primerNombre}`}
         description={
           <>
-            Esto es lo más relevante hoy en <span className="font-semibold text-text-primary">{ubicacionTexto}</span>.
+            Esto es lo más relevante hoy en <span className="font-semibold text-fg">{ubicacionTexto}</span>.
           </>
         }
         action={
@@ -178,14 +178,14 @@ export default function CiudadanoHomePage() {
         <div className="rounded-xl bg-surface border border-primary/25 p-3.5 sm:p-4 shadow-xs flex items-center justify-between gap-3 text-xs sm:text-sm">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-primary shrink-0 animate-pulse" />
-            <p className="m-0 truncate text-text-secondary">
-              <strong className="text-text-primary mr-1">Tenés una novedad:</strong>
+            <p className="m-0 truncate text-fg-secondary">
+              <strong className="text-fg mr-1">Tenés una novedad:</strong>
               {novedadReciente.mensaje || novedadReciente.titulo}
             </p>
           </div>
           <Link
             href={novedadReciente.id_reclamo ? `/ciudadano/reclamos/${novedadReciente.id_reclamo}` : "/ciudadano/notificaciones"}
-            className="inline-flex items-center gap-1 font-semibold text-primary hover:text-primary-hover shrink-0 text-xs sm:text-sm"
+            className="inline-flex items-center gap-1 font-semibold text-primary-fg hover:text-primary-hover shrink-0 text-xs sm:text-sm"
           >
             Ver <ArrowRight size={13} />
           </Link>
@@ -194,21 +194,21 @@ export default function CiudadanoHomePage() {
 
       {/* 3. RESUMEN PERSONAL COMPACTO (solo en ciudad de residencia activa) */}
       {!esVisitante && (
-        <div className="py-3 px-4 rounded-xl bg-surface border border-border-subtle shadow-xs flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-text-secondary min-h-[44px]">
+        <div className="py-3 px-4 rounded-xl bg-surface border border-border shadow-xs flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-fg-secondary min-h-[44px]">
           {loadingReclamos ? (
             <Skeleton variant="text" className="h-4 w-64 max-w-full" />
           ) : (
             <>
-              <span className="font-semibold text-text-primary">
+              <span className="font-semibold text-fg">
                 {conteoActivos} {conteoActivos === 1 ? "reclamo activo" : "reclamos activos"}
               </span>
-              <span className="text-text-muted">•</span>
-              <span className={conteoNovedades > 0 ? "font-semibold text-primary" : "text-text-secondary"}>
+              <span className="text-fg-muted">•</span>
+              <span className={conteoNovedades > 0 ? "font-semibold text-primary-fg" : "text-fg-secondary"}>
                 {conteoNovedades} con novedades
               </span>
-              <span className="text-text-muted">•</span>
+              <span className="text-fg-muted">•</span>
               <span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">{conteoResueltos}</span>{" "}
+                <span className="font-semibold text-success">{conteoResueltos}</span>{" "}
                 {conteoResueltos === 1 ? "resuelto" : "resueltos"}
               </span>
             </>
@@ -220,22 +220,22 @@ export default function CiudadanoHomePage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight m-0">
+            <h2 className="text-base sm:text-lg font-bold text-fg tracking-tight m-0">
               Qué está pasando cerca
             </h2>
-            <p className="text-xs text-text-muted mt-0.5 mb-0">
+            <p className="text-xs text-fg-muted mt-0.5 mb-0">
               Reclamos públicos geolocalizados en {ciudad || "tu ciudad"}
             </p>
           </div>
           <Link
             href="/ciudadano/mapa"
-            className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-primary hover:text-primary-hover transition-colors"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-primary-fg hover:text-primary-hover transition-colors"
           >
             Ver mapa completo <ArrowRight size={14} />
           </Link>
         </div>
 
-        <div className="rounded-2xl overflow-hidden border border-border-subtle bg-surface shadow-xs h-[280px] sm:h-[320px] relative isolate z-0">
+        <div className="rounded-2xl overflow-hidden border border-border bg-surface shadow-xs h-[280px] sm:h-[320px] relative isolate z-0">
           {loadingMapa ? (
             <Skeleton variant="rectangular" className="h-full w-full" />
           ) : errorMapa ? (
@@ -243,10 +243,10 @@ export default function CiudadanoHomePage() {
               <ErrorStateBanner message={errorMapa} onRetry={cargarMapa} className="w-full max-w-md" />
             </div>
           ) : reclamosMapa.length === 0 ? (
-            <div className="h-full w-full flex flex-col items-center justify-center text-center p-6 text-text-muted">
-              <MapPin size={24} className="text-primary mb-2 opacity-60" />
-              <p className="text-sm font-semibold text-text-secondary m-0">No hay reclamos públicos con ubicación registrada</p>
-              <p className="text-xs text-text-muted mt-1 m-0">Los nuevos reclamos geolocalizados aparecerán en este mapa.</p>
+            <div className="h-full w-full flex flex-col items-center justify-center text-center p-6 text-fg-muted">
+              <MapPin size={24} className="text-primary-fg mb-2 opacity-60" />
+              <p className="text-sm font-semibold text-fg-secondary m-0">No hay reclamos públicos con ubicación registrada</p>
+              <p className="text-xs text-fg-muted mt-1 m-0">Los nuevos reclamos geolocalizados aparecerán en este mapa.</p>
             </div>
           ) : (
             <MapaReclamos reclamos={reclamosMapa} height="100%" />
@@ -258,12 +258,12 @@ export default function CiudadanoHomePage() {
       {(loadingTendencias || tendencias.length > 0) && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight m-0">
+            <h2 className="text-base sm:text-lg font-bold text-fg tracking-tight m-0">
               Temas más reportados {ciudad ? `en ${ciudad}` : ""}
             </h2>
             <Link
               href="/ciudadano/explorar"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-text-muted hover:text-text-primary transition-colors"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-fg-muted hover:text-fg transition-colors"
             >
               Explorar todos <ArrowRight size={14} />
             </Link>
@@ -284,11 +284,11 @@ export default function CiudadanoHomePage() {
                   <Link
                     key={t.id || t.nombre}
                     href={catId ? `/ciudadano/explorar?categoria=${catId}` : "/ciudadano/explorar"}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-border-subtle hover:border-primary/50 text-xs sm:text-sm font-medium text-text-secondary hover:text-primary transition-all shadow-xs group"
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-border hover:border-primary/50 text-xs sm:text-sm font-medium text-fg-secondary hover:text-primary-fg transition-all shadow-xs group"
                   >
-                    <CategoryIcon size={15} className="text-primary shrink-0" />
-                    <span className="font-semibold text-text-primary group-hover:text-primary">{t.nombre}</span>
-                    <span className="bg-surface-subtle px-1.5 py-0.5 rounded-md text-[11px] font-bold text-text-muted">
+                    <CategoryIcon size={15} className="text-primary-fg shrink-0" />
+                    <span className="font-semibold text-fg group-hover:text-primary-fg">{t.nombre}</span>
+                    <span className="bg-surface-sunken px-1.5 py-0.5 rounded-md text-xs font-bold text-fg-muted">
                       {t.total}
                     </span>
                   </Link>
@@ -303,13 +303,13 @@ export default function CiudadanoHomePage() {
       {!esVisitante && (
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base sm:text-lg font-bold text-text-primary tracking-tight m-0">
+          <h2 className="text-base sm:text-lg font-bold text-fg tracking-tight m-0">
             Tus reclamos
           </h2>
           {misReclamos.length > 0 && (
             <Link
               href="/ciudadano/reclamos"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-primary hover:text-primary-hover transition-colors"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-primary-fg hover:text-primary-hover transition-colors"
             >
               Ver todos mis reclamos ({misReclamos.length}) <ArrowRight size={14} />
             </Link>
@@ -321,9 +321,9 @@ export default function CiudadanoHomePage() {
         ) : errorReclamos ? (
           <ErrorStateBanner message={errorReclamos} onRetry={cargarMisReclamos} />
         ) : reclamosDestacados.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-surface border border-border-subtle text-center">
-            <p className="text-sm font-semibold text-text-secondary m-0">No tenés reclamos registrados actualmente</p>
-            <p className="text-xs text-text-muted mt-1 mb-4">Si observás una problemática en tu barrio, podés registrar un reclamo para darle seguimiento.</p>
+          <div className="p-6 rounded-2xl bg-surface border border-border text-center">
+            <p className="text-sm font-semibold text-fg-secondary m-0">No tenés reclamos registrados actualmente</p>
+            <p className="text-xs text-fg-muted mt-1 mb-4">Si observás una problemática en tu barrio, podés registrar un reclamo para darle seguimiento.</p>
             <button
               onClick={() => router.push("/ciudadano/reclamos/nuevo")}
               className="btn-primary-report inline-flex mx-auto cursor-pointer"
@@ -341,36 +341,36 @@ export default function CiudadanoHomePage() {
                 <div
                   key={r.id}
                   onClick={() => router.push(`/ciudadano/reclamos/${r.id}`)}
-                  className="p-4 rounded-xl bg-surface border border-border-subtle hover:border-primary/40 shadow-xs hover:shadow-sm transition-all flex flex-col justify-between gap-3 cursor-pointer group"
+                  className="p-4 rounded-xl bg-surface border border-border hover:border-primary/40 shadow-xs hover:shadow-sm transition-all flex flex-col justify-between gap-3 cursor-pointer group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <StatusBadge status={r.estado} size="sm" />
                       {r.categoriaNombre && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
-                          <CategoryIcon size={12} className="text-primary shrink-0" />
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-fg-muted">
+                          <CategoryIcon size={12} className="text-primary-fg shrink-0" />
                           <span className="truncate max-w-[140px]">{r.categoriaNombre}</span>
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-sm sm:text-base font-bold text-text-primary group-hover:text-primary transition-colors line-clamp-1 m-0">
+                    <h3 className="text-sm sm:text-base font-bold text-fg group-hover:text-primary-fg transition-colors line-clamp-1 m-0">
                       {r.titulo}
                     </h3>
 
                     {r.direccion && (
-                      <p className="text-xs text-text-muted flex items-center gap-1 mt-1 mb-0 truncate">
-                        <MapPin size={11} className="shrink-0 text-text-muted" />
+                      <p className="text-xs text-fg-muted flex items-center gap-1 mt-1 mb-0 truncate">
+                        <MapPin size={11} className="shrink-0 text-fg-muted" />
                         <span className="truncate">{r.direccion}</span>
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-border-subtle/60 flex items-center justify-between text-xs text-text-muted">
+                  <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs text-fg-muted">
                     <span className="truncate max-w-[190px]">
                       {r.institucionNombre || "Institución"} {tiempoActualizado ? `· ${tiempoActualizado}` : ""}
                     </span>
-                    <span className="font-semibold text-primary inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform shrink-0">
+                    <span className="font-semibold text-primary-fg inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform shrink-0">
                       Ver seguimiento <ChevronRight size={13} />
                     </span>
                   </div>

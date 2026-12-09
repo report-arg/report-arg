@@ -18,19 +18,19 @@ export default function SolicitudActivacionHistorial({ historial = [] }) {
   return (
     <section
       aria-label="Historial de solicitudes"
-      className="rounded-2xl bg-surface border border-border-subtle shadow-xs p-5 sm:p-6 space-y-3"
+      className="rounded-2xl bg-surface border border-border shadow-xs p-5 sm:p-6 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs sm:text-sm font-bold text-text-primary m-0 flex items-center gap-2">
-          <History size={15} className="text-primary" />
+        <h3 className="text-xs sm:text-sm font-bold text-fg m-0 flex items-center gap-2">
+          <History size={15} className="text-primary-fg" />
           <span>Historial de tus solicitudes para esta localidad</span>
         </h3>
-        <span className="text-[11px] font-semibold text-text-muted">
+        <span className="text-xs font-semibold text-fg-muted">
           {historial.length} {historial.length === 1 ? "registro" : "registros"}
         </span>
       </div>
 
-      <div className="divide-y divide-border-subtle">
+      <div className="divide-y divide-border">
         {historial.map((item) => {
           const cfg = ESTADO_BADGE[item.estado] || ESTADO_BADGE.pendiente;
           const StatusIcon = cfg.Icon;
@@ -41,7 +41,7 @@ export default function SolicitudActivacionHistorial({ historial = [] }) {
                   <Badge variant={cfg.variant} size="sm" icon={<StatusIcon size={12} />}>
                     {cfg.label}
                   </Badge>
-                  <span className="text-xs font-semibold text-text-primary">
+                  <span className="text-xs font-semibold text-fg">
                     {item.tipo_solicitud === "reactivacion"
                       ? "Solicitud de reactivación"
                       : "Solicitud de activación"}
@@ -53,21 +53,21 @@ export default function SolicitudActivacionHistorial({ historial = [] }) {
                   )}
                 </div>
                 {item.fecha_creacion && (
-                  <span className="text-[11px] text-text-muted">
+                  <span className="text-xs text-fg-muted">
                     {formatearFecha(item.fecha_creacion)}
                   </span>
                 )}
               </div>
 
               {item.comentario && (
-                <p className="text-xs text-text-secondary m-0 leading-relaxed">
+                <p className="text-xs text-fg-secondary m-0 leading-relaxed">
                   Tu mensaje: “{item.comentario}”
                 </p>
               )}
 
               {item.estado === "rechazada" && item.motivo_rechazo && (
-                <div className="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/60 text-xs text-rose-900 dark:text-rose-100">
-                  <span className="font-bold text-rose-700 dark:text-rose-300">Motivo del rechazo: </span>
+                <div className="p-2.5 rounded-xl bg-danger-subtle/70 border border-danger-border/80 text-xs text-danger">
+                  <span className="font-bold text-danger">Motivo del rechazo: </span>
                   {item.motivo_rechazo}
                 </div>
               )}

@@ -27,15 +27,15 @@ import CategoriaModals from "./CategoriaModals";
 const TIPO_CONFIG = {
   reclamo: {
     label: "Reclamo",
-    badgeCls: "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40",
+    badgeCls: "bg-warning-subtle text-warning border border-warning-border",
   },
   comunicado: {
     label: "Comunicado",
-    badgeCls: "bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40",
+    badgeCls: "bg-info-subtle text-info border border-info-border",
   },
   ambos: {
     label: "Reclamo y Comunicado",
-    badgeCls: "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40",
+    badgeCls: "bg-success-subtle text-success border border-success-border",
   },
 };
 
@@ -211,10 +211,10 @@ export default function CategoriaPanel() {
       />
 
       {/* 3. Tabla de Categorías */}
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
         {error && (
           <div className="p-6 text-center space-y-2">
-            <p className="text-xs text-rose-600 font-semibold m-0">{error}</p>
+            <p className="text-xs text-danger font-semibold m-0">{error}</p>
             <Button
               onClick={() => fetchCategorias()}
               variant="outline"
@@ -231,11 +231,11 @@ export default function CategoriaPanel() {
 
         {!loading && !error && categorias.length === 0 && (
           <div className="py-20 flex flex-col items-center justify-center text-center px-4">
-            <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted mb-3">
+            <div className="w-12 h-12 rounded-2xl bg-surface-sunken border border-border flex items-center justify-center text-fg-muted mb-3">
               <Tag size={24} />
             </div>
-            <h4 className="text-sm font-bold text-text-primary m-0">No se encontraron categorías</h4>
-            <p className="text-xs text-text-muted mt-1 max-w-sm m-0">
+            <h4 className="text-sm font-bold text-fg m-0">No se encontraron categorías</h4>
+            <p className="text-xs text-fg-muted mt-1 max-w-sm m-0">
               {busqueda || filtroTipo || filtroEstado
                 ? "No hay resultados para los criterios seleccionados."
                 : "Aún no hay categorías creadas en el sistema."}
@@ -257,7 +257,7 @@ export default function CategoriaPanel() {
             <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
+                <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
                   <th className="py-3 px-4">Categoría</th>
                   <th className="py-3 px-4">Descripción</th>
                   <th className="py-3 px-4">Ámbito</th>
@@ -266,29 +266,29 @@ export default function CategoriaPanel() {
                   <th className="py-3 px-4 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle">
+              <tbody className="divide-y divide-border">
                 {categorias.map((cat) => {
                   const CategoryIcon = getCategoryIcon(cat.codigo || cat.nombre, cat.nombre);
                   const esActiva = cat.estado === "activo";
                   const tipoInfo = TIPO_CONFIG[cat.tipo] || {
                     label: cat.tipo,
-                    badgeCls: "bg-surface-subtle text-text-secondary border-border-subtle",
+                    badgeCls: "bg-surface-sunken text-fg-secondary border-border",
                   };
 
                   return (
-                    <tr key={cat.id} className="hover:bg-surface-subtle/50 transition-colors">
+                    <tr key={cat.id} className="hover:bg-surface-sunken/50 transition-colors">
                       {/* Código e Icono y Nombre */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary-fg flex items-center justify-center shrink-0">
                             <CategoryIcon size={18} />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-text-primary m-0">
+                              <span className="font-bold text-fg m-0">
                                 {cat.nombre}
                               </span>
-                              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono font-semibold bg-surface-subtle text-text-muted border border-border-subtle">
+                              <span className="px-1.5 py-0.2 rounded text-xs font-mono font-semibold bg-surface-sunken text-fg-muted border border-border">
                                 {cat.codigo || `CAT-${cat.id}`}
                               </span>
                             </div>
@@ -297,19 +297,19 @@ export default function CategoriaPanel() {
                       </td>
 
                       {/* Descripción */}
-                      <td className="py-3.5 px-4 text-text-secondary max-w-xs truncate">
-                        {cat.descripcion || <span className="text-text-muted italic">Sin descripción</span>}
+                      <td className="py-3.5 px-4 text-fg-secondary max-w-xs truncate">
+                        {cat.descripcion || <span className="text-fg-muted italic">Sin descripción</span>}
                       </td>
 
                       {/* Ámbito / Tipo */}
                       <td className="py-3.5 px-4">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${tipoInfo.badgeCls}`}>
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${tipoInfo.badgeCls}`}>
                           {tipoInfo.label}
                         </span>
                       </td>
 
                       {/* Orden */}
-                      <td className="py-3.5 px-4 text-center font-mono font-bold text-text-secondary">
+                      <td className="py-3.5 px-4 text-center font-mono font-bold text-fg-secondary">
                         {cat.orden ?? 0}
                       </td>
 
@@ -370,7 +370,7 @@ export default function CategoriaPanel() {
                             onClick={() => setModalEliminar(cat)}
                             variant="outline"
                             size="sm"
-                            leftIcon={<Trash2 size={13} className="text-rose-600" />}
+                            leftIcon={<Trash2 size={13} className="text-danger" />}
                             title="Eliminar categoría física (si no tiene reclamos asociados)"
                           />
                         </div>

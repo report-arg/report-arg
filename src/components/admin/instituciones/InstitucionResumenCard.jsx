@@ -18,8 +18,8 @@ export default function InstitucionResumenCard({
 
   const variantClasses =
     variant === "danger"
-      ? "bg-rose-50/70 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40"
-      : "bg-surface-subtle border-border-subtle";
+      ? "bg-danger-subtle/70 border-danger-border"
+      : "bg-surface-sunken border-border";
 
   const ubicacion = institucion.ciudad_nombre
     ? `${institucion.ciudad_nombre}${institucion.provincia ? `, ${institucion.provincia}` : ""}`
@@ -37,7 +37,7 @@ export default function InstitucionResumenCard({
         />
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-sm font-bold text-text-primary m-0 leading-snug break-words">
+            <p className="text-sm font-bold text-fg m-0 leading-snug break-words">
               {institucion.nombre}
             </p>
             {institucion.postula_principal && (
@@ -46,7 +46,7 @@ export default function InstitucionResumenCard({
               </Badge>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-text-muted">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-fg-muted">
             {ubicacion && (
               <span className="inline-flex items-center gap-1">
                 <MapPin size={11} className="shrink-0" />

@@ -22,11 +22,11 @@ import {
 } from "@/utils/dateFormatters";
 
 const CLASE_FECHA_BASE =
-  "w-full h-9 pl-8 pr-2 rounded-xl border bg-surface text-xs text-text-primary focus:outline-hidden focus:ring-2 transition-all shadow-2xs";
+  "w-full h-9 pl-8 pr-2 rounded-xl border bg-surface text-xs text-fg focus:outline-hidden focus:ring-2 transition-all shadow-2xs";
 const CLASE_FECHA_VALIDA =
-  "border-border-subtle hover:border-border-strong focus:border-primary focus:ring-primary/20";
+  "border-border hover:border-border-strong focus:border-primary focus:ring-primary/20";
 const CLASE_FECHA_INVALIDA =
-  "border-rose-400 dark:border-rose-700 focus:border-rose-500 focus:ring-rose-500/20";
+  "border-danger-border focus:border-danger focus:ring-danger/20";
 
 export const LIS02_SORT_OPTIONS = [
   { value: "recientes", label: "Más recientes", icon: Clock },
@@ -86,7 +86,7 @@ export default function InstitucionReclamoFilterBar({
   return (
     <section
       aria-label="Filtros y búsqueda de reclamos"
-      className="mb-5 rounded-2xl border border-border-subtle bg-surface p-3.5 sm:p-4 shadow-2xs space-y-3.5"
+      className="mb-5 rounded-2xl border border-border bg-surface p-3.5 sm:p-4 shadow-2xs space-y-3.5"
     >
       {/* Fila 1: Búsqueda por ID, título o dirección + Ordenamiento + Solo Demorados */}
       <div className="flex flex-col lg:flex-row lg:items-end gap-3">
@@ -94,14 +94,14 @@ export default function InstitucionReclamoFilterBar({
         <div className="flex-1 min-w-[220px]">
           <label
             htmlFor={`${id}-busqueda`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Buscar reclamo
           </label>
           <div className="relative flex items-center">
             <Search
               size={15}
-              className="absolute left-3 text-text-muted pointer-events-none"
+              className="absolute left-3 text-fg-muted pointer-events-none"
             />
             <input
               id={`${id}-busqueda`}
@@ -109,14 +109,14 @@ export default function InstitucionReclamoFilterBar({
               value={busqueda}
               onChange={(e) => onBusquedaChange?.(e.target.value)}
               placeholder="Buscar por ID (#0042), título o dirección..."
-              className="w-full h-9 pl-9 pr-8 rounded-xl border border-border-subtle bg-surface text-xs text-text-primary placeholder:text-text-muted/70 hover:border-border-strong focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-2xs"
+              className="w-full h-9 pl-9 pr-8 rounded-xl border border-border bg-surface text-xs text-fg placeholder:text-fg-muted/70 hover:border-border-strong focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-2xs"
             />
             {busqueda && (
               <button
                 type="button"
                 onClick={() => onBusquedaChange?.("")}
                 aria-label="Limpiar búsqueda"
-                className="absolute right-2.5 text-text-muted hover:text-text-primary p-0.5 rounded-full cursor-pointer"
+                className="absolute right-2.5 text-fg-muted hover:text-fg p-0.5 rounded-full cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -128,7 +128,7 @@ export default function InstitucionReclamoFilterBar({
         <div className="w-full sm:w-auto sm:min-w-[220px]">
           <label
             htmlFor={`${id}-orden`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Ordenar por
           </label>
@@ -150,16 +150,16 @@ export default function InstitucionReclamoFilterBar({
             onClick={() => onDemoradoChange?.(!demorado)}
             className={`h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition-all cursor-pointer select-none ${
               demorado
-                ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700 shadow-2xs"
-                : "bg-surface text-text-secondary border-border-subtle hover:border-border-strong hover:text-text-primary"
+                ? "bg-warning-subtle text-warning border-warning-border shadow-2xs"
+                : "bg-surface text-fg-secondary border-border hover:border-border-strong hover:text-fg"
             }`}
           >
             <AlertTriangle
               size={14}
               className={
                 demorado
-                  ? "text-amber-600 dark:text-amber-400 shrink-0"
-                  : "text-text-muted shrink-0"
+                  ? "text-warning shrink-0"
+                  : "text-fg-muted shrink-0"
               }
             />
             <span>Solo demorados (5+ días)</span>
@@ -173,7 +173,7 @@ export default function InstitucionReclamoFilterBar({
         <div className="lg:col-span-3">
           <label
             htmlFor={`${id}-estado`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Estado
           </label>
@@ -191,7 +191,7 @@ export default function InstitucionReclamoFilterBar({
         <div className="lg:col-span-3">
           <label
             htmlFor={`${id}-categoria`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Categoría
           </label>
@@ -225,14 +225,14 @@ export default function InstitucionReclamoFilterBar({
         <div className="lg:col-span-2">
           <label
             htmlFor={`${id}-fecha-desde`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Creado desde
           </label>
           <div className="relative flex items-center">
             <Calendar
               size={13}
-              className="absolute left-2.5 text-text-muted pointer-events-none"
+              className="absolute left-2.5 text-fg-muted pointer-events-none"
             />
             <input
               id={`${id}-fecha-desde`}
@@ -253,14 +253,14 @@ export default function InstitucionReclamoFilterBar({
         <div className="lg:col-span-2">
           <label
             htmlFor={`${id}-fecha-hasta`}
-            className="block text-[11px] font-semibold text-text-muted mb-1"
+            className="block text-xs font-semibold text-fg-muted mb-1"
           >
             Creado hasta
           </label>
           <div className="relative flex items-center">
             <Calendar
               size={13}
-              className="absolute left-2.5 text-text-muted pointer-events-none"
+              className="absolute left-2.5 text-fg-muted pointer-events-none"
             />
             <input
               id={`${id}-fecha-hasta`}
@@ -281,7 +281,7 @@ export default function InstitucionReclamoFilterBar({
           <p
             id={`${id}-fecha-error`}
             role="alert"
-            className="sm:col-span-2 lg:col-span-12 flex items-center gap-1.5 text-[11px] font-medium text-rose-700 dark:text-rose-300"
+            className="sm:col-span-2 lg:col-span-12 flex items-center gap-1.5 text-xs font-medium text-danger"
           >
             <AlertTriangle size={13} className="shrink-0" />
             {MENSAJE_RANGO_FECHAS_INVALIDO}
@@ -290,47 +290,47 @@ export default function InstitucionReclamoFilterBar({
       </div>
 
       {/* Fila 3: Resumen de resultados + Filtros activos + Botón Limpiar filtros */}
-      <div className="pt-2.5 border-t border-border-subtle/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-muted">
+      <div className="pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
         <div className="flex flex-wrap items-center gap-1.5">
           <span>
             Total:{" "}
-            <strong className="text-text-primary">{total}</strong>{" "}
+            <strong className="text-fg">{total}</strong>{" "}
             {total === 1 ? "reclamo asignado" : "reclamos asignados"}
           </span>
 
           {hayFiltrosActivos && (
             <>
-              <span className="mx-1 text-border-subtle">|</span>
-              <span className="font-semibold text-text-secondary">
+              <span className="mx-1 text-border">|</span>
+              <span className="font-semibold text-fg-secondary">
                 Criterios activos:
               </span>
 
               {busqueda?.trim() && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
                   Búsqueda: &ldquo;{busqueda.trim()}&rdquo;
                 </span>
               )}
 
               {estado && estado !== "Todos" && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
                   {estado}
                 </span>
               )}
 
               {categoriaNombreActiva && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
                   {categoriaNombreActiva}
                 </span>
               )}
 
               {visibilidad && visibilidad !== "Todas" && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
                   {visibilidad === "privado" ? "Privado" : "Público"}
                 </span>
               )}
 
               {(fechaDesde || fechaHasta) && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
                   {fechaDesde && fechaHasta
                     ? `${fechaDesde} a ${fechaHasta}`
                     : fechaDesde
@@ -340,13 +340,13 @@ export default function InstitucionReclamoFilterBar({
               )}
 
               {demorado && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-warning-subtle text-warning font-medium">
                   Demorados (5+ días)
                 </span>
               )}
 
               {orderBy && orderBy !== "recientes" && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary font-medium">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-subtle text-primary-fg font-medium">
                   {orderBy === "antiguos"
                     ? "Más antiguos"
                     : "Mayor impacto ciudadano"}
@@ -363,8 +363,8 @@ export default function InstitucionReclamoFilterBar({
           aria-disabled={!hayFiltrosActivos}
           className={`h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
             hayFiltrosActivos
-              ? "bg-surface-subtle text-text-primary hover:bg-border-subtle cursor-pointer border border-border-subtle"
-              : "bg-surface-subtle/40 text-text-muted/40 border border-border-subtle/40 cursor-not-allowed"
+              ? "bg-surface-sunken text-fg hover:bg-border cursor-pointer border border-border"
+              : "bg-surface-sunken/40 text-fg-muted/40 border border-border/40 cursor-not-allowed"
           }`}
         >
           {hayFiltrosActivos && <X size={12} className="shrink-0" />}

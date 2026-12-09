@@ -47,17 +47,17 @@ export default function DashboardActivityChart({ actividad = [] }) {
   const escalaY = calcularEscalaEntera(maxTotalActividad);
 
   return (
-    <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-surface border border-border-subtle shadow-xs">
+    <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-surface border border-border shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-4">
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted m-0">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-fg-muted m-0">
             Actividad Mensual
           </h3>
-          <p className="text-xs text-text-secondary m-0 mt-0.5">
+          <p className="text-xs text-fg-secondary m-0 mt-0.5">
             Volumen de reclamos ingresados por mes (escala entera)
           </p>
         </div>
-        <span className="text-[11px] font-semibold text-text-muted">
+        <span className="text-xs font-semibold text-fg-muted">
           Año {new Date().getFullYear()}
         </span>
       </div>
@@ -94,7 +94,7 @@ export default function DashboardActivityChart({ actividad = [] }) {
                   x="28"
                   y={yPos + 4}
                   textAnchor="end"
-                  className="text-[10px] fill-text-muted font-medium"
+                  className="text-xs fill-fg-muted font-medium"
                 >
                   {tickVal}
                 </text>
@@ -142,8 +142,8 @@ export default function DashboardActivityChart({ actividad = [] }) {
                     x={xPos + 12}
                     y={Math.max(yPos - 6, 25)}
                     textAnchor="middle"
-                    className={`text-[10px] font-bold ${
-                      isHovered ? "fill-primary font-black" : "fill-text-primary"
+                    className={`text-xs font-bold ${
+                      isHovered ? "fill-primary font-black" : "fill-fg"
                     }`}
                   >
                     {d.total}
@@ -155,8 +155,8 @@ export default function DashboardActivityChart({ actividad = [] }) {
                   x={xPos + 12}
                   y="180"
                   textAnchor="middle"
-                  className={`text-[11px] font-medium transition-colors ${
-                    isHovered ? "fill-primary font-bold" : "fill-text-muted"
+                  className={`text-xs font-medium transition-colors ${
+                    isHovered ? "fill-primary font-bold" : "fill-fg-muted"
                   }`}
                 >
                   {d.mesNombre}
@@ -168,10 +168,10 @@ export default function DashboardActivityChart({ actividad = [] }) {
 
         {/* Tooltip informativo */}
         {hoveredMonth !== null && (
-          <div className="text-center mt-2 text-xs font-semibold text-text-secondary bg-surface-subtle py-1.5 px-3 rounded-lg border border-border-subtle inline-block">
+          <div className="text-center mt-2 text-xs font-semibold text-fg-secondary bg-surface-sunken py-1.5 px-3 rounded-lg border border-border inline-block">
             <span>
               {MESES[hoveredMonth]}:{" "}
-              <strong className="text-text-primary">
+              <strong className="text-fg">
                 {datosActividad12Meses[hoveredMonth].total} reclamo(s)
               </strong>{" "}
               ingresados

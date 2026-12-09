@@ -12,7 +12,7 @@ export default function StatusDonutChart({ items, onSelect }) {
   const centerValue = active?.cantidad ?? total;
   const centerLabel = active?.nombre ?? "Reclamos";
 
-  if (!items.length) return <p className="mb-0 mt-5 text-sm text-text-secondary">No hay reclamos en este período.</p>;
+  if (!items.length) return <p className="mb-0 mt-5 text-sm text-fg-secondary">No hay reclamos en este período.</p>;
 
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(220px,1fr)_minmax(160px,.8fr)] sm:items-center">
@@ -23,13 +23,13 @@ export default function StatusDonutChart({ items, onSelect }) {
               {items.map((item, index) => <Cell key={item.nombre} fill={COLORS[index % COLORS.length]} className="outline-none" />)}
             </Pie>
             <Tooltip formatter={(value) => [`${value} reclamo${Number(value) === 1 ? "" : "s"}`, "Cantidad"]} />
-            <text x="50%" y="47%" textAnchor="middle" className="fill-[var(--color-text-primary)] text-2xl font-bold">{centerValue}</text>
-            <text x="50%" y="58%" textAnchor="middle" className="fill-[var(--color-text-muted)] text-xs">{centerLabel}</text>
+            <text x="50%" y="47%" textAnchor="middle" className="fill-fg text-2xl font-bold">{centerValue}</text>
+            <text x="50%" y="58%" textAnchor="middle" className="fill-fg-muted text-xs">{centerLabel}</text>
           </PieChart>
         </ResponsiveContainer>
       </div>
       <ul className="m-0 list-none space-y-2 p-0">
-        {items.map((item, index) => <li key={item.nombre}><button type="button" onClick={() => onSelect?.(item)} onMouseEnter={() => setActiveIndex(index)} onFocus={() => setActiveIndex(index)} onMouseLeave={() => setActiveIndex(null)} onBlur={() => setActiveIndex(null)} className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary"><span className="flex min-w-0 items-center gap-2"><i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} /><span className="truncate text-text-secondary">{item.nombre}</span></span><span className="font-bold text-text-primary">{item.cantidad}</span></button></li>)}
+        {items.map((item, index) => <li key={item.nombre}><button type="button" onClick={() => onSelect?.(item)} onMouseEnter={() => setActiveIndex(index)} onFocus={() => setActiveIndex(index)} onMouseLeave={() => setActiveIndex(null)} onBlur={() => setActiveIndex(null)} className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-surface-sunken focus:outline-none focus:ring-2 focus:ring-primary"><span className="flex min-w-0 items-center gap-2"><i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} /><span className="truncate text-fg-secondary">{item.nombre}</span></span><span className="font-bold text-fg">{item.cantidad}</span></button></li>)}
       </ul>
     </div>
   );

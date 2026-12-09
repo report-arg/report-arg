@@ -189,12 +189,12 @@ export default function Combobox({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         className={`w-full min-h-10 rounded-control border bg-surface px-3 py-2 text-body-sm text-left transition-all flex items-center justify-between gap-2 shadow-2xs select-none ${
           disabled
-            ? "border-border-subtle/50 text-text-muted/60 bg-surface-subtle/50 cursor-not-allowed"
+            ? "border-border/50 text-fg-muted/60 bg-surface-sunken/50 cursor-not-allowed"
             : isOpen
-            ? "border-primary ring-2 ring-primary/20 text-text-primary cursor-pointer"
+            ? "border-primary ring-2 ring-primary/20 text-fg cursor-pointer"
             : error
-            ? "border-danger text-text-primary cursor-pointer focus-visible:outline-none focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/20"
-            : "border-border-input text-text-primary hover:border-fg-muted cursor-pointer focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+            ? "border-danger text-fg cursor-pointer focus-visible:outline-none focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/20"
+            : "border-border-input text-fg hover:border-fg-muted cursor-pointer focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
         } ${className}`}
       >
         <span className="truncate flex items-center gap-2">
@@ -211,14 +211,14 @@ export default function Combobox({
               )}
             </>
           ) : (
-            <span className="text-text-muted/80 font-normal">{placeholder}</span>
+            <span className="text-fg-muted/80 font-normal">{placeholder}</span>
           )}
         </span>
 
         <ChevronDown
           size={16}
-          className={`shrink-0 text-text-muted transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-primary" : ""
+          className={`shrink-0 text-fg-muted transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-primary-fg" : ""
           }`}
           aria-hidden="true"
         />
@@ -234,21 +234,21 @@ export default function Combobox({
           style={{ minWidth: "260px" }}
         >
           {/* Input de Búsqueda Integrado */}
-          <div className="relative flex items-center px-2 py-1 bg-surface-subtle/70 rounded-xl border border-border-subtle">
-            <Search size={14} className="text-text-muted shrink-0 mr-2" />
+          <div className="relative flex items-center px-2 py-1 bg-surface-sunken/70 rounded-xl border border-border">
+            <Search size={14} className="text-fg-muted shrink-0 mr-2" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full bg-transparent text-xs text-text-primary placeholder:text-text-muted focus:outline-none"
+              className="w-full bg-transparent text-xs text-fg placeholder:text-fg-muted focus:outline-none"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                className="text-text-muted hover:text-text-primary p-0.5"
+                className="text-fg-muted hover:text-fg p-0.5"
               >
                 <X size={12} />
               </button>
@@ -258,12 +258,12 @@ export default function Combobox({
           {/* Lista de Resultados */}
           <div ref={listRef} className="max-h-56 overflow-y-auto space-y-1 pr-0.5">
             {loading ? (
-              <div className="p-4 text-center text-xs text-text-muted flex items-center justify-center gap-2">
-                <Loader2 size={14} className="animate-spin text-primary" />
+              <div className="p-4 text-center text-xs text-fg-muted flex items-center justify-center gap-2">
+                <Loader2 size={14} className="animate-spin text-primary-fg" />
                 <span>Cargando localidades…</span>
               </div>
             ) : filteredOptions.length === 0 ? (
-              <div className="p-3 text-center text-xs text-text-muted">
+              <div className="p-3 text-center text-xs text-fg-muted">
                 {searchTerm
                   ? `No se encontraron localidades con "${searchTerm}"`
                   : "No hay localidades disponibles"}
@@ -286,8 +286,8 @@ export default function Combobox({
                       isSelected
                         ? "bg-primary-subtle text-primary-fg font-semibold"
                         : isHighlighted
-                        ? "bg-surface-subtle text-text-primary"
-                        : "text-text-secondary hover:text-text-primary hover:bg-surface-subtle/60"
+                        ? "bg-surface-sunken text-fg"
+                        : "text-fg-secondary hover:text-fg hover:bg-surface-sunken/60"
                     }`}
                   >
                     <span className="truncate">{opt.label}</span>
@@ -301,7 +301,7 @@ export default function Combobox({
                         </Badge>
                       )}
                       {isSelected && (
-                        <Check size={13} className="text-primary" aria-hidden="true" />
+                        <Check size={13} className="text-primary-fg" aria-hidden="true" />
                       )}
                     </div>
                   </div>

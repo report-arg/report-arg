@@ -14,7 +14,7 @@ export default function UsuarioPhotoUpload({
     <div className="relative group">
       <div
         onClick={() => !uploading && fileRef.current?.click()}
-        className="w-20 h-20 rounded-full overflow-hidden bg-surface-subtle border-2 border-border-subtle flex items-center justify-center cursor-pointer hover:border-primary transition-all relative"
+        className="w-20 h-20 rounded-full overflow-hidden bg-surface-sunken border-2 border-border flex items-center justify-center cursor-pointer hover:border-primary transition-all relative"
         title="Seleccionar foto de perfil"
       >
         {preview ? (
@@ -25,7 +25,7 @@ export default function UsuarioPhotoUpload({
             className="w-full h-full object-cover"
           />
         ) : (
-          <User size={32} className="text-text-muted" />
+          <User size={32} className="text-fg-muted" />
         )}
         {uploading && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">

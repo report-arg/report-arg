@@ -93,11 +93,11 @@ export default function InstitucionTable() {
       />
 
       {/* 3. Tabla y Listado de Resultados */}
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
         {/* Error */}
         {error && (
           <div className="p-6 text-center space-y-2">
-            <p className="text-xs text-rose-600 font-semibold m-0">{error}</p>
+            <p className="text-xs text-danger font-semibold m-0">{error}</p>
             <Button onClick={() => cargarInstituciones()} variant="outline" size="sm">
               Reintentar
             </Button>
@@ -112,13 +112,13 @@ export default function InstitucionTable() {
         {/* Vacío */}
         {!loading && !error && instituciones.length === 0 && (
           <div className="py-20 flex flex-col items-center justify-center text-center px-4">
-            <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-subtle flex items-center justify-center text-text-muted mb-3">
+            <div className="w-12 h-12 rounded-2xl bg-surface-sunken border border-border flex items-center justify-center text-fg-muted mb-3">
               <Building2 size={24} />
             </div>
-            <h4 className="text-sm font-bold text-text-primary m-0">
+            <h4 className="text-sm font-bold text-fg m-0">
               No se encontraron instituciones
             </h4>
-            <p className="text-xs text-text-muted mt-1 max-w-sm m-0">
+            <p className="text-xs text-fg-muted mt-1 max-w-sm m-0">
               {busqueda || filtroEstado !== "todos" || filtroCiudad
                 ? "No hay resultados para los criterios de búsqueda y filtros seleccionados."
                 : "No hay instituciones registradas en la base de datos."}
@@ -147,7 +147,7 @@ export default function InstitucionTable() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-surface-subtle border-b border-border-subtle text-text-muted font-bold uppercase tracking-wider text-[11px]">
+                  <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
                     <th className="py-3 px-4">Institución</th>
                     <th className="py-3 px-4">Ciudad / Territorio</th>
                     <th className="py-3 px-4">Contacto</th>
@@ -155,7 +155,7 @@ export default function InstitucionTable() {
                     <th className="py-3 px-4 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border-subtle">
+                <tbody className="divide-y divide-border">
                   {instituciones.map((inst) => {
                     const esVerificada = Number(inst.verificada) === 1;
                     const esActiva = Number(inst.activo ?? 1) === 1;
@@ -171,7 +171,7 @@ export default function InstitucionTable() {
                     return (
                       <tr
                         key={inst.id}
-                        className="hover:bg-surface-subtle/50 transition-colors"
+                        className="hover:bg-surface-sunken/50 transition-colors"
                       >
                         {/* Institución */}
                         <td className="py-3.5 px-4">
@@ -183,7 +183,7 @@ export default function InstitucionTable() {
                             />
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <p className="font-bold text-text-primary m-0 truncate">
+                                <p className="font-bold text-fg m-0 truncate">
                                   {inst.nombre}
                                 </p>
                                 {esPrincipal && (
@@ -201,7 +201,7 @@ export default function InstitucionTable() {
                                   {formatInstitutionType(inst.tipo)}
                                 </Badge>
                                 {esVerificada && cantCategorias > 0 && (
-                                  <span className="text-[10px] text-text-muted font-medium">
+                                  <span className="text-xs text-fg-muted font-medium">
                                     · {cantCategorias} categoría{cantCategorias !== 1 ? "s" : ""}
                                   </span>
                                 )}
@@ -211,9 +211,9 @@ export default function InstitucionTable() {
                         </td>
 
                         {/* Ciudad / Territorio */}
-                        <td className="py-3.5 px-4 text-text-secondary">
-                          <div className="flex items-center gap-1.5 font-medium text-text-primary">
-                            <MapPin size={13} className="text-text-muted shrink-0" />
+                        <td className="py-3.5 px-4 text-fg-secondary">
+                          <div className="flex items-center gap-1.5 font-medium text-fg">
+                            <MapPin size={13} className="text-fg-muted shrink-0" />
                             <span>
                               {inst.ciudad_nombre
                                 ? `${inst.ciudad_nombre}${
@@ -226,12 +226,12 @@ export default function InstitucionTable() {
 
                         {/* Contacto */}
                         <td className="py-3.5 px-4 space-y-0.5">
-                          <div className="flex items-center gap-1.5 text-text-secondary">
-                            <Mail size={13} className="text-text-muted shrink-0" />
+                          <div className="flex items-center gap-1.5 text-fg-secondary">
+                            <Mail size={13} className="text-fg-muted shrink-0" />
                             <span className="truncate">{inst.email || "Sin email"}</span>
                           </div>
                           {inst.telefono && (
-                            <div className="flex items-center gap-1.5 text-text-muted text-[11px]">
+                            <div className="flex items-center gap-1.5 text-fg-muted text-xs">
                               <Phone size={12} className="shrink-0" />
                               <span>{inst.telefono}</span>
                             </div>
@@ -324,7 +324,7 @@ export default function InstitucionTable() {
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-border-subtle">
+            <div className="md:hidden divide-y divide-border">
               {instituciones.map((inst) => {
                 const esVerificada = Number(inst.verificada) === 1;
                 const esActiva = Number(inst.activo ?? 1) === 1;
@@ -345,7 +345,7 @@ export default function InstitucionTable() {
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <h4 className="text-xs font-bold text-text-primary m-0 truncate">
+                            <h4 className="text-xs font-bold text-fg m-0 truncate">
                               {inst.nombre}
                             </h4>
                             {esPrincipal && (
@@ -354,7 +354,7 @@ export default function InstitucionTable() {
                               </Badge>
                             )}
                           </div>
-                          <span className="text-[10px] text-text-muted capitalize">
+                          <span className="text-xs text-fg-muted capitalize">
                             {formatInstitutionType(inst.tipo)}
                           </span>
                         </div>
@@ -378,9 +378,9 @@ export default function InstitucionTable() {
                       )}
                     </div>
 
-                    <div className="text-xs text-text-secondary space-y-1 bg-surface-subtle/50 p-2.5 rounded-xl border border-border-subtle">
+                    <div className="text-xs text-fg-secondary space-y-1 bg-surface-sunken/50 p-2.5 rounded-xl border border-border">
                       <div className="flex items-center gap-1.5">
-                        <MapPin size={12} className="text-text-muted shrink-0" />
+                        <MapPin size={12} className="text-fg-muted shrink-0" />
                         <span className="truncate">
                           {inst.ciudad_nombre
                             ? `${inst.ciudad_nombre}${
@@ -390,7 +390,7 @@ export default function InstitucionTable() {
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Mail size={12} className="text-text-muted shrink-0" />
+                        <Mail size={12} className="text-fg-muted shrink-0" />
                         <span className="truncate">{inst.email || "Sin email"}</span>
                       </div>
                     </div>
@@ -448,10 +448,10 @@ export default function InstitucionTable() {
 
             {/* Paginación */}
             {totalPaginas > 1 && (
-              <div className="p-4 border-t border-border-subtle bg-surface-subtle/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted">
+              <div className="p-4 border-t border-border bg-surface-sunken/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-fg-muted">
                 <span>
-                  Mostrando página <strong className="text-text-primary">{pagina}</strong>{" "}
-                  de <strong className="text-text-primary">{totalPaginas}</strong> (
+                  Mostrando página <strong className="text-fg">{pagina}</strong>{" "}
+                  de <strong className="text-fg">{totalPaginas}</strong> (
                   {totalRegistros} registros en total)
                 </span>
                 <div className="flex items-center gap-1.5">

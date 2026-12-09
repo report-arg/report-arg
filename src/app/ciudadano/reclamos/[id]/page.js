@@ -248,10 +248,10 @@ export default function ReclamoDetallePage() {
     }
 
     return (
-      <div className="max-w-lg mx-auto my-10 p-6 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-center text-rose-900 dark:text-rose-200">
-        <AlertTriangle size={36} className="mx-auto mb-2 text-rose-600 dark:text-rose-400" />
+      <div className="max-w-lg mx-auto my-10 p-6 rounded-2xl bg-danger-subtle border border-danger-border text-center text-danger">
+        <AlertTriangle size={36} className="mx-auto mb-2 text-danger" />
         <h3 className="text-base font-bold mb-1">{tituloError}</h3>
-        <p className="text-xs text-rose-700 dark:text-rose-300 mb-4">{descError}</p>
+        <p className="text-xs text-danger mb-4">{descError}</p>
         <Button
           variant="danger"
           size="sm"
@@ -286,14 +286,14 @@ export default function ReclamoDetallePage() {
       </div>
 
       {/* Contenedor Principal Continuo y Compacto */}
-      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs divide-y divide-border-subtle overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-border shadow-xs divide-y divide-border overflow-hidden">
 
         {/* 1. INFORMACIÓN PRINCIPAL */}
         <div className="p-4 sm:px-5 sm:py-4">
 
           {/* Fila superior: Título del reclamo primero + acciones contextuales a la derecha */}
           <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight leading-snug">
+            <h1 className="text-xl sm:text-2xl font-bold text-fg tracking-tight leading-snug">
               {reclamo.titulo}
             </h1>
 
@@ -334,27 +334,27 @@ export default function ReclamoDetallePage() {
           </div>
 
           {/* Metadata limpia debajo del título: Estado como único badge + elementos discretos */}
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-text-secondary mb-3 pb-3 border-b border-border-subtle">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-fg-secondary mb-3 pb-3 border-b border-border">
             {/* Estado como único badge principal */}
             <StatusBadge status={reclamo.estado} size="sm" />
 
             {/* Categoría: icono + texto sin pill */}
             {reclamo.categoriaNombre && (
               <>
-                <span className="text-border-subtle select-none hidden sm:inline">·</span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
-                  <CategoryIcon size={13} className="text-primary shrink-0" />
+                <span className="text-border select-none hidden sm:inline">·</span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-fg">
+                  <CategoryIcon size={13} className="text-primary-fg shrink-0" />
                   <span>{reclamo.categoriaNombre}</span>
                 </span>
               </>
             )}
 
             {/* Visibilidad: icono + texto discreto */}
-            <span className="text-border-subtle select-none hidden sm:inline">·</span>
-            <span className="inline-flex items-center gap-1 text-text-muted">
+            <span className="text-border select-none hidden sm:inline">·</span>
+            <span className="inline-flex items-center gap-1 text-fg-muted">
               {reclamo.visibilidad === "privado" ? (
                 <>
-                  <ShieldAlert size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                  <ShieldAlert size={13} className="text-warning shrink-0" />
                   <span>Privado</span>
                 </>
               ) : (
@@ -368,8 +368,8 @@ export default function ReclamoDetallePage() {
             {/* Ubicación: icono + texto */}
             {reclamo.direccion && (
               <>
-                <span className="text-border-subtle select-none hidden sm:inline">·</span>
-                <span className="inline-flex items-center gap-1 text-text-muted">
+                <span className="text-border select-none hidden sm:inline">·</span>
+                <span className="inline-flex items-center gap-1 text-fg-muted">
                   <MapPin size={13} className="shrink-0" />
                   <span>{reclamo.direccion}</span>
                 </span>
@@ -377,22 +377,22 @@ export default function ReclamoDetallePage() {
             )}
 
             {/* Fecha: icono + fecha corta */}
-            <span className="text-border-subtle select-none hidden sm:inline">·</span>
-            <span className="inline-flex items-center gap-1 text-text-muted">
+            <span className="text-border select-none hidden sm:inline">·</span>
+            <span className="inline-flex items-center gap-1 text-fg-muted">
               <Calendar size={13} className="shrink-0" />
               <span>{formatearFechaCorta(reclamo.fecha_creacion)}</span>
             </span>
 
             {/* Editado: texto secundario sutil, sin badge */}
             {reclamo.editado === 1 && (
-              <span className="text-[11px] text-text-muted italic">
+              <span className="text-xs text-fg-muted italic">
                 (editado)
               </span>
             )}
           </div>
 
           {/* Descripción */}
-          <div className="text-sm text-text-secondary leading-relaxed whitespace-pre-line">
+          <div className="text-sm text-fg-secondary leading-relaxed whitespace-pre-line">
             {reclamo.descripcion}
           </div>
 
@@ -402,7 +402,7 @@ export default function ReclamoDetallePage() {
               <button
                 type="button"
                 onClick={() => setModalFoto(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary bg-primary-subtle hover:bg-primary-subtle/80 border border-primary/20 transition-colors cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary-fg bg-primary-subtle hover:bg-primary-subtle/80 border border-primary/20 transition-colors cursor-pointer shadow-2xs"
               >
                 <ImageIcon size={14} />
                 <span>Ver foto adjunta</span>
@@ -412,11 +412,11 @@ export default function ReclamoDetallePage() {
         </div>
 
         {/* 2. INSTITUCIÓN RESPONSABLE (Sección compacta) */}
-        <div className="px-4 py-2 sm:px-5 sm:py-2.5 bg-surface-subtle/30">
+        <div className="px-4 py-2 sm:px-5 sm:py-2.5 bg-surface-sunken/30">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Building2 size={14} className="text-primary shrink-0" />
-              <span className="text-xs font-semibold text-text-primary">
+              <Building2 size={14} className="text-primary-fg shrink-0" />
+              <span className="text-xs font-semibold text-fg">
                 {reclamo.institucionNombre || "Pendiente de asignación"}
               </span>
               {Boolean(reclamo.institucionEsPrincipal) && (
@@ -426,7 +426,7 @@ export default function ReclamoDetallePage() {
               )}
             </div>
             {!reclamo.institucionNombre && (
-              <span className="text-[11px] text-text-muted">
+              <span className="text-xs text-fg-muted">
                 Se derivará automáticamente según categoría y localidad
               </span>
             )}
@@ -435,7 +435,7 @@ export default function ReclamoDetallePage() {
 
         {/* 3. SEGUIMIENTO DEL RECLAMO (Stepper informativo sin cajas ni controles administrativos) */}
         <div className="p-4 sm:px-5 sm:py-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-fg-muted mb-3">
             Seguimiento
           </h2>
 
@@ -449,41 +449,41 @@ export default function ReclamoDetallePage() {
           <div className="mt-2.5 text-xs flex items-start gap-2">
             {reclamo.estado === 'Cancelado' ? (
               <>
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />
-                <p className="text-text-secondary leading-relaxed">
-                  <span className="font-semibold text-rose-700 dark:text-rose-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-danger-solid mt-1.5 shrink-0" />
+                <p className="text-fg-secondary leading-relaxed">
+                  <span className="font-semibold text-danger">
                     Reclamo cancelado {reclamo.cancelado_por_tipo === 'ciudadano' ? 'por vos (Ciudadano)' : 'por la institución'}.
                   </span>
                   {reclamo.motivo_cancelacion && (
-                    <span className="ml-1 text-text-secondary">Motivo: {reclamo.motivo_cancelacion}</span>
+                    <span className="ml-1 text-fg-secondary">Motivo: {reclamo.motivo_cancelacion}</span>
                   )}
                   {tiempoEnEstado && (
-                    <span className="text-text-muted ml-1.5">· {tiempoEnEstado}</span>
+                    <span className="text-fg-muted ml-1.5">· {tiempoEnEstado}</span>
                   )}
                 </p>
               </>
             ) : reclamo.estado === 'Resuelto' ? (
               <>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                <p className="text-text-secondary leading-relaxed">
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-success-solid mt-1.5 shrink-0" />
+                <p className="text-fg-secondary leading-relaxed">
+                  <span className="font-semibold text-success">
                     El reclamo fue marcado como resuelto por la institución.
                   </span>
                   {reclamo.mensaje_resolucion && (
-                    <span className="italic ml-1 text-text-secondary">&ldquo;{reclamo.mensaje_resolucion}&rdquo;</span>
+                    <span className="italic ml-1 text-fg-secondary">&ldquo;{reclamo.mensaje_resolucion}&rdquo;</span>
                   )}
                   {tiempoEnEstado && (
-                    <span className="text-text-muted ml-1.5">· {tiempoEnEstado}</span>
+                    <span className="text-fg-muted ml-1.5">· {tiempoEnEstado}</span>
                   )}
                 </p>
               </>
             ) : (
               <>
                 <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                <p className="text-text-secondary leading-relaxed">
-                  <span className="text-text-primary font-medium">{getExplicacionEstado(reclamo.estado)}</span>
+                <p className="text-fg-secondary leading-relaxed">
+                  <span className="text-fg font-medium">{getExplicacionEstado(reclamo.estado)}</span>
                   {tiempoEnEstado && (
-                    <span className="text-text-muted ml-1.5">· {tiempoEnEstado}</span>
+                    <span className="text-fg-muted ml-1.5">· {tiempoEnEstado}</span>
                   )}
                 </p>
               </>
@@ -495,12 +495,12 @@ export default function ReclamoDetallePage() {
         <div id="actualizaciones" className="p-4 sm:px-5 sm:py-4 scroll-mt-6">
           <div className="flex items-center justify-between mb-2.5">
             <div className="flex items-center gap-2">
-              <MessageSquare size={15} className="text-primary" />
-              <h2 className="text-sm font-bold text-text-primary">
+              <MessageSquare size={15} className="text-primary-fg" />
+              <h2 className="text-sm font-bold text-fg">
                 Actualizaciones
               </h2>
               {actualizaciones.length > 0 && (
-                <span className="text-xs font-semibold text-text-muted">
+                <span className="text-xs font-semibold text-fg-muted">
                   ({actualizaciones.length})
                 </span>
               )}
@@ -520,7 +520,7 @@ export default function ReclamoDetallePage() {
 
           {/* Estado vacío unificado y discreto */}
           {actualizaciones.length === 0 ? (
-            <p className="text-xs text-text-muted italic py-1">
+            <p className="text-xs text-fg-muted italic py-1">
               No hay novedades todavía. Cuando la institución publique una actualización, la vas a ver acá.
             </p>
           ) : (
@@ -537,23 +537,23 @@ export default function ReclamoDetallePage() {
                     className={`p-3 rounded-xl border text-xs ${
                       esInst
                         ? 'bg-primary-subtle/25 border-primary/25 border-l-4 border-l-primary'
-                        : 'bg-surface-subtle/60 border-border-subtle'
+                        : 'bg-surface-sunken/60 border-border'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-text-primary">
+                        <span className="font-bold text-fg">
                           {autorTitulo}
                         </span>
                         <Badge variant={esInst ? "primary" : "neutral"} size="sm">
                           {esInst ? "Institución" : "Ciudadano"}
                         </Badge>
                       </div>
-                      <span className="text-[11px] text-text-muted">
+                      <span className="text-xs text-fg-muted">
                         {formatearFecha(act.fecha_creacion)}
                       </span>
                     </div>
-                    <p className="text-text-secondary leading-relaxed whitespace-pre-line">
+                    <p className="text-fg-secondary leading-relaxed whitespace-pre-line">
                       {act.texto}
                     </p>
                   </div>
@@ -564,7 +564,7 @@ export default function ReclamoDetallePage() {
 
           {/* Formulario desplegable para nueva actualización */}
           {puedeGestionarAutor && esPendiente && mostrarFormActualizacion && (
-            <form onSubmit={handleAgregarActualizacion} className="mt-3 p-3.5 rounded-xl bg-surface-subtle/80 border border-border-subtle space-y-3">
+            <form onSubmit={handleAgregarActualizacion} className="mt-3 p-3.5 rounded-xl bg-surface-sunken/80 border border-border space-y-3">
               <Textarea
                 label="Nueva actualización"
                 value={nuevaActualizacion}
@@ -601,17 +601,17 @@ export default function ReclamoDetallePage() {
         </div>
 
         {/* 5. HISTORIAL (Resumen compacto con opción de ver completo) */}
-        <div className="p-4 sm:px-5 sm:py-3.5 bg-surface-subtle/20">
+        <div className="p-4 sm:px-5 sm:py-3.5 bg-surface-sunken/20">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <History size={15} className="text-primary" />
-              <h2 className="text-sm font-bold text-text-primary">Historial</h2>
+              <History size={15} className="text-primary-fg" />
+              <h2 className="text-sm font-bold text-fg">Historial</h2>
             </div>
             {historial.length > 2 && (
               <button
                 type="button"
                 onClick={() => setMostrarTodoHistorial(prev => !prev)}
-                className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                className="text-xs font-semibold text-primary-fg hover:underline cursor-pointer"
               >
                 {mostrarTodoHistorial ? "Ver menos" : `Ver historial completo (${historial.length})`}
               </button>
@@ -619,11 +619,11 @@ export default function ReclamoDetallePage() {
           </div>
 
           {historial.length === 0 ? (
-            <p className="text-xs text-text-muted italic py-1">
+            <p className="text-xs text-fg-muted italic py-1">
               No hay registros en el historial todavía.
             </p>
           ) : (
-            <div className="relative pl-4 space-y-2 border-l-2 border-border-subtle ml-1.5 mt-2">
+            <div className="relative pl-4 space-y-2 border-l-2 border-border ml-1.5 mt-2">
               {(mostrarTodoHistorial ? historial : historial.slice(0, 2)).map((ev, index) => {
                 const nodeStyle = getNodeStyle(ev.tipo_evento);
                 return (
@@ -633,13 +633,13 @@ export default function ReclamoDetallePage() {
                       <span className={`text-xs font-bold ${nodeStyle.text}`}>
                         {getNombreEvento(ev.tipo_evento)}
                       </span>
-                      <span className="text-[10px] text-text-muted">
+                      <span className="text-xs text-fg-muted">
                         {formatearFecha(ev.fecha_creacion)}
                       </span>
                     </div>
                     {renderContenidoEvento(ev, reclamo.institucionNombre)}
                     {ev.autorNombre && (
-                      <p className="text-[11px] text-text-muted mt-0.5 flex items-center gap-1">
+                      <p className="text-xs text-fg-muted mt-0.5 flex items-center gap-1">
                         <UserCheck size={11} />
                         <span>Por: {ev.autorNombre}</span>
                       </p>
@@ -653,13 +653,13 @@ export default function ReclamoDetallePage() {
 
         {/* 6. PARTICIPACIÓN CIUDADANA ("A mí también me pasa" - HU-16) */}
         {reclamo.visibilidad === 'publico' && !esAutor && esCiudadano && (
-          <div className="p-4 sm:px-5 sm:py-3.5 bg-surface-subtle/40">
+          <div className="p-4 sm:px-5 sm:py-3.5 bg-surface-sunken/40">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-xs font-bold text-text-primary">
+                <h3 className="text-xs font-bold text-fg">
                   {esTerminal || esVisitante ? "Problemática comunitaria" : "¿A vos también te pasa?"}
                 </h3>
-                <p className="text-xs text-text-secondary mt-0.5">
+                <p className="text-xs text-fg-secondary mt-0.5">
                   {esTerminal
                     ? `Reclamo finalizado. Registró un total de ${reclamo.afectadosCount || 0} vecino${reclamo.afectadosCount !== 1 ? 's' : ''} afectado${reclamo.afectadosCount !== 1 ? 's' : ''}.`
                     : esVisitante
@@ -679,7 +679,7 @@ export default function ReclamoDetallePage() {
                   {reclamo.isAfectado ? "Ya marqué mi apoyo" : "A mí también me pasa"}
                 </Button>
               ) : (
-                <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-subtle text-text-muted text-xs font-semibold border border-border-subtle">
+                <span className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-sunken text-fg-muted text-xs font-semibold border border-border">
                   <Users size={14} />
                   <span>{reclamo.afectadosCount || 0} afectados</span>
                 </span>
@@ -726,7 +726,7 @@ export default function ReclamoDetallePage() {
             onChange={e => setEditForm(p => ({ ...p, direccion: e.target.value }))}
             placeholder="Ej. Av. San Martín 450"
           />
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-subtle">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <Button
               type="button"
               variant="ghost"

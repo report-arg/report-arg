@@ -45,7 +45,7 @@ export default function InstitucionReclamoTable({
   const finRango = total > 0 ? Math.min(pagina * limite, total) : reclamos.length;
 
   return (
-    <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs overflow-hidden">
+    <div className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden">
       {/* Vista de Tabla para Escritorio y Tablet */}
       <div className="hidden md:block overflow-x-auto">
         <table
@@ -53,7 +53,7 @@ export default function InstitucionReclamoTable({
           aria-label="Listado operativo de reclamos asignados"
         >
           <thead>
-            <tr className="bg-surface-subtle border-b border-border-subtle text-text-secondary font-semibold uppercase tracking-wider text-[11px]">
+            <tr className="bg-surface-sunken border-b border-border text-fg-secondary font-semibold uppercase tracking-wider text-xs">
               <th scope="col" className="py-2.5 px-3">
                 <span>Reclamo</span>
                 <span className="sr-only">Visibilidad</span>
@@ -81,7 +81,7 @@ export default function InstitucionReclamoTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-subtle">
+          <tbody className="divide-y divide-border">
             {reclamos.map((r) => {
               const CategoryIcon = getCategoryIcon(
                 r.categoriaCodigo || r.categoriaNombre,
@@ -94,12 +94,12 @@ export default function InstitucionReclamoTable({
               return (
                 <tr
                   key={r.id}
-                  className="hover:bg-surface-subtle/50 transition-colors group"
+                  className="hover:bg-surface-sunken/50 transition-colors group"
                 >
                   {/* Identificador, Visibilidad integrada y Título */}
                   <td className="py-2.5 px-3 max-w-[240px]">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-mono text-xs font-bold text-text-muted">
+                      <span className="font-mono text-xs font-bold text-fg-muted">
                         {idFormateado}
                       </span>
                       <ReclamoVisibilityBadge
@@ -110,13 +110,13 @@ export default function InstitucionReclamoTable({
                     <Link
                       href={`/institucion/reclamos/${r.id}`}
                       title={r.titulo}
-                      className="font-semibold text-text-primary group-hover:text-primary transition-colors line-clamp-1 focus-visible:outline-none focus-visible:underline"
+                      className="font-semibold text-fg group-hover:text-primary-fg transition-colors line-clamp-1 focus-visible:outline-none focus-visible:underline"
                     >
                       {r.titulo}
                     </Link>
                     {r.direccion && (
                       <div
-                        className="flex items-center gap-1 text-[11px] text-text-muted mt-0.5"
+                        className="flex items-center gap-1 text-xs text-fg-muted mt-0.5"
                         title={r.direccion}
                       >
                         <MapPin size={11} className="shrink-0" />
@@ -129,24 +129,24 @@ export default function InstitucionReclamoTable({
 
                   {/* Categoría */}
                   <td className="py-2.5 px-3 whitespace-nowrap text-center">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-subtle border border-border-subtle text-text-primary text-xs font-medium">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-sunken border border-border text-fg text-xs font-medium">
                       <CategoryIcon
                         size={14}
-                        className="text-primary shrink-0"
+                        className="text-primary-fg shrink-0"
                       />
                       <span>{r.categoriaNombre || "General"}</span>
                     </span>
                   </td>
 
                   {/* Fecha de creación */}
-                  <td className="py-2.5 px-3 whitespace-nowrap text-xs text-text-secondary text-center">
+                  <td className="py-2.5 px-3 whitespace-nowrap text-xs text-fg-secondary text-center">
                     <span
-                      className="font-medium text-text-primary block"
+                      className="font-medium text-fg block"
                       title={fechaExacta(r.fecha_creacion)}
                     >
                       {formatearFechaCorta(r.fecha_creacion)}
                     </span>
-                    <span className="text-[11px] text-text-muted">
+                    <span className="text-xs text-fg-muted">
                       {tiempoRelativo(r.fecha_creacion)}
                     </span>
                   </td>
@@ -159,10 +159,10 @@ export default function InstitucionReclamoTable({
                   {/* Cantidad de afectados (ícono + número compacto con soporte accesible) */}
                   <td className="py-2.5 px-3 whitespace-nowrap text-center">
                     <div
-                      className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-subtle border border-border-subtle text-xs font-semibold text-text-secondary"
+                      className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-sunken border border-border text-xs font-semibold text-fg-secondary"
                       title={`${afectados} ${afectados === 1 ? "afectado" : "afectados"} ("A mí también me pasa")`}
                     >
-                      <Users size={13} className="text-text-muted shrink-0" />
+                      <Users size={13} className="text-fg-muted shrink-0" />
                       <span>{afectados}</span>
                       <span className="sr-only"> {afectados === 1 ? "afectado" : "afectados"}</span>
                     </div>
@@ -172,16 +172,16 @@ export default function InstitucionReclamoTable({
                   <td className="py-2.5 px-3 whitespace-nowrap text-center">
                     <div className="flex flex-col items-center gap-1">
                       <span
-                        className="inline-flex items-center gap-1 text-xs text-text-secondary font-medium"
+                        className="inline-flex items-center gap-1 text-xs text-fg-secondary font-medium"
                         title={`Tiempo en estado ${r.estado}`}
                       >
-                        <Clock size={12} className="text-text-muted shrink-0" />
+                        <Clock size={12} className="text-fg-muted shrink-0" />
                         <span>{antiguedadTexto}</span>
                       </span>
 
                       {Boolean(r.demorado) && (
                         <span
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shrink-0"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-xs font-semibold bg-warning-subtle text-warning border border-warning-border shrink-0"
                           title="Lleva 5 o más días en estado Pendiente esperando atención"
                         >
                           <AlertTriangle size={11} className="shrink-0" />
@@ -211,7 +211,7 @@ export default function InstitucionReclamoTable({
       </div>
 
       {/* Vista Compacta Responsive para Mobile */}
-      <div className="md:hidden divide-y divide-border-subtle">
+      <div className="md:hidden divide-y divide-border">
         {reclamos.map((r) => {
           const CategoryIcon = getCategoryIcon(
             r.categoriaCodigo || r.categoriaNombre,
@@ -226,7 +226,7 @@ export default function InstitucionReclamoTable({
               {/* Fila superior: ID + Visibilidad + Demorado + Estado */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-text-muted">
+                  <span className="font-mono text-xs font-bold text-fg-muted">
                     {idFormateado}
                   </span>
                   <ReclamoVisibilityBadge
@@ -237,7 +237,7 @@ export default function InstitucionReclamoTable({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {Boolean(r.demorado) && (
                     <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-warning-subtle text-warning border border-warning-border"
                       title="Lleva 5 o más días en estado Pendiente esperando atención"
                     >
                       <AlertTriangle size={11} className="shrink-0" />
@@ -252,12 +252,12 @@ export default function InstitucionReclamoTable({
               <div>
                 <Link
                   href={`/institucion/reclamos/${r.id}`}
-                  className="text-sm font-bold text-text-primary hover:text-primary transition-colors block leading-snug"
+                  className="text-sm font-bold text-fg hover:text-primary-fg transition-colors block leading-snug"
                 >
                   {r.titulo}
                 </Link>
                 {r.direccion && (
-                  <div className="flex items-center gap-1 text-xs text-text-muted mt-1">
+                  <div className="flex items-center gap-1 text-xs text-fg-muted mt-1">
                     <MapPin size={12} className="shrink-0" />
                     <span className="truncate">{r.direccion}</span>
                   </div>
@@ -265,34 +265,34 @@ export default function InstitucionReclamoTable({
               </div>
 
               {/* Metadatos: Categoría, Creación, Antigüedad y Afectados */}
-              <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-text-secondary">
+              <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-fg-secondary">
                 <div className="flex items-center gap-1.5">
-                  <CategoryIcon size={13} className="text-primary shrink-0" />
-                  <span className="truncate font-medium text-text-primary">
+                  <CategoryIcon size={13} className="text-primary-fg shrink-0" />
+                  <span className="truncate font-medium text-fg">
                     {r.categoriaNombre || "General"}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <Calendar size={12} className="text-text-muted shrink-0" />
+                  <Calendar size={12} className="text-fg-muted shrink-0" />
                   <span>{formatearFechaCorta(r.fecha_creacion)}</span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <Users size={13} className="text-text-muted shrink-0" />
+                  <Users size={13} className="text-fg-muted shrink-0" />
                   <span>
                     {afectados} {afectados === 1 ? "afectado" : "afectados"}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <Clock size={12} className="text-text-muted shrink-0" />
+                  <Clock size={12} className="text-fg-muted shrink-0" />
                   <span>{antiguedadTexto}</span>
                 </div>
               </div>
 
               {/* Acción */}
-              <div className="pt-2 border-t border-border-subtle flex justify-end">
+              <div className="pt-2 border-t border-border flex justify-end">
                 <Button
                   href={`/institucion/reclamos/${r.id}`}
                   size="sm"
@@ -309,21 +309,21 @@ export default function InstitucionReclamoTable({
       </div>
 
       {/* Pie de tabla: Resumen de resultados y Paginación */}
-      <div className="p-4 border-t border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-text-muted bg-surface-subtle/30">
+      <div className="p-4 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-fg-muted bg-surface-sunken/30">
         <div>
           <span>
             Mostrando{" "}
-            <strong className="text-text-primary">{inicioRango}</strong>–
-            <strong className="text-text-primary">{finRango}</strong> de{" "}
-            <strong className="text-text-primary">
+            <strong className="text-fg">{inicioRango}</strong>–
+            <strong className="text-fg">{finRango}</strong> de{" "}
+            <strong className="text-fg">
               {total || reclamos.length}
             </strong>{" "}
             {(total || reclamos.length) === 1 ? "resultado" : "resultados"}
           </span>
           {totalPaginas > 1 && (
             <span className="ml-2">
-              · Página <strong className="text-text-primary">{pagina}</strong> de{" "}
-              <strong className="text-text-primary">{totalPaginas}</strong>
+              · Página <strong className="text-fg">{pagina}</strong> de{" "}
+              <strong className="text-fg">{totalPaginas}</strong>
             </span>
           )}
         </div>

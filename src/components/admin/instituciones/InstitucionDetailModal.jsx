@@ -167,7 +167,7 @@ export default function InstitucionDetailModal({
     >
       <div className="space-y-4">
         {/* Cabecera entidad */}
-        <div className="p-4 rounded-xl bg-surface-subtle border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-surface-sunken border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <InstitucionAvatar
               foto={institucion.foto_perfil}
@@ -175,7 +175,7 @@ export default function InstitucionDetailModal({
               size="lg"
             />
             <div className="min-w-0">
-              <h4 className="text-sm font-bold text-text-primary m-0 leading-snug break-words">
+              <h4 className="text-sm font-bold text-fg m-0 leading-snug break-words">
                 {institucion.nombre}
               </h4>
               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -230,18 +230,18 @@ export default function InstitucionDetailModal({
 
         {/* Motivo de rechazo si aplica */}
         {isRechazada && institucion.motivo_rechazo && (
-          <div className="p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 text-xs space-y-1">
+          <div className="p-3.5 rounded-xl bg-danger-subtle/50 border border-danger-border text-xs space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-rose-700 dark:text-rose-400">
+              <span className="font-bold text-danger">
                 Motivo de rechazo registrado:
               </span>
               {institucion.fecha_rechazo && (
-                <span className="text-[11px] text-rose-600/80 dark:text-rose-300/80">
+                <span className="text-xs text-danger/80">
                   Rechazada el {formatearFecha(institucion.fecha_rechazo)} (ventana de 7 días)
                 </span>
               )}
             </div>
-            <p className="text-rose-900 dark:text-rose-200 m-0 leading-relaxed">
+            <p className="text-danger m-0 leading-relaxed">
               {institucion.motivo_rechazo}
             </p>
           </div>
@@ -249,12 +249,12 @@ export default function InstitucionDetailModal({
 
         {/* Grilla de datos */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-xl bg-surface border border-border-subtle">
-            <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-border">
+            <span className="text-xs uppercase font-bold text-fg-muted tracking-wider block mb-1">
               Ciudad / Jurisdicción
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5">
-              <MapPin size={13} className="text-text-muted shrink-0" />
+            <p className="font-semibold text-fg m-0 flex items-center gap-1.5">
+              <MapPin size={13} className="text-fg-muted shrink-0" />
               {institucion.ciudad_nombre
                 ? `${institucion.ciudad_nombre}${
                     institucion.provincia ? `, ${institucion.provincia}` : ""
@@ -263,61 +263,61 @@ export default function InstitucionDetailModal({
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border-subtle">
-            <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-border">
+            <span className="text-xs uppercase font-bold text-fg-muted tracking-wider block mb-1">
               Dirección Declarada
             </span>
-            <p className="font-semibold text-text-primary m-0 leading-snug break-words">
+            <p className="font-semibold text-fg m-0 leading-snug break-words">
               {institucion.direccion || "No especificada"}
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border-subtle">
-            <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-border">
+            <span className="text-xs uppercase font-bold text-fg-muted tracking-wider block mb-1">
               Email Institucional
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-start gap-1.5 break-all leading-snug">
-              <Mail size={13} className="text-text-muted shrink-0 mt-0.5" />
+            <p className="font-semibold text-fg m-0 flex items-start gap-1.5 break-all leading-snug">
+              <Mail size={13} className="text-fg-muted shrink-0 mt-0.5" />
               <span>{institucion.email || "Sin email"}</span>
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border-subtle">
-            <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-border">
+            <span className="text-xs uppercase font-bold text-fg-muted tracking-wider block mb-1">
               Teléfono
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5 break-words">
-              <Phone size={13} className="text-text-muted shrink-0" />
+            <p className="font-semibold text-fg m-0 flex items-center gap-1.5 break-words">
+              <Phone size={13} className="text-fg-muted shrink-0" />
               <span>{institucion.telefono || "No especificado"}</span>
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border-subtle">
-            <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-border">
+            <span className="text-xs uppercase font-bold text-fg-muted tracking-wider block mb-1">
               CUIT / Identificación Fiscal
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-center gap-1.5 break-words">
-              <FileSpreadsheet size={13} className="text-text-muted shrink-0" />
+            <p className="font-semibold text-fg m-0 flex items-center gap-1.5 break-words">
+              <FileSpreadsheet size={13} className="text-fg-muted shrink-0" />
               <span>{institucion.cuit || "No informado"}</span>
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border-subtle">
-            <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-border">
+            <span className="text-xs uppercase font-bold text-fg-muted tracking-wider block mb-1">
               Responsable / Contacto
             </span>
-            <p className="font-semibold text-text-primary m-0 flex items-start gap-1.5 leading-snug break-words">
-              <UserCheck size={13} className="text-text-muted shrink-0 mt-0.5" />
+            <p className="font-semibold text-fg m-0 flex items-start gap-1.5 leading-snug break-words">
+              <UserCheck size={13} className="text-fg-muted shrink-0 mt-0.5" />
               <span>{institucion.nombre_contacto || "No informado"}</span>
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface border border-border-subtle sm:col-span-2">
-            <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block mb-1">
+          <div className="p-3 rounded-xl bg-surface border border-border sm:col-span-2">
+            <span className="text-xs uppercase font-bold text-fg-muted tracking-wider block mb-1">
               Trazabilidad de Registro
             </span>
-            <p className="font-semibold text-text-primary m-0 flex flex-wrap items-center gap-1.5">
-              <Calendar size={13} className="text-text-muted shrink-0" />
+            <p className="font-semibold text-fg m-0 flex flex-wrap items-center gap-1.5">
+              <Calendar size={13} className="text-fg-muted shrink-0" />
               <span>
                 Registrada:{" "}
                 {institucion.creado_en
@@ -325,7 +325,7 @@ export default function InstitucionDetailModal({
                   : "Fecha no disponible"}
               </span>
               {institucion.fecha_verificacion && (
-                <span className="text-text-muted font-normal ml-1">
+                <span className="text-fg-muted font-normal ml-1">
                   · Verificada el {formatearFecha(institucion.fecha_verificacion)}
                 </span>
               )}
@@ -337,11 +337,11 @@ export default function InstitucionDetailModal({
         {isVerificada && (
           <>
             {/* Sección de Operaciones Habilitadas */}
-            <div className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-2.5">
+            <div className="p-3.5 rounded-xl bg-surface border border-border space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <FileText size={14} className="text-primary" />
-                  <span className="text-xs font-bold text-text-primary">
+                  <FileText size={14} className="text-primary-fg" />
+                  <span className="text-xs font-bold text-fg">
                     Operaciones Habilitadas
                   </span>
                 </div>
@@ -374,7 +374,7 @@ export default function InstitucionDetailModal({
               ) : (
                 <div className="space-y-3 pt-1">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border-subtle bg-surface-subtle/60 text-xs cursor-pointer">
+                    <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-surface-sunken/60 text-xs cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isEsPrincipal ? true : puedeGestionarReclamos}
@@ -382,12 +382,12 @@ export default function InstitucionDetailModal({
                         disabled={procesando || isEsPrincipal}
                         className="h-4 w-4 rounded accent-primary"
                       />
-                      <span className="font-semibold text-text-primary">
+                      <span className="font-semibold text-fg">
                         Gestionar reclamos{isEsPrincipal ? " (obligatorio)" : ""}
                       </span>
                     </label>
 
-                    <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border-subtle bg-surface-subtle/60 text-xs cursor-pointer">
+                    <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-surface-sunken/60 text-xs cursor-pointer">
                       <input
                         type="checkbox"
                         checked={puedePublicarComunicados}
@@ -395,7 +395,7 @@ export default function InstitucionDetailModal({
                         disabled={procesando}
                         className="h-4 w-4 rounded accent-primary"
                       />
-                      <span className="font-semibold text-text-primary">Publicar comunicados</span>
+                      <span className="font-semibold text-fg">Publicar comunicados</span>
                     </label>
                   </div>
 
@@ -429,11 +429,11 @@ export default function InstitucionDetailModal({
             </div>
 
             {/* Sección de Categorías Operativas Autorizadas */}
-            <div className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-2.5">
+            <div className="p-3.5 rounded-xl bg-surface border border-border space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <Tag size={14} className="text-primary" />
-                  <span className="text-xs font-bold text-text-primary">
+                  <Tag size={14} className="text-primary-fg" />
+                  <span className="text-xs font-bold text-fg">
                     Categorías de Reclamos Asignadas
                   </span>
                 </div>
@@ -454,12 +454,12 @@ export default function InstitucionDetailModal({
               </div>
 
               {isEsPrincipal ? (
-                <p className="text-xs text-text-secondary m-0 leading-relaxed">
+                <p className="text-xs text-fg-secondary m-0 leading-relaxed">
                   <strong>Cobertura general automática:</strong> como Institución Principal, gestiona por defecto todas las categorías de{" "}
                   <strong>{institucion.ciudad_nombre || "su ciudad"}</strong> que no tengan una institución especializada asignada.
                 </p>
               ) : !tieneGestionReclamos ? (
-                <p className="text-xs text-text-muted m-0 leading-relaxed">
+                <p className="text-xs text-fg-muted m-0 leading-relaxed">
                   Sin gestión de reclamos habilitada. Esta institución opera únicamente con publicación de comunicados oficiales.
                 </p>
               ) : !editandoCategorias ? (
@@ -477,21 +477,21 @@ export default function InstitucionDetailModal({
                       </Badge>
                     ))
                   ) : (
-                    <p className="text-xs text-text-muted m-0">
+                    <p className="text-xs text-fg-muted m-0">
                       Sin categorías específicas asignadas actualmente.
                     </p>
                   )}
                 </div>
               ) : (
                 <div className="space-y-3 pt-1">
-                  <p className="text-[11px] text-text-muted m-0">
+                  <p className="text-xs text-fg-muted m-0">
                     Seleccioná las categorías que gestiona directamente esta institución en{" "}
                     <strong>{institucion.ciudad_nombre || "su ciudad"}</strong>. Una categoría no
                     puede estar asignada simultáneamente a dos instituciones activas de la misma
                     ciudad.
                   </p>
 
-                  <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-surface-subtle border border-border-subtle">
+                  <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-surface-sunken border border-border">
                     {categoriasReclamo.map((cat) => {
                       const idCat = Number(cat.id_categoria ?? cat.id);
                       const seleccionada = categoriasSeleccionadas.includes(idCat);
@@ -544,21 +544,21 @@ export default function InstitucionDetailModal({
         )}
 
         {/* Sección de Historial de Auditoría y Trazabilidad */}
-        <div className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-2.5">
+        <div className="p-3.5 rounded-xl bg-surface border border-border space-y-2.5">
           <div className="flex items-center gap-1.5">
-            <Clock size={14} className="text-primary" />
-            <span className="text-xs font-bold text-text-primary">
+            <Clock size={14} className="text-primary-fg" />
+            <span className="text-xs font-bold text-fg">
               Historial de Auditoría y Decisiones Administrativas
             </span>
           </div>
 
           {loadingAuditoria ? (
-            <p className="text-xs text-text-muted m-0 flex items-center gap-1.5 leading-4">
-              <Loader2 size={13} className="animate-spin text-primary shrink-0" />
+            <p className="text-xs text-fg-muted m-0 flex items-center gap-1.5 leading-4">
+              <Loader2 size={13} className="animate-spin text-primary-fg shrink-0" />
               <span>Consultando historial de auditoría...</span>
             </p>
           ) : historialAuditoria.length === 0 ? (
-            <p className="text-xs text-text-muted italic m-0 leading-4">
+            <p className="text-xs text-fg-muted italic m-0 leading-4">
               No se registran eventos administrativos previos para esta institución.
             </p>
           ) : (
@@ -571,34 +571,34 @@ export default function InstitucionDetailModal({
                 return (
                   <div
                     key={item.id}
-                    className="p-2.5 rounded-xl bg-surface-subtle border border-border-subtle text-xs space-y-1"
+                    className="p-2.5 rounded-xl bg-surface-sunken border border-border text-xs space-y-1"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Badge variant={conf.variant} size="sm">
                           {conf.label}
                         </Badge>
-                        <span className="text-[11px] text-text-secondary flex items-center gap-1">
-                          <User size={11} className="text-text-muted" />
+                        <span className="text-xs text-fg-secondary flex items-center gap-1">
+                          <User size={11} className="text-fg-muted" />
                           <span>Por:</span>
-                          <strong className="text-text-primary">
+                          <strong className="text-fg">
                             {item.actor_nombre || item.actor_email || "Administrador"}
                           </strong>
                           {item.actor_email && item.actor_nombre !== item.actor_email && (
-                            <span className="text-text-muted text-[10px]">
+                            <span className="text-fg-muted text-xs">
                               ({item.actor_email})
                             </span>
                           )}
                         </span>
                       </div>
-                      <span className="text-[11px] text-text-muted whitespace-nowrap">
+                      <span className="text-xs text-fg-muted whitespace-nowrap">
                         {formatearFecha(item.fecha_creacion)}
                       </span>
                     </div>
 
                     {item.motivo && (
-                      <p className="text-xs text-text-primary bg-surface p-2 rounded-lg border border-border-subtle m-0 leading-relaxed">
-                        <strong className="text-text-muted text-[10px] uppercase block tracking-wider">
+                      <p className="text-xs text-fg bg-surface p-2 rounded-lg border border-border m-0 leading-relaxed">
+                        <strong className="text-fg-muted text-xs uppercase block tracking-wider">
                           Motivo registrado:
                         </strong>
                         {item.motivo}
@@ -612,7 +612,7 @@ export default function InstitucionDetailModal({
         </div>
 
         {/* Botones de acción */}
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border">
           <div>
             {isVerificada && onCambiarEstado && (
               <Button

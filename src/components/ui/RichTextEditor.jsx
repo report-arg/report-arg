@@ -137,7 +137,7 @@ export default function RichTextEditor({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => applyCommand("bold")}
             className={`inst-toolbar-btn ${
-              activeFormats.bold ? "!bg-primary/15 !text-primary" : ""
+              activeFormats.bold ? "!bg-primary/15 !text-primary-fg" : ""
             }`}
             title="Negrita"
             aria-label="Negrita"
@@ -150,7 +150,7 @@ export default function RichTextEditor({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => applyCommand("italic")}
             className={`inst-toolbar-btn ${
-              activeFormats.italic ? "!bg-primary/15 !text-primary" : ""
+              activeFormats.italic ? "!bg-primary/15 !text-primary-fg" : ""
             }`}
             title="Cursiva"
             aria-label="Cursiva"
@@ -163,7 +163,7 @@ export default function RichTextEditor({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => applyCommand("underline")}
             className={`inst-toolbar-btn ${
-              activeFormats.underline ? "!bg-primary/15 !text-primary" : ""
+              activeFormats.underline ? "!bg-primary/15 !text-primary-fg" : ""
             }`}
             title="Subrayado"
             aria-label="Subrayado"
@@ -176,7 +176,7 @@ export default function RichTextEditor({
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => applyCommand("insertUnorderedList")}
             className={`inst-toolbar-btn ${
-              activeFormats.unorderedList ? "!bg-primary/15 !text-primary" : ""
+              activeFormats.unorderedList ? "!bg-primary/15 !text-primary-fg" : ""
             }`}
             title="Lista con viñetas"
             aria-label="Lista con viñetas"
@@ -191,7 +191,7 @@ export default function RichTextEditor({
               openLinkPopover();
             }}
             className={`inst-toolbar-btn ${
-              linkOpen ? "!bg-primary/15 !text-primary" : ""
+              linkOpen ? "!bg-primary/15 !text-primary-fg" : ""
             }`}
             title="Insertar enlace"
             aria-label="Insertar enlace"
@@ -204,7 +204,7 @@ export default function RichTextEditor({
 
       {/* Popover inline para insertar enlace */}
       {linkOpen && (
-        <div className="px-3 py-2 bg-surface-subtle border-x border-[var(--home-border)] flex flex-col gap-1.5">
+        <div className="px-3 py-2 bg-surface-sunken border-x border-[var(--home-border)] flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
             <input
               type="url"
@@ -223,7 +223,7 @@ export default function RichTextEditor({
                 }
               }}
               placeholder="https://..."
-              className="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-lg border border-border-subtle bg-surface text-text-primary focus:outline-hidden focus:border-primary"
+              className="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded-lg border border-border bg-surface text-fg focus:outline-hidden focus:border-primary"
               autoFocus
             />
             <button
@@ -237,13 +237,13 @@ export default function RichTextEditor({
             <button
               type="button"
               onClick={() => setLinkOpen(false)}
-              className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface transition-colors cursor-pointer shrink-0"
               aria-label="Cancelar enlace"
             >
               <X size={13} />
             </button>
           </div>
-          {linkError && <p className="text-[11px] text-rose-600 m-0">{linkError}</p>}
+          {linkError && <p className="text-xs text-danger m-0">{linkError}</p>}
         </div>
       )}
 
@@ -252,7 +252,7 @@ export default function RichTextEditor({
         {isEmpty && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-3.5 text-sm text-text-muted/70 select-none"
+            className="pointer-events-none absolute top-3 left-3.5 text-sm text-fg-muted/70 select-none"
           >
             {placeholder}
           </span>
@@ -269,7 +269,7 @@ export default function RichTextEditor({
           onMouseUp={updateToolbarState}
           onFocus={updateToolbarState}
           onPaste={handlePaste}
-          className={`w-full ${minHeightClass} ${maxHeightClass} p-3.5 text-sm text-text-primary bg-surface border-[1.5px] border-[var(--home-border)] rounded-b-xl focus:outline-hidden focus:border-primary leading-relaxed overflow-y-auto whitespace-pre-wrap break-words [&_a]:text-primary [&_a]:underline [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5`}
+          className={`w-full ${minHeightClass} ${maxHeightClass} p-3.5 text-sm text-fg bg-surface border-[1.5px] border-[var(--home-border)] rounded-b-xl focus:outline-hidden focus:border-primary leading-relaxed overflow-y-auto whitespace-pre-wrap break-words [&_a]:text-primary-fg [&_a]:underline [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1.5 [&_li]:my-0.5`}
         />
       </div>
     </div>

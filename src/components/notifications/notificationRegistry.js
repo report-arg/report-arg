@@ -33,7 +33,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   CLAIM_RESOLVED: {
     icon: CheckCircle2,
-    iconClass: "text-emerald-500",
+    iconClass: "text-success",
     badgeColor: "success",
     label: "Resuelto",
     actionLabel: "Ver reclamo",
@@ -41,7 +41,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   CLAIM_CANCELLED: {
     icon: XCircle,
-    iconClass: "text-rose-500",
+    iconClass: "text-danger",
     badgeColor: "danger",
     label: "Cancelado",
     actionLabel: "Ver reclamo",
@@ -57,7 +57,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   CLAIM_REASSIGNED: {
     icon: Building2,
-    iconClass: "text-amber-500",
+    iconClass: "text-warning",
     badgeColor: "warning",
     label: "Reasignado",
     actionLabel: "Ver reclamo",
@@ -73,7 +73,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   CLAIM_REOPENED: {
     icon: Clock,
-    iconClass: "text-amber-600",
+    iconClass: "text-warning",
     badgeColor: "warning",
     label: "Reabierto",
     actionLabel: "Ver reclamo",
@@ -81,7 +81,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   CLAIM_SUPPORT: {
     icon: Users,
-    iconClass: "text-amber-500",
+    iconClass: "text-warning",
     badgeColor: "warning",
     label: "Apoyo vecinal",
     actionLabel: "Ver reclamo",
@@ -104,7 +104,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   INSTITUTION_VERIFIED: {
     icon: ShieldCheck,
-    iconClass: "text-emerald-500",
+    iconClass: "text-success",
     badgeColor: "success",
     label: "Institución verificada",
     actionLabel: "Ir al portal",
@@ -112,7 +112,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
   },
   INSTITUTION_REJECTED: {
     icon: ShieldAlert,
-    iconClass: "text-rose-500",
+    iconClass: "text-danger",
     badgeColor: "danger",
     label: "Solicitud rechazada",
     actionLabel: "Ver detalles",
@@ -130,7 +130,7 @@ export const NOTIFICATION_UI_REGISTRY = Object.freeze({
 
 export const REVOKED_META = Object.freeze({
   icon: AlertTriangle,
-  iconClass: "text-text-muted",
+  iconClass: "text-fg-muted",
   badgeColor: "neutral",
   label: "Caducada",
 });

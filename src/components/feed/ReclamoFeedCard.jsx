@@ -149,8 +149,8 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
       {item.direccion && (
         <>
           <span>·</span>
-          <span className="inline-flex items-center gap-0.5 text-text-secondary truncate max-w-[220px]" title={item.direccion}>
-            <MapPin size={10} className="text-text-muted shrink-0" />
+          <span className="inline-flex items-center gap-0.5 text-fg-secondary truncate max-w-[220px]" title={item.direccion}>
+            <MapPin size={10} className="text-fg-muted shrink-0" />
             <span className="truncate">{item.direccion}</span>
           </span>
         </>
@@ -158,7 +158,7 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
       {esAsignadoInstitucion && (
         <>
           <span>·</span>
-          <span className="text-primary font-semibold">Asignado a tu institución</span>
+          <span className="text-primary-fg font-semibold">Asignado a tu institución</span>
         </>
       )}
     </>
@@ -166,15 +166,15 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
 
   // Categoría limpia
   const Badges = item.categoriaNombre && (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-subtle text-text-secondary text-[10px] font-semibold border border-border-subtle">
-      <CategoryIcon size={11} className="text-primary shrink-0" />
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-sunken text-fg-secondary text-xs font-semibold border border-border">
+      <CategoryIcon size={11} className="text-primary-fg shrink-0" />
       <span>{item.categoriaNombre}</span>
     </span>
   );
 
   // Cantidad de vecinos afectados en la jerarquía
   const ExtraContent = afectados > 0 && (
-    <div className="flex items-center gap-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-400/90 mt-1 mb-0.5">
+    <div className="flex items-center gap-1.5 text-xs font-medium text-warning mt-1 mb-0.5">
       <Users size={12} className="shrink-0" />
       <span>
         {afectados} vecino{afectados !== 1 ? "s" : ""} afectado{afectados !== 1 ? "s" : ""}
@@ -196,7 +196,7 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
         <button
           type="button"
           onClick={() => router.push(detalleUrl)}
-          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-primary hover:bg-primary-subtle transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-primary-fg hover:bg-primary-subtle transition-colors cursor-pointer"
         >
           <Eye size={14} />
           <span>{actionLabel}</span>
@@ -209,8 +209,8 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
             onClick={handleToggleActualizaciones}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all border cursor-pointer ${
               mostrarActualizaciones
-                ? "bg-primary-subtle text-primary border-primary/40 shadow-xs"
-                : "text-text-secondary hover:text-primary hover:bg-surface-subtle border-border-subtle bg-surface"
+                ? "bg-primary-subtle text-primary-fg border-primary/40 shadow-xs"
+                : "text-fg-secondary hover:text-primary-fg hover:bg-surface-sunken border-border bg-surface"
             }`}
             title={mostrarActualizaciones ? "Ocultar actualizaciones" : "Ver actualizaciones del reclamo"}
           >
@@ -226,7 +226,7 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
             e.stopPropagation();
             compartirReclamo({ titulo: item.titulo, descripcion: item.descripcion, id: item.id });
           }}
-          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-text-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-fg-secondary hover:bg-surface-sunken transition-colors cursor-pointer"
           title="Compartir publicación"
         >
           <Share2 size={13} />
@@ -243,10 +243,10 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
             disabled={loadingAfectado || !puedeOperarEnCiudadActual}
             className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
               !puedeOperarEnCiudadActual
-                ? "opacity-60 cursor-not-allowed bg-surface-subtle border-border-subtle text-text-muted"
+                ? "opacity-60 cursor-not-allowed bg-surface-sunken border-border text-fg-muted"
                 : isAfectado
                 ? "bg-primary text-white border-primary shadow-xs hover:bg-[var(--color-brand-600)] cursor-pointer"
-                : "bg-surface border-border-subtle text-text-secondary hover:bg-surface-subtle hover:border-border cursor-pointer"
+                : "bg-surface border-border text-fg-secondary hover:bg-surface-sunken hover:border-border cursor-pointer"
             }`}
             title={
               !puedeOperarEnCiudadActual
@@ -256,12 +256,12 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
                 : "Indicar que a mí también me pasa"
             }
           >
-            <Users size={13} className={isAfectado ? "text-white" : "text-text-muted"} />
+            <Users size={13} className={isAfectado ? "text-white" : "text-fg-muted"} />
             <span>A mí también me pasa</span>
             {afectados > 0 && (
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                  isAfectado ? "bg-white/20 text-white" : "bg-surface-subtle text-text-muted"
+                className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${
+                  isAfectado ? "bg-white/20 text-white" : "bg-surface-sunken text-fg-muted"
                 }`}
               >
                 {afectados}
@@ -278,16 +278,16 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
   // Panel desplegable de actualizaciones en la misma pantalla
   const ExpandedPanel = mostrarActualizaciones && (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between pb-1.5 border-b border-border-subtle/80">
-        <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
-          <MessageSquare size={13} className="text-primary shrink-0" />
+      <div className="flex items-center justify-between pb-1.5 border-b border-border/80">
+        <span className="text-xs font-bold text-fg flex items-center gap-1.5">
+          <MessageSquare size={13} className="text-primary-fg shrink-0" />
           <span>Actualizaciones del reclamo</span>
-          <span className="text-[10px] font-normal text-text-muted">({actualizacionesCount})</span>
+          <span className="text-xs font-normal text-fg-muted">({actualizacionesCount})</span>
         </span>
         <button
           type="button"
           onClick={() => setMostrarActualizaciones(false)}
-          className="text-text-muted hover:text-text-primary p-0.5 rounded-md hover:bg-surface transition-colors cursor-pointer"
+          className="text-fg-muted hover:text-fg p-0.5 rounded-md hover:bg-surface transition-colors cursor-pointer"
           aria-label="Cerrar panel de actualizaciones"
         >
           <X size={13} />
@@ -295,16 +295,16 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
       </div>
 
       {cargandoActualizaciones ? (
-        <div className="py-3.5 flex items-center justify-center gap-2 text-xs text-text-muted">
-          <Loader2 size={14} className="animate-spin text-primary" />
+        <div className="py-3.5 flex items-center justify-center gap-2 text-xs text-fg-muted">
+          <Loader2 size={14} className="animate-spin text-primary-fg" />
           <span>Cargando actualizaciones…</span>
         </div>
       ) : errorActualizaciones ? (
-        <p className="text-xs text-rose-500 py-2 text-center">
+        <p className="text-xs text-danger py-2 text-center">
           No se pudieron cargar las actualizaciones.
         </p>
       ) : actualizacionesList.length === 0 ? (
-        <p className="text-xs text-text-muted py-2 text-center">
+        <p className="text-xs text-fg-muted py-2 text-center">
           Aún no hay actualizaciones registradas para este reporte.
         </p>
       ) : (
@@ -314,29 +314,29 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
             return (
               <div
                 key={act.id}
-                className="p-2.5 rounded-xl bg-surface border border-border-subtle shadow-2xs"
+                className="p-2.5 rounded-xl bg-surface border border-border shadow-2xs"
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {esInst ? (
-                      <Building2 size={12} className="text-primary shrink-0" />
+                      <Building2 size={12} className="text-primary-fg shrink-0" />
                     ) : (
-                      <User size={12} className="text-text-muted shrink-0" />
+                      <User size={12} className="text-fg-muted shrink-0" />
                     )}
-                    <span className="text-xs font-bold text-text-primary truncate">
+                    <span className="text-xs font-bold text-fg truncate">
                       {act.institucionNombre || act.autorNombre || (esInst ? "Institución" : "Ciudadano")}
                     </span>
                     {esInst && (
-                      <span className="text-[10px] font-semibold text-primary">
+                      <span className="text-xs font-semibold text-primary-fg">
                         · Oficial
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-text-muted shrink-0">
+                  <span className="text-xs text-fg-muted shrink-0">
                     {tiempoRelativo(act.fecha_creacion)}
                   </span>
                 </div>
-                <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-line">
+                <p className="text-xs text-fg-secondary leading-relaxed whitespace-pre-line">
                   {act.texto}
                 </p>
               </div>
@@ -348,8 +348,8 @@ export default function ReclamoFeedCard({ item, priorityImage }) {
   );
 
   const HeaderActions = (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-subtle text-text-secondary border border-border-subtle text-[10px] font-semibold shrink-0">
-      <OfficialCommIcon size={10} className="text-primary shrink-0" />
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-sunken text-fg-secondary border border-border text-xs font-semibold shrink-0">
+      <OfficialCommIcon size={10} className="text-primary-fg shrink-0" />
       <span>Reclamo</span>
     </span>
   );

@@ -58,7 +58,7 @@ const Input = forwardRef(function Input(
 
       <div className="relative flex items-center">
         {leftIcon && (
-          <div className="absolute left-3.5 flex items-center justify-center text-text-muted pointer-events-none">
+          <div className="absolute left-3.5 flex items-center justify-center text-fg-muted pointer-events-none">
             {leftIcon}
           </div>
         )}
@@ -73,7 +73,7 @@ const Input = forwardRef(function Input(
           aria-describedby={
             hasError ? errorId : helperText ? helperId : undefined
           }
-          className={`w-full min-h-10 text-body-sm py-2 px-3 rounded-control border transition-colors bg-surface text-text-primary placeholder:text-placeholder disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`w-full min-h-10 text-body-sm py-2 px-3 rounded-control border transition-colors bg-surface text-fg placeholder:text-placeholder disabled:opacity-50 disabled:cursor-not-allowed ${
             leftIcon ? "pl-10" : ""
           } ${rightElement ? "pr-10" : ""} ${
             hasError

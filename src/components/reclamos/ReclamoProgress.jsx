@@ -12,7 +12,7 @@ const PASOS = [
 export default function ReclamoProgress({ estado }) {
   if (estado === "Cancelado") {
     return (
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-danger">
         <XCircle size={13} className="shrink-0" />
         <span>Reclamo cancelado</span>
       </div>
@@ -35,12 +35,12 @@ export default function ReclamoProgress({ estado }) {
               key={paso.key}
               className={`h-full rounded-full transition-colors ${
                 esResuelto
-                  ? "bg-emerald-500"
+                  ? "bg-success-solid"
                   : isCurrent
                   ? "bg-primary"
                   : isCompleted
                   ? "bg-primary/80"
-                  : "bg-surface-subtle border border-border-subtle/50"
+                  : "bg-surface-sunken border border-border/50"
               }`}
               title={`${paso.label} (${isCompleted ? "Alcanzado" : "Pendiente"})`}
             />
@@ -49,11 +49,11 @@ export default function ReclamoProgress({ estado }) {
       </div>
 
       {/* Referencia sutil de avance */}
-      <div className="flex items-center justify-between text-[10px] text-text-muted mt-1 font-medium">
-        <span className={currentIdx === 0 ? "font-bold text-text-primary" : ""}>
+      <div className="flex items-center justify-between text-xs text-fg-muted mt-1 font-medium">
+        <span className={currentIdx === 0 ? "font-bold text-fg" : ""}>
           Pendiente
         </span>
-        <span className={esResuelto ? "font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1" : ""}>
+        <span className={esResuelto ? "font-bold text-success inline-flex items-center gap-1" : ""}>
           {esResuelto && <CheckCircle2 size={11} />}
           <span>Resuelto</span>
         </span>

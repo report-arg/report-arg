@@ -23,7 +23,7 @@ export default function BaseFeedCard({
   extraContent,
   footer,
   expandedPanel,
-  customSurfaceClass = "bg-surface border-border-subtle hover:border-primary shadow-xs hover:shadow-sm"
+  customSurfaceClass = "bg-surface border-border hover:border-primary shadow-xs hover:shadow-sm"
 }) {
   const [expandido, setExpandido] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -31,9 +31,9 @@ export default function BaseFeedCard({
   return (
     <article className={`mb-3.5 rounded-xl border transition-all overflow-hidden ${customSurfaceClass}`}>
       {/* Header */}
-      <div className="px-3.5 py-2.5 sm:px-4 sm:py-2.5 border-b border-border-subtle flex items-center justify-between gap-3">
+      <div className="px-3.5 py-2.5 sm:px-4 sm:py-2.5 border-b border-border flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-surface-subtle text-text-secondary text-[10px] font-bold flex items-center justify-center relative overflow-hidden border border-border-subtle shrink-0">
+          <div className="w-8 h-8 rounded-full bg-surface-sunken text-fg-secondary text-xs font-bold flex items-center justify-center relative overflow-hidden border border-border shrink-0">
             {avatarSrc ? (
               <Image src={avatarSrc} alt={title || "Usuario"} fill unoptimized className="object-cover" />
             ) : (
@@ -42,13 +42,13 @@ export default function BaseFeedCard({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs font-bold text-text-primary leading-tight truncate">
+              <span className="text-xs font-bold text-fg leading-tight truncate">
                 {title}
               </span>
               {headerBadge}
             </div>
             {subtitle && (
-              <div className="flex items-center gap-1.5 text-[10px] text-text-muted mt-0.5 truncate">
+              <div className="flex items-center gap-1.5 text-xs text-fg-muted mt-0.5 truncate">
                 {subtitle}
               </div>
             )}
@@ -73,7 +73,7 @@ export default function BaseFeedCard({
         {bodyTitle && (
           <h3
             onClick={onClickBody}
-            className={`text-sm font-bold text-text-primary mb-1.5 leading-snug ${onClickBody ? "cursor-pointer hover:text-primary transition-colors" : ""}`}
+            className={`text-sm font-bold text-fg mb-1.5 leading-snug ${onClickBody ? "cursor-pointer hover:text-primary-fg transition-colors" : ""}`}
           >
             {bodyTitle}
           </h3>
@@ -83,7 +83,7 @@ export default function BaseFeedCard({
           <div className="mb-2">
             <RichTextContent
               html={bodyDescription}
-              className={`text-xs text-text-secondary leading-relaxed ${!expandido && stripHtml(bodyDescription).length > 450 ? "line-clamp-4" : ""}`}
+              className={`text-xs text-fg-secondary leading-relaxed ${!expandido && stripHtml(bodyDescription).length > 450 ? "line-clamp-4" : ""}`}
             />
             {stripHtml(bodyDescription).length > 450 && (
               <button
@@ -92,7 +92,7 @@ export default function BaseFeedCard({
                   e.stopPropagation();
                   setExpandido(v => !v);
                 }}
-                className="mt-1 inline-flex items-center gap-0.5 text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                className="mt-1 inline-flex items-center gap-0.5 text-xs font-bold text-primary-fg hover:underline cursor-pointer"
               >
                 {expandido ? (
                   <><ChevronUp size={11} /> Leer menos</>
@@ -122,7 +122,7 @@ export default function BaseFeedCard({
                 }
               }}
               aria-label="Ampliar imagen de la publicación"
-              className="group/img relative w-full my-2 rounded-xl overflow-hidden border border-border-subtle bg-surface-subtle/60 flex items-center justify-center cursor-zoom-in transition-all hover:border-primary/50 focus:outline-hidden focus:ring-2 focus:ring-primary/40 select-none"
+              className="group/img relative w-full my-2 rounded-xl overflow-hidden border border-border bg-surface-sunken/60 flex items-center justify-center cursor-zoom-in transition-all hover:border-primary/50 focus:outline-hidden focus:ring-2 focus:ring-primary/40 select-none"
               style={{ maxHeight: "380px" }}
             >
               {/* Imagen con proporción natural sin recortes agresivos ni deformación */}
@@ -135,7 +135,7 @@ export default function BaseFeedCard({
               />
 
               {/* Indicador discreto para ampliar foto */}
-              <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-md bg-black/65 hover:bg-black/80 text-white text-[10px] font-semibold flex items-center gap-1 backdrop-blur-xs transition-opacity duration-200 pointer-events-none opacity-85 group-hover/img:opacity-100 shadow-xs">
+              <div className="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-md bg-black/65 hover:bg-black/80 text-white text-xs font-semibold flex items-center gap-1 backdrop-blur-xs transition-opacity duration-200 pointer-events-none opacity-85 group-hover/img:opacity-100 shadow-xs">
                 <Maximize2 size={11} />
                 <span>Ampliar</span>
               </div>
@@ -157,14 +157,14 @@ export default function BaseFeedCard({
 
       {/* Footer */}
       {footer && (
-        <div className="px-3.5 py-2 sm:px-4 sm:py-2 bg-surface-subtle border-t border-border-subtle flex items-center justify-between gap-2">
+        <div className="px-3.5 py-2 sm:px-4 sm:py-2 bg-surface-sunken border-t border-border flex items-center justify-between gap-2">
           {footer}
         </div>
       )}
 
       {/* Panel Desplegable (Actualizaciones en la misma pantalla) */}
       {expandedPanel && (
-        <div className="border-t border-border-subtle bg-surface-subtle/50 px-3.5 py-3 sm:px-4 sm:py-3.5 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="border-t border-border bg-surface-sunken/50 px-3.5 py-3 sm:px-4 sm:py-3.5 animate-in fade-in slide-in-from-top-1 duration-150">
           {expandedPanel}
         </div>
       )}

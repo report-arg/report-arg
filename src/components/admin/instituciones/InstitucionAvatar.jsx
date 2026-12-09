@@ -29,14 +29,14 @@ export default function InstitucionAvatar({
       <img
         src={foto}
         alt={nombre || "Institución"}
-        className={`${selectedSize} object-cover border border-border-subtle shrink-0 ${className}`}
+        className={`${selectedSize} object-cover border border-border shrink-0 ${className}`}
       />
     );
   }
 
   return (
     <div
-      className={`${selectedSize} bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0 font-bold ${className}`}
+      className={`${selectedSize} bg-primary/10 border border-primary/20 text-primary-fg flex items-center justify-center shrink-0 font-bold ${className}`}
       aria-label={nombre || "Institución"}
     >
       <Building2 size={iconSize} />

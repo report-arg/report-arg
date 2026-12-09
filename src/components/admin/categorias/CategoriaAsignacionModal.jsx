@@ -71,8 +71,8 @@ export default function CategoriaAsignacionModal({
       <div className="space-y-4 pt-1">
         {/* Selector de Ciudad */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-            <MapPin size={14} className="text-text-muted" />
+          <label className="text-xs font-semibold text-fg-secondary flex items-center gap-1.5">
+            <MapPin size={14} className="text-fg-muted" />
             Seleccioná una localidad:
           </label>
           <Select
@@ -85,19 +85,19 @@ export default function CategoriaAsignacionModal({
         </div>
 
         {/* Resultado de la resolución */}
-        <div className="p-4 rounded-xl bg-surface-subtle border border-border-subtle">
+        <div className="p-4 rounded-xl bg-surface-sunken border border-border">
           {loading ? (
-            <p className="text-xs text-text-muted text-center py-4 m-0">
+            <p className="text-xs text-fg-muted text-center py-4 m-0">
               Consultando resolución institucional...
             </p>
           ) : !asignacion ? (
-            <p className="text-xs text-text-muted text-center py-4 m-0">
+            <p className="text-xs text-fg-muted text-center py-4 m-0">
               Seleccioná una localidad para ver la entidad responsable asignada.
             </p>
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-text-muted font-medium">Tipo de Cobertura:</span>
+                <span className="text-xs text-fg-muted font-medium">Tipo de Cobertura:</span>
                 {asignacion.tipo === "especializada" ? (
                   <Badge variant="primary" size="sm" icon={<CheckCircle2 size={12} />}>
                     Especializada
@@ -113,13 +113,13 @@ export default function CategoriaAsignacionModal({
                 )}
               </div>
 
-              <div className="p-3 rounded-lg bg-surface border border-border-subtle flex items-start gap-3">
-                <Building2 size={18} className="text-primary shrink-0 mt-0.5" />
+              <div className="p-3 rounded-lg bg-surface border border-border flex items-start gap-3">
+                <Building2 size={18} className="text-primary-fg shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-xs text-text-primary m-0 truncate">
+                  <p className="font-semibold text-xs text-fg m-0 truncate">
                     {asignacion.institucion?.nombre || "Sin institución asignada"}
                   </p>
-                  <p className="text-[11px] text-text-muted mt-1 m-0">
+                  <p className="text-xs text-fg-muted mt-1 m-0">
                     {asignacion.detalle}
                   </p>
                 </div>

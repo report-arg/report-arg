@@ -118,7 +118,7 @@ export default function NotificationListView({
               size="sm"
               onClick={handleMarcarTodasLeidas}
               loading={markingAll}
-              leftIcon={<CheckCheck size={14} className="text-primary" />}
+              leftIcon={<CheckCheck size={14} className="text-primary-fg" />}
             >
               Marcar todas como leídas
             </Button>
@@ -142,10 +142,10 @@ export default function NotificationListView({
           <span>No leídas</span>
           {unreadCount > 0 && (
             <span
-              className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`ml-1.5 px-1.5 py-0.2 rounded-full text-xs font-bold ${
                 filtro === "no_leidas"
                   ? "bg-white text-[var(--home-primary)]"
-                  : "bg-rose-100 text-rose-600 dark:bg-rose-950 dark:text-rose-400"
+                  : "bg-danger-subtle text-danger"
               }`}
             >
               {unreadCount}
@@ -227,7 +227,7 @@ export default function NotificationListView({
                           </Badge>
                         )}
                       </div>
-                      <span className="text-[11px] text-[var(--home-muted)] shrink-0">
+                      <span className="text-xs text-[var(--home-muted)] shrink-0">
                         {tiempoRelativo(displayDate) || n.tiempo || "Reciente"}
                       </span>
                     </div>
@@ -237,8 +237,8 @@ export default function NotificationListView({
                     </p>
 
                     {!revoked && motivoRechazo && (
-                      <div className="mt-2 px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
-                        <p className="text-xs text-rose-700 dark:text-rose-300 m-0">
+                      <div className="mt-2 px-3 py-2 rounded-lg bg-danger-subtle border border-danger-border">
+                        <p className="text-xs text-danger m-0">
                           <span className="font-semibold">Motivo de rechazo:</span> {motivoRechazo}
                         </p>
                       </div>
@@ -246,7 +246,7 @@ export default function NotificationListView({
 
                     {!revoked && href && (
                       <div className="mt-3 pt-2 border-t border-[var(--home-border)]/60 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-[var(--home-primary)] inline-flex items-center gap-1 hover:underline">
+                        <span className="text-xs font-semibold text-[var(--home-primary)] inline-flex items-center gap-1 hover:underline">
                           {meta.actionLabel || "Ver detalle"}
                           <ArrowRight size={12} />
                         </span>

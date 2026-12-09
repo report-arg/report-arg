@@ -31,12 +31,12 @@ export default function SolicitudActivacionForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-surface-subtle border border-border-subtle text-xs text-text-secondary">
-        <Users size={15} className="text-primary shrink-0" />
+      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-surface-sunken border border-border text-xs text-fg-secondary">
+        <Users size={15} className="text-primary-fg shrink-0" />
         <span>
           {cantidadSolicitudes > 0 ? (
             <>
-              <strong className="text-text-primary">{cantidadSolicitudes}</strong>{" "}
+              <strong className="text-fg">{cantidadSolicitudes}</strong>{" "}
               {cantidadSolicitudes === 1
                 ? `persona ya solicitó activar ${ciudadNombre}.`
                 : `personas ya solicitaron activar ${ciudadNombre}.`}
@@ -50,9 +50,9 @@ export default function SolicitudActivacionForm({
       {esInstitucion && (
         <div className="rounded-xl bg-primary-subtle/70 border border-primary/20 p-4 space-y-2.5">
           <div className="flex items-start gap-2.5">
-            <Building2 size={18} className="text-primary shrink-0 mt-0.5" />
-            <div className="space-y-1 text-xs text-text-secondary leading-relaxed">
-              <p className="font-bold text-text-primary m-0">
+            <Building2 size={18} className="text-primary-fg shrink-0 mt-0.5" />
+            <div className="space-y-1 text-xs text-fg-secondary leading-relaxed">
+              <p className="font-bold text-fg m-0">
                 ¿Tu organismo puede desempeñarse como institución principal?
               </p>
               <p className="m-0">
@@ -71,13 +71,13 @@ export default function SolicitudActivacionForm({
               disabled={enviando}
               className="mt-0.5 h-4 w-4 rounded border-border-strong accent-primary"
             />
-            <span className="text-xs font-semibold text-text-primary">
+            <span className="text-xs font-semibold text-fg">
               Postular a mi institución como posible institución principal de {ciudadNombre}
             </span>
           </label>
 
-          <p className="text-[11px] text-text-muted flex items-start gap-1.5 m-0">
-            <Info size={13} className="shrink-0 mt-0.5 text-primary" />
+          <p className="text-xs text-fg-muted flex items-start gap-1.5 m-0">
+            <Info size={13} className="shrink-0 mt-0.5 text-primary-fg" />
             <span>
               Esta postulación recibe prioridad de revisión, pero la designación final requiere
               verificación administrativa.
@@ -89,7 +89,7 @@ export default function SolicitudActivacionForm({
       {errorEnvio && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300 font-medium"
+          className="p-3 rounded-xl bg-danger-subtle border border-danger-border flex items-start gap-2 text-xs text-danger font-medium"
         >
           <AlertCircle size={15} className="shrink-0 mt-0.5" />
           <span>{errorEnvio}</span>

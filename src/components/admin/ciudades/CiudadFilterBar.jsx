@@ -22,10 +22,10 @@ export default function CiudadFilterBar({
   onBusquedaChange = () => {},
 }) {
   return (
-    <div className="bg-surface rounded-2xl border border-border-subtle p-4 shadow-2xs space-y-4">
+    <div className="bg-surface rounded-2xl border border-border p-4 shadow-2xs space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* Pestañas de estado */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-surface-subtle p-1 rounded-xl border border-border-subtle w-fit">
+        <div className="flex flex-wrap items-center gap-1.5 bg-surface-sunken p-1 rounded-xl border border-border w-fit">
           {TABS_ESTADO.map((tab) => {
             const isActiva = filtroEstado === tab.key;
             return (
@@ -37,8 +37,8 @@ export default function CiudadFilterBar({
                 onClick={() => onFiltroEstadoChange(tab.key)}
                 className={
                   isActiva
-                    ? "bg-surface text-primary font-bold shadow-2xs"
-                    : "text-text-muted"
+                    ? "bg-surface text-primary-fg font-bold shadow-2xs"
+                    : "text-fg-muted"
                 }
               >
                 {tab.label}

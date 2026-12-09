@@ -37,17 +37,17 @@ export default function TermsModal({ isOpen, onClose, onAccept }) {
       icon={<FileText size={20} />}
       maxWidth="lg"
     >
-      <div className="space-y-4 text-xs sm:text-sm text-text-secondary leading-relaxed">
+      <div className="space-y-4 text-xs sm:text-sm text-fg-secondary leading-relaxed">
         {SECTIONS.map((section) => (
           <section key={section.title} className="space-y-1">
-            <h3 className="font-bold text-text-primary text-xs sm:text-sm">
+            <h3 className="font-bold text-fg text-xs sm:text-sm">
               {section.title}
             </h3>
             <p>{section.body}</p>
           </section>
         ))}
 
-        <div className="pt-4 border-t border-border-subtle flex flex-col-reverse sm:flex-row justify-end gap-2">
+        <div className="pt-4 border-t border-border flex flex-col-reverse sm:flex-row justify-end gap-2">
           <Button variant="outline" size="md" onClick={onClose}>
             Cerrar
           </Button>

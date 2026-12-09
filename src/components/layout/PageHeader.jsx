@@ -19,13 +19,13 @@ export default function PageHeader({
   className = ""
 }) {
   return (
-    <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border-subtle ${className}`}>
+    <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border ${className}`}>
       <div className="min-w-0">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary m-0">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-fg m-0">
           {title}
         </h1>
         {description && (
-          <p className="text-sm text-text-secondary mt-1 mb-0 leading-relaxed">
+          <p className="text-sm text-fg-secondary mt-1 mb-0 leading-relaxed">
             {description}
           </p>
         )}

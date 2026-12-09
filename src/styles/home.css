@@ -6,11 +6,11 @@
   --home-danger: #DC2626;
   --home-success: #059669;
   --home-warning: #D97706;
-  --home-border: var(--border-subtle);
-  --home-bg: var(--background);
+  --home-border: var(--border);
+  --home-bg: var(--bg);
   --home-card: var(--surface);
-  --home-text: var(--text-primary);
-  --home-muted: var(--text-muted);
+  --home-text: var(--fg);
+  --home-muted: var(--fg-muted);
 }
 
 .home-icon-btn {

@@ -60,21 +60,21 @@ export default function InformePdfPreviewModal({ informe, institucion, exporting
 
   return (
     <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-labelledby="vista-previa-pdf">
-      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-100 shadow-2xl sm:h-[min(92dvh,860px)] sm:max-w-4xl sm:rounded-xl">
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-sunken shadow-2xl sm:h-[min(92dvh,860px)] sm:max-w-4xl sm:rounded-xl">
         <header className="flex shrink-0 items-center justify-between bg-[#183657] px-3 py-2.5 text-white sm:px-5 sm:py-3">
           <div className="min-w-0">
             <h2 id="vista-previa-pdf" className="m-0 truncate text-xs font-bold sm:text-sm">Vista previa del documento</h2>
-            <p className="mb-0 mt-0.5 text-[10px] text-slate-300 sm:text-[11px]">Informe de gestión de reclamos{pageCount ? ` · ${pageCount} página${pageCount === 1 ? "" : "s"}` : ""}</p>
+            <p className="mb-0 mt-0.5 text-xs text-fg-muted sm:text-xs">Informe de gestión de reclamos{pageCount ? ` · ${pageCount} página${pageCount === 1 ? "" : "s"}` : ""}</p>
           </div>
           <button type="button" onClick={onClose} className="shrink-0 rounded-md p-1 text-slate-200 transition-colors hover:bg-white/10 hover:text-white" aria-label="Cerrar vista previa"><X size={18} /></button>
         </header>
 
-        <div className="relative min-h-0 flex-1 overflow-auto bg-slate-200 p-3 sm:p-5">
-          {loading && <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-200/90 text-sm text-text-muted"><Loader2 size={28} className="animate-spin text-primary" />Generando vista previa…</div>}
-          {error ? <p role="alert" className="mx-auto max-w-md rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p> : <div ref={pagesRef} className="mx-auto flex min-h-full w-full flex-col items-center gap-4" />}
+        <div className="relative min-h-0 flex-1 overflow-auto bg-border p-3 sm:p-5">
+          {loading && <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-border/90 text-sm text-fg-muted"><Loader2 size={28} className="animate-spin text-primary-fg" />Generando vista previa…</div>}
+          {error ? <p role="alert" className="mx-auto max-w-md rounded-lg border border-danger-border bg-danger-subtle p-4 text-sm text-danger">{error}</p> : <div ref={pagesRef} className="mx-auto flex min-h-full w-full flex-col items-center gap-4" />}
         </div>
 
-        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-white px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-white px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
           <Button variant="secondary" size="sm" onClick={onClose}>
             Cancelar
           </Button>

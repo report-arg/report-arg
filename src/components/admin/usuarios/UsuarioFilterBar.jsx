@@ -41,7 +41,7 @@ export default function UsuarioFilterBar({
   ];
 
   return (
-    <div className="p-4 rounded-2xl bg-surface border border-border-subtle shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
       {/* Buscador */}
       <div className="relative flex-1">
         <Input
@@ -49,14 +49,14 @@ export default function UsuarioFilterBar({
           value={busqueda}
           onChange={(e) => onBusquedaChange?.(e.target.value)}
           placeholder="Buscar usuario por nombre o correo electrónico..."
-          leftIcon={<Search size={16} className="text-text-muted" />}
+          leftIcon={<Search size={16} className="text-fg-muted" />}
           className="w-full text-xs"
         />
         {busqueda && (
           <button
             type="button"
             onClick={onLimpiarBusqueda}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary p-0.5 rounded transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg p-0.5 rounded transition-colors"
             title="Limpiar búsqueda"
             aria-label="Limpiar búsqueda"
           >
@@ -99,7 +99,7 @@ export default function UsuarioFilterBar({
             onClick={onLimpiarTodo}
             variant="ghost"
             size="sm"
-            className="text-xs text-text-muted hover:text-text-primary"
+            className="text-xs text-fg-muted hover:text-fg"
           >
             Limpiar filtros
           </Button>

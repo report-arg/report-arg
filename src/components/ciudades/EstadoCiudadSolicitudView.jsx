@@ -34,7 +34,7 @@ const CONTEXTO_CONFIG = {
     Icon: MapPin,
     accentBar: "from-amber-400 via-amber-500 to-amber-400",
     iconBox:
-      "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/60",
+      "bg-warning-subtle text-warning border-warning-border",
     getTitle: (ciudad) =>
       ciudad?.nombre
         ? `${ciudad.nombre} todavía no está activa en ReportARG`
@@ -50,7 +50,7 @@ const CONTEXTO_CONFIG = {
     Icon: AlertTriangle,
     accentBar: "from-amber-500 via-orange-500 to-amber-500",
     iconBox:
-      "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/60",
+      "bg-warning-subtle text-warning border-warning-border",
     getTitle: (ciudad) =>
       ciudad?.nombre
         ? `${ciudad.nombre} se encuentra temporalmente inactiva`
@@ -65,7 +65,7 @@ const CONTEXTO_CONFIG = {
     variant: "info",
     Icon: Clock,
     accentBar: "from-[#005CE6] via-[#1479FF] to-[#47A3FF]",
-    iconBox: "bg-primary-subtle text-primary border-primary/25",
+    iconBox: "bg-primary-subtle text-primary-fg border-primary/25",
     getTitle: (ciudad) =>
       ciudad?.nombre
         ? `Tu solicitud para ${ciudad.nombre} está en revisión`
@@ -81,7 +81,7 @@ const CONTEXTO_CONFIG = {
     Icon: XCircle,
     accentBar: "from-rose-500 via-rose-600 to-rose-500",
     iconBox:
-      "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/60",
+      "bg-danger-subtle text-danger border-danger-border",
     getTitle: (ciudad) =>
       ciudad?.nombre
         ? `La solicitud para ${ciudad.nombre} no fue aprobada`
@@ -95,7 +95,7 @@ const CONTEXTO_CONFIG = {
     Icon: CheckCircle2,
     accentBar: "from-emerald-500 via-emerald-600 to-emerald-500",
     iconBox:
-      "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60",
+      "bg-success-subtle text-success border-success-border",
     getTitle: (ciudad) =>
       ciudad?.nombre
         ? `¡${ciudad.nombre} ya está activa en ReportARG!`
@@ -110,7 +110,7 @@ const CONTEXTO_CONFIG = {
     variant: "primary",
     Icon: Info,
     accentBar: "from-[#005CE6] via-[#1479FF] to-[#47A3FF]",
-    iconBox: "bg-primary-subtle text-primary border-primary/25",
+    iconBox: "bg-primary-subtle text-primary-fg border-primary/25",
     getTitle: () => "Estado de activación de ciudades",
     getDescription: () =>
       "Iniciá sesión con tu cuenta de ReportARG para consultar el estado de tu localidad y solicitar su activación.",
@@ -260,10 +260,10 @@ export default function EstadoCiudadSolicitudView({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl bg-surface border border-border-subtle shadow-xs p-8 sm:p-10 flex flex-col items-center justify-center gap-3 text-center"
+        className="rounded-2xl bg-surface border border-border shadow-xs p-8 sm:p-10 flex flex-col items-center justify-center gap-3 text-center"
       >
         <div className="w-9 h-9 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs sm:text-sm font-medium text-text-secondary m-0">
+        <p className="text-xs sm:text-sm font-medium text-fg-secondary m-0">
           Consultando el estado actual de tu localidad...
         </p>
       </div>
@@ -274,16 +274,16 @@ export default function EstadoCiudadSolicitudView({
     return (
       <div
         role="alert"
-        className="rounded-2xl bg-surface border border-rose-200 dark:border-rose-900/50 shadow-xs p-6 sm:p-8 text-center space-y-4"
+        className="rounded-2xl bg-surface border border-danger-border shadow-xs p-6 sm:p-8 text-center space-y-4"
       >
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-danger-subtle text-danger border border-danger-border flex items-center justify-center mx-auto">
           <AlertTriangle size={22} />
         </div>
         <div className="space-y-1">
-          <h1 className="text-base sm:text-lg font-bold text-text-primary m-0">
+          <h1 className="text-base sm:text-lg font-bold text-fg m-0">
             No pudimos cargar el estado actual
           </h1>
-          <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto m-0">
+          <p className="text-xs sm:text-sm text-fg-secondary max-w-md mx-auto m-0">
             {errorCarga}
           </p>
         </div>
@@ -345,15 +345,15 @@ export default function EstadoCiudadSolicitudView({
 
         {ciudad && !ciudad.activa && (
           <div className="max-w-3xl mx-auto space-y-4">
-            <section className="rounded-2xl bg-surface border border-border-subtle shadow-xs p-5 sm:p-6 space-y-4">
+            <section className="rounded-2xl bg-surface border border-border shadow-xs p-5 sm:p-6 space-y-4">
               <div className="space-y-1">
-                <h2 className="text-sm sm:text-base font-bold text-text-primary m-0 flex items-center gap-2">
-                  <MapPin size={16} className="text-primary shrink-0" />
+                <h2 className="text-sm sm:text-base font-bold text-fg m-0 flex items-center gap-2">
+                  <MapPin size={16} className="text-primary-fg shrink-0" />
                   <span>
                     Estado de {ciudad.nombre}, {ciudad.provincia}
                   </span>
                 </h2>
-                <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+                <p className="text-xs sm:text-sm text-fg-secondary m-0 leading-relaxed">
                   {solicitudActual?.estado === "pendiente"
                     ? `Tu solicitud de activación para ${ciudad.nombre} está en revisión administrativa.`
                     : `Además de verificar la cuenta institucional, ${ciudad.nombre} necesita estar activa para comenzar a operar.`}
@@ -361,10 +361,10 @@ export default function EstadoCiudadSolicitudView({
               </div>
 
               {solicitudActual?.estado === "pendiente" ? (
-                <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-subtle/60 border border-primary/20 text-xs text-text-secondary">
-                  <Users size={15} className="text-primary shrink-0" />
+                <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-subtle/60 border border-primary/20 text-xs text-fg-secondary">
+                  <Users size={15} className="text-primary-fg shrink-0" />
                   <span>
-                    <strong className="text-text-primary">
+                    <strong className="text-fg">
                       {Math.max(1, Number(ciudad.solicitudes_pendientes_localidad || 1))}
                     </strong>{" "}
                     {Number(ciudad.solicitudes_pendientes_localidad || 1) === 1
@@ -416,7 +416,7 @@ export default function EstadoCiudadSolicitudView({
   return (
     <div className="space-y-5">
       {/* Tarjeta principal limpia y directa */}
-      <section className="rounded-2xl bg-surface border border-border-subtle shadow-xs overflow-hidden">
+      <section className="rounded-2xl bg-surface border border-border shadow-xs overflow-hidden">
         <div className={`h-1.5 w-full bg-gradient-to-r ${config.accentBar}`} />
 
         <div className="p-6 sm:p-8 space-y-5">
@@ -432,18 +432,18 @@ export default function EstadoCiudadSolicitudView({
                   {config.badge}
                 </Badge>
                 {ciudad?.nombre && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-text-muted">
-                    <MapPin size={12} className="text-primary shrink-0" />
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-fg-muted">
+                    <MapPin size={12} className="text-primary-fg shrink-0" />
                     {ciudad.nombre}
                     {ciudad.provincia ? `, ${ciudad.provincia}` : ""}
                   </span>
                 )}
               </div>
 
-              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-text-primary m-0">
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-fg m-0">
                 {config.getTitle(ciudad)}
               </h1>
-              <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+              <p className="text-xs sm:text-sm text-fg-secondary m-0 leading-relaxed">
                 {config.getDescription(ciudad)}
               </p>
             </div>
@@ -452,10 +452,10 @@ export default function EstadoCiudadSolicitudView({
           {/* Estado cuando ya hay una solicitud pendiente */}
           {contexto === "solicitud_pendiente" && solicitudActual && (
             <div className="p-4 rounded-xl bg-primary-subtle/60 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5 text-text-secondary">
-                <Users size={16} className="text-primary shrink-0" />
+              <div className="flex items-center gap-2.5 text-fg-secondary">
+                <Users size={16} className="text-primary-fg shrink-0" />
                 <span>
-                  <strong className="text-text-primary">
+                  <strong className="text-fg">
                     {Math.max(1, cantidadSolicitudesLocalidad)}
                   </strong>{" "}
                   {Math.max(1, cantidadSolicitudesLocalidad) === 1
@@ -464,7 +464,7 @@ export default function EstadoCiudadSolicitudView({
                 </span>
               </div>
               {solicitudActual.fecha_creacion && (
-                <span className="text-[11px] font-medium text-text-muted shrink-0">
+                <span className="text-xs font-medium text-fg-muted shrink-0">
                   Enviada el {formatearFecha(solicitudActual.fecha_creacion)}
                 </span>
               )}
@@ -476,16 +476,16 @@ export default function EstadoCiudadSolicitudView({
             <div
               role="region"
               aria-label="Motivo de rechazo"
-              className="p-4 rounded-xl bg-rose-50/75 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 space-y-1.5"
+              className="p-4 rounded-xl bg-danger-subtle/75 border border-danger-border space-y-1.5"
             >
-              <span className="text-xs font-bold text-rose-700 dark:text-rose-300 block">
+              <span className="text-xs font-bold text-danger block">
                 Motivo informado por la administración:
               </span>
-              <p className="text-xs sm:text-sm font-medium text-rose-950 dark:text-rose-100 m-0 leading-relaxed">
+              <p className="text-xs sm:text-sm font-medium text-danger m-0 leading-relaxed">
                 “{solicitudActual.motivo_rechazo}”
               </p>
               {solicitudActual.fecha_resolucion && (
-                <span className="text-[11px] text-rose-700/80 dark:text-rose-300/80 block">
+                <span className="text-xs text-danger/80 block">
                   Revisado el {formatearFecha(solicitudActual.fecha_resolucion)}
                 </span>
               )}
@@ -494,11 +494,11 @@ export default function EstadoCiudadSolicitudView({
 
           {/* Aviso breve para institución cuya ciudad está inactiva */}
           {esInstitucion && ciudad && !ciudad.activa && (
-            <div className="p-3.5 rounded-xl bg-surface-subtle border border-border-subtle flex items-start gap-2.5 text-xs text-text-secondary">
-              <Building2 size={16} className="text-primary shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-surface-sunken border border-border flex items-start gap-2.5 text-xs text-fg-secondary">
+              <Building2 size={16} className="text-primary-fg shrink-0 mt-0.5" />
               <p className="m-0 leading-relaxed">
                 Las cuentas institucionales operan exclusivamente en su localidad asignada. Cuando{" "}
-                <strong className="text-text-primary">{ciudad.nombre}</strong> se encuentre activa,
+                <strong className="text-fg">{ciudad.nombre}</strong> se encuentre activa,
                 vas a poder ingresar automáticamente a tu panel institucional.
               </p>
             </div>
@@ -522,7 +522,7 @@ export default function EstadoCiudadSolicitudView({
 
           {/* Acciones solo cuando corresponde (no autenticado, ciudad ya activa o admin) */}
           {!autenticado && (
-            <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center gap-2.5">
+            <div className="pt-2 border-t border-border flex flex-wrap items-center gap-2.5">
               <Button
                 href={loginTargetUrl}
                 variant="primary"
@@ -538,7 +538,7 @@ export default function EstadoCiudadSolicitudView({
           )}
 
           {autenticado && contexto === "ciudad_activa" && (
-            <div className="pt-2 border-t border-border-subtle">
+            <div className="pt-2 border-t border-border">
               <Button
                 href={destinoPanel}
                 variant="success"
@@ -552,7 +552,7 @@ export default function EstadoCiudadSolicitudView({
           )}
 
           {autenticado && esAdmin && contexto !== "ciudad_activa" && (
-            <div className="pt-2 border-t border-border-subtle flex flex-wrap items-center gap-2.5">
+            <div className="pt-2 border-t border-border flex flex-wrap items-center gap-2.5">
               <Button href="/admin/ciudades" variant="primary" size="md">
                 Ir a Gestión de Ciudades
               </Button>
@@ -568,17 +568,17 @@ export default function EstadoCiudadSolicitudView({
       {mostrarBloqueVisitante && (
         <section
           aria-label="Ingresar como visitante"
-          className="rounded-2xl bg-surface border border-border-subtle shadow-xs p-5 sm:p-6 space-y-4"
+          className="rounded-2xl bg-surface border border-border shadow-xs p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary border border-primary/20 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-fg border border-primary/20 flex items-center justify-center shrink-0">
               <Globe size={18} />
             </div>
             <div className="space-y-1">
-              <h2 className="text-sm sm:text-base font-bold text-text-primary m-0">
+              <h2 className="text-sm sm:text-base font-bold text-fg m-0">
                 Ingresá a la app como visitante
               </h2>
-              <p className="text-xs sm:text-sm text-text-secondary m-0 leading-relaxed">
+              <p className="text-xs sm:text-sm text-fg-secondary m-0 leading-relaxed">
                 Mientras tu ciudad se activa, podés explorar cómo funciona ReportARG en alguna ciudad
                 activa. Elegí una para ingresar en modo solo lectura:
               </p>
@@ -612,7 +612,7 @@ export default function EstadoCiudadSolicitudView({
               </Button>
             </div>
           ) : (
-            <p className="text-xs text-text-muted m-0">
+            <p className="text-xs text-fg-muted m-0">
               Por el momento no hay otras ciudades activas disponibles para explorar.
             </p>
           )}

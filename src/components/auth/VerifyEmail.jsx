@@ -187,24 +187,24 @@ export default function VerifyEmail({
       <StepIndicator currentStep={3} />
 
       <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary border border-official-border flex items-center justify-center mx-auto mb-4">
+        <div className="w-12 h-12 rounded-2xl bg-primary-subtle text-primary-fg border border-info-border flex items-center justify-center mx-auto mb-4">
           <MailCheck size={24} aria-hidden />
         </div>
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary-fg">
           Verificá tu correo
         </h2>
-        <p className="text-sm text-text-secondary mt-2 leading-relaxed">
+        <p className="text-sm text-fg-secondary mt-2 leading-relaxed">
           {hasEmailParam ? (
             <>
               Enviamos un código de 6 dígitos a{' '}
-              <strong className="text-text-primary break-all">{email}</strong>.
+              <strong className="text-fg break-all">{email}</strong>.
             </>
           ) : (
             'Ingresá tu correo electrónico y el código de 6 dígitos que recibiste.'
           )}
         </p>
         {esInstitucion && (
-          <p className="text-xs text-text-muted mt-1.5">
+          <p className="text-xs text-fg-muted mt-1.5">
             Completá este paso para continuar con el alta institucional.
           </p>
         )}
@@ -246,10 +246,10 @@ export default function VerifyEmail({
                 value={digit}
                 onChange={(event) => handleChange(event, index)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                className={`w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-bold rounded-xl border-2 bg-surface text-primary transition-all focus:outline-none focus:ring-2 ${
+                className={`w-full h-12 sm:h-14 text-center text-xl sm:text-2xl font-bold rounded-xl border-2 bg-surface text-primary-fg transition-all focus:outline-none focus:ring-2 ${
                   error
-                    ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
-                    : 'border-border-subtle hover:border-border-strong focus:border-primary focus:ring-primary/20'
+                    ? 'border-danger-border focus:border-danger focus:ring-danger/20'
+                    : 'border-border hover:border-border-strong focus:border-primary focus:ring-primary/20'
                 }`}
               />
             ))}
@@ -259,7 +259,7 @@ export default function VerifyEmail({
             {error && (
               <p
                 role="alert"
-                className="text-xs font-medium text-rose-600 flex items-center gap-1.5 text-center"
+                className="text-xs font-medium text-danger flex items-center gap-1.5 text-center"
               >
                 <AlertCircle size={14} className="shrink-0" />
                 <span>{error}</span>
@@ -278,14 +278,14 @@ export default function VerifyEmail({
             Verificar cuenta
           </Button>
 
-          <div className="pt-2 text-center space-y-2 text-xs sm:text-sm text-text-secondary">
+          <div className="pt-2 text-center space-y-2 text-xs sm:text-sm text-fg-secondary">
             <p className="flex flex-wrap items-center justify-center gap-1.5">
               <span>¿No recibiste el código?</span>
               <button
                 type="button"
                 onClick={handleResend}
                 disabled={isResending || cooldown.isActive}
-                className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-semibold hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-primary-fg hover:text-primary-hover font-semibold hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline cursor-pointer"
               >
                 {isResending && <RotateCw size={13} className="animate-spin" aria-hidden />}
                 {isResending
@@ -296,7 +296,7 @@ export default function VerifyEmail({
               </button>
             </p>
             <p>
-              <Link href="/login" className="text-text-muted hover:text-primary font-medium hover:underline">
+              <Link href="/login" className="text-fg-muted hover:text-primary-fg font-medium hover:underline">
                 Volver a iniciar sesión
               </Link>
             </p>

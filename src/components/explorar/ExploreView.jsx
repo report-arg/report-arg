@@ -141,19 +141,19 @@ export default function ExploreView() {
 
       {/* Buscador inteligente */}
       <div className="mb-4 relative">
-        <Search size={18} className="absolute left-4 top-3.5 text-text-muted" />
+        <Search size={18} className="absolute left-4 top-3.5 text-fg-muted" />
         <input
           type="text"
           value={busqueda}
           onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por palabra clave, calle, tema o categoría..."
-          className="w-full text-sm pl-11 pr-10 py-3 rounded-2xl border border-border-subtle bg-surface focus:outline-hidden focus:border-primary shadow-xs transition-all text-text-primary placeholder:text-text-muted"
+          className="w-full text-sm pl-11 pr-10 py-3 rounded-2xl border border-border bg-surface focus:outline-hidden focus:border-primary shadow-xs transition-all text-fg placeholder:text-fg-muted"
         />
         {busqueda && (
           <button
             type="button"
             onClick={() => setBusqueda("")}
-            className="absolute right-3 top-3 text-text-muted hover:text-text-secondary p-1 rounded-full bg-surface-subtle hover:bg-border-subtle transition-colors cursor-pointer"
+            className="absolute right-3 top-3 text-fg-muted hover:text-fg-secondary p-1 rounded-full bg-surface-sunken hover:bg-border transition-colors cursor-pointer"
             aria-label="Borrar búsqueda"
           >
             <X size={14} />
@@ -164,7 +164,7 @@ export default function ExploreView() {
       {/* Toolbar integrada de Filtros */}
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 flex-wrap">
         {/* Selector de Tipo (Todo / Reclamos / Comunicados) */}
-        <div className="p-1 rounded-xl bg-surface-subtle border border-border-subtle flex items-center shadow-xs self-start sm:self-auto">
+        <div className="p-1 rounded-xl bg-surface-sunken border border-border flex items-center shadow-xs self-start sm:self-auto">
           {[
             { id: "todos", label: "Todo" },
             { id: "reclamo", label: "Reclamos" },
@@ -179,8 +179,8 @@ export default function ExploreView() {
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 tipo === t.id
-                  ? "bg-surface text-text-primary shadow-xs border border-border-subtle"
-                  : "text-text-muted hover:text-text-primary"
+                  ? "bg-surface text-fg shadow-xs border border-border"
+                  : "text-fg-muted hover:text-fg"
               }`}
             >
               {t.label}
@@ -216,9 +216,9 @@ export default function ExploreView() {
       </div>
 
       {/* Contador discreto de resultados y filtros activos */}
-      <div className="flex items-center justify-between gap-2 text-xs text-text-muted mb-4 px-0.5 min-h-[24px]">
+      <div className="flex items-center justify-between gap-2 text-xs text-fg-muted mb-4 px-0.5 min-h-[24px]">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-medium text-text-secondary">
+          <span className="font-medium text-fg-secondary">
             {loading
               ? "Cargando publicaciones..."
               : feed.length === 0
@@ -230,7 +230,7 @@ export default function ExploreView() {
 
           {/* Chips discretos de filtros activos */}
           {categoriaId && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/20 text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary-fg border border-primary/20 text-xs font-semibold">
               <span>{categorias.find(c => c.id === categoriaId)?.nombre || "Categoría"}</span>
               <button
                 type="button"
@@ -244,7 +244,7 @@ export default function ExploreView() {
           )}
 
           {tipo === "reclamo" && estado !== "Todos" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/20 text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-subtle text-primary-fg border border-primary/20 text-xs font-semibold">
               <span>{estado}</span>
               <button
                 type="button"
@@ -263,7 +263,7 @@ export default function ExploreView() {
           <button
             type="button"
             onClick={limpiarFiltros}
-            className="text-xs font-semibold text-primary hover:text-primary-hover hover:underline cursor-pointer transition-colors shrink-0"
+            className="text-xs font-semibold text-primary-fg hover:text-primary-hover hover:underline cursor-pointer transition-colors shrink-0"
           >
             Limpiar filtros
           </button>

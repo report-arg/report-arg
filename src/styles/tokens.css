@@ -207,28 +207,6 @@
   --shadow-floating: 0 16px 40px -8px rgba(0, 0, 0, 0.7);
 }
 
-/* Alias temporales de los nombres anteriores. Se borran al terminar la migración. */
-:root,
-.dark {
-  --background: var(--bg);
-  --surface-elevated: var(--surface-raised);
-  --surface-subtle: var(--surface-sunken);
-  --border-subtle: var(--border);
-  --text-primary: var(--fg);
-  --text-secondary: var(--fg-secondary);
-  --text-muted: var(--fg-muted);
-  --official-surface: var(--surface-official);
-  --official-border: var(--info-border);
-  --sidebar-bg: var(--nav-bg);
-  --sidebar-text: var(--nav-fg);
-  --sidebar-text-muted: var(--nav-fg-muted);
-  --sidebar-hover: var(--nav-hover);
-  --sidebar-active: var(--nav-hover);
-  --sidebar-active-text: var(--nav-active-fg);
-  --sidebar-border: var(--nav-hover);
-  --font-family-base: var(--font-sans);
-}
-
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -285,24 +263,6 @@
   --color-nav-active-fg: var(--nav-active-fg);
   --color-topbar-bg: var(--topbar-bg);
   --color-topbar-border: var(--topbar-border);
-
-  /* Alias temporales para las clases existentes */
-  --color-background: var(--bg);
-  --color-surface-elevated: var(--surface-raised);
-  --color-surface-subtle: var(--surface-sunken);
-  --color-border-subtle: var(--border);
-  --color-text-primary: var(--fg);
-  --color-text-secondary: var(--fg-secondary);
-  --color-text-muted: var(--fg-muted);
-  --color-official-surface: var(--surface-official);
-  --color-official-border: var(--info-border);
-  --color-sidebar-bg: var(--nav-bg);
-  --color-sidebar-text: var(--nav-fg);
-  --color-sidebar-text-muted: var(--nav-fg-muted);
-  --color-sidebar-hover: var(--nav-hover);
-  --color-sidebar-active: var(--nav-hover);
-  --color-sidebar-active-text: var(--nav-active-fg);
-  --color-sidebar-border: var(--nav-hover);
 
   --font-sans: var(--font-manrope), "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
