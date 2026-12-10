@@ -98,7 +98,7 @@ export default function UsuarioTable() {
           setCiudades(res.data.data);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       activo = false;
     };
@@ -345,7 +345,6 @@ export default function UsuarioTable() {
                     <th className="py-3 px-4">Usuario</th>
                     <th className="py-3 px-4">Rol Asignado</th>
                     <th className="py-3 px-4">Localidad / Ciudad</th>
-                    <th className="py-3 px-4 text-center">Reclamos</th>
                     <th className="py-3 px-4">Estado</th>
                     <th className="py-3 px-4 text-right">Acciones</th>
                   </tr>
@@ -409,14 +408,6 @@ export default function UsuarioTable() {
                               {ciudadTexto}
                             </span>
                           </div>
-                        </td>
-
-                        {/* Reclamos Creados */}
-                        <td className="py-3.5 px-4 text-center">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-surface-sunken border border-border text-fg-secondary">
-                            <FileText size={11} className="text-fg-muted" />
-                            {reclamosCount}
-                          </span>
                         </td>
 
                         {/* Estado */}
