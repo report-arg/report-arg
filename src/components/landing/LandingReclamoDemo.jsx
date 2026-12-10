@@ -18,13 +18,17 @@ export default function LandingReclamoDemo() {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (reduce || !inView) return undefined;
+    // Con movimiento reducido se muestra un estado fijo intermedio tras hidratar.
+    if (reduce) {
+      setTick(2);
+      return undefined;
+    }
+    if (!inView) return undefined;
     const id = setInterval(() => setTick((s) => (s + 1) % PASOS_PROGRESO.length), STEP_MS);
     return () => clearInterval(id);
   }, [reduce, inView]);
 
-  // Con movimiento reducido se muestra un estado fijo intermedio.
-  const step = reduce ? 2 : tick;
+  const step = tick;
   const estado = PASOS_PROGRESO[step];
   const progress = (step + 1) / PASOS_PROGRESO.length;
 
