@@ -45,8 +45,8 @@ export default function InstitucionLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const [perfilInstitucion, setPerfilInstitucion] = useState(() => leerPerfilCacheado());
-  const [loadingPerfil, setLoadingPerfil] = useState(() => !leerPerfilCacheado());
+  const [perfilInstitucion, setPerfilInstitucion] = useState(null);
+  const [loadingPerfil, setLoadingPerfil] = useState(true);
 
   // Determinar sincrónicamente desde el primer render si la institución no está verificada
   const noVerificada = useMemo(() => {
@@ -122,6 +122,12 @@ export default function InstitucionLayout({ children }) {
 
   useEffect(() => {
     let active = true;
+    // Leer sessionStorage recién tras hidratar para evitar mismatch con SSR.
+    const cacheado = leerPerfilCacheado();
+    if (cacheado) {
+      setPerfilInstitucion(cacheado);
+      setLoadingPerfil(false);
+    }
     apiClient
       .get("/auth/me")
       .then((res) => {
