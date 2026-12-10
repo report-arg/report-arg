@@ -4,8 +4,6 @@
   --home-primary: var(--primary);
   --home-primary-light: var(--primary-subtle);
   --home-danger: #DC2626;
-  --home-success: #059669;
-  --home-warning: #D97706;
   --home-border: var(--border);
   --home-bg: var(--bg);
   --home-card: var(--surface);
@@ -60,18 +58,6 @@
   color: #166534;
 }
 
-/* Mapa completo - /home/mapa */
-.mapa-loading {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--home-muted);
-  background: #f4f6fb;
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -81,26 +67,6 @@
 .spin {
   animation: spin 0.8s linear infinite;
 }
-
-/* =====================================================
-   MIS RECLAMOS — /home/reclamos
-   ===================================================== */
-
-/* Línea conectora hacia el siguiente paso */
-
-/* =====================================================
-   NUEVO RECLAMO — /home/reclamos/nuevo
-   ===================================================== */
-
-/* Spinner */
-
-@keyframes nr-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Responsive */
 
 /* ============================================================
    PANEL INSTITUCIONAL — HU-08
@@ -158,13 +124,6 @@
 /* Página de comunicados */
 .inst-comunicados-page {
   width: 100%;
-}
-
-.inst-loading {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--home-muted);
-  font-size: 14px;
 }
 
 .inst-comunicados-list {
@@ -236,6 +195,7 @@
   line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -274,16 +234,6 @@
   font-size: 12px;
   font-weight: 400;
   color: var(--home-muted);
-}
-
-.inst-form-input,
-
-.inst-form-input:focus,
-
-.inst-char-count {
-  font-size: 11px;
-  color: var(--home-muted);
-  text-align: right;
 }
 
 .inst-form-hint {

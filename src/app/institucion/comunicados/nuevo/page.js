@@ -13,6 +13,7 @@ import {
 import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
 import useCategorias from "@/hooks/useCategorias";
+import { Input } from "@/components/ui";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { isRichTextEmpty, sanitizeRichText } from "@/utils/richText";
 
@@ -36,6 +37,24 @@ function CatIcon({ nombre }) {
   return <Icon size={20} />;
 }
 
+const PLANTILLAS_RAPIDAS = {
+  jornada: {
+    titulo: "Jornada institucional abierta a la comunidad",
+    descripcion:
+      "<p>Informamos a los vecinos los detalles de nuestra próxima actividad:</p><ul><li><strong>Fecha y horario:</strong> </li><li><strong>Lugar:</strong> </li><li><strong>Destinatarios:</strong> </li></ul>",
+  },
+  horarios: {
+    titulo: "Aviso sobre horarios de atención",
+    descripcion:
+      "<p>Comunicamos a la comunidad que nuestro horario de atención será el siguiente:</p><p><strong>Días y horarios:</strong> </p><p>Ante consultas, pueden comunicarse por nuestros canales habituales.</p>",
+  },
+  campana: {
+    titulo: "Campaña comunitaria e información importante",
+    descripcion:
+      "<p>Compartimos con los vecinos de la ciudad la siguiente iniciativa:</p><ul><li><strong>Motivo:</strong> </li><li><strong>Cómo participar:</strong> </li></ul>",
+  },
+};
+
 export default function NuevoComunicadoPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -49,7 +68,16 @@ export default function NuevoComunicadoPage() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState(false);
-  // Categorias loaded by hook
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const key = new URLSearchParams(window.location.search).get("plantilla");
+    const plantilla = key ? PLANTILLAS_RAPIDAS[key] : null;
+    if (plantilla) {
+      setTitulo((prev) => prev || plantilla.titulo);
+      setDescripcion((prev) => prev || plantilla.descripcion);
+    }
+  }, []);
 
   if (status === "loading") return null;
 
@@ -168,20 +196,17 @@ export default function NuevoComunicadoPage() {
 
         <div className="space-y-6">
         {/* Título */}
-        <div className="inst-form-group">
-          <label className="inst-form-label">
-            Título del comunicado <span className="inst-required">*</span>
-          </label>
-          <input
-            className="inst-form-input"
-            type="text"
-            placeholder="Ej. Nuevo plan de asfalto en zona centro…"
-            value={titulo}
-            onChange={e => setTitulo(e.target.value)}
-            maxLength={200}
-          />
-          <span className="inst-char-count">{titulo.length}/200</span>
-        </div>
+        <Input
+          id="titulo-comunicado"
+          label="Título del comunicado"
+          required
+          placeholder="Ej. Nuevo plan de asfalto en zona centro…"
+          value={titulo}
+          onChange={(e) => setTitulo(e.target.value)}
+          maxLength={200}
+          helperText={`${titulo.length}/200`}
+          className="border-[1.5px] border-border hover:border-border-strong"
+        />
 
         {/* Contenido */}
         <div className="inst-form-group">

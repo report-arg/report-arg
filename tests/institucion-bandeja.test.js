@@ -4,6 +4,7 @@ import apiClient from "@/services/apiClient";
 import BandejaReclamosPage from "@/app/institucion/reclamos/page";
 import InstitucionReclamoTable from "@/components/reclamos/InstitucionReclamoTable";
 import InstitucionReclamoFilterBar from "@/components/reclamos/InstitucionReclamoFilterBar";
+import InstitucionComunicadosHome from "@/components/institucion/InstitucionComunicadosHome";
 
 jest.mock("@/services/apiClient");
 
@@ -299,5 +300,114 @@ describe("LIS-01 y LIS-02 — Bandeja Operativa Institucional (Tabla, Búsqueda,
         })
       );
     });
+  });
+});
+
+describe("InstitucionComunicadosHome — Inicio para entidades de comunicados", () => {
+  test("Con 0 comunicados muestra los 3 KPIs, las 3 plantillas rápidas, sugerencia de perfil y cartelera local", () => {
+    render(
+      <InstitucionComunicadosHome
+        comunicados={[]}
+        comunicadosCiudad={[
+          {
+            id: 501,
+            id_institucion: 99,
+            titulo: "Campaña de vacunación municipal",
+            autorNombre: "Municipalidad de Crespo",
+            fecha_creacion: new Date().toISOString(),
+          },
+        ]}
+        perfilInstitucion={{
+          id_institucion: 20,
+          nombre: 'Escuela N°105 "Patria Libre"',
+          ciudad_activa: "Crespo",
+          foto: null,
+          direccion: "San Martín 120",
+          telefono: "",
+        }}
+        puedePublicarComunicados={true}
+      />
+    );
+
+    expect(screen.getByText("Comunicados publicados")).toBeInTheDocument();
+    expect(screen.getByText("Publicados este mes")).toBeInTheDocument();
+    expect(screen.getByText("Sin avisos")).toBeInTheDocument();
+
+    expect(screen.getByText("Comenzá a difundir en Crespo")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Aviso o jornada institucional/i })
+    ).toHaveAttribute("href", "/institucion/comunicados/nuevo?plantilla=jornada");
+    expect(
+      screen.getByRole("link", { name: /Horarios y atención/i })
+    ).toHaveAttribute("href", "/institucion/comunicados/nuevo?plantilla=horarios");
+    expect(
+      screen.getByRole("link", { name: /Campaña o aviso comunitario/i })
+    ).toHaveAttribute("href", "/institucion/comunicados/nuevo?plantilla=campana");
+
+    expect(screen.getByText(/logo institucional, teléfono/i)).toBeInTheDocument();
+    expect(screen.getByText("Campaña de vacunación municipal")).toBeInTheDocument();
+  });
+
+  test("Con comunicados publicados muestra la cartelera oficial con extracto limpio y perfil completo", () => {
+    const ahora = new Date().toISOString();
+    render(
+      <InstitucionComunicadosHome
+        comunicados={[
+          {
+            id: 11,
+            titulo: "Inscripciones abiertas ciclo lectivo",
+            descripcion: "<p>Acercarse de <strong>8 a 12 hs</strong> con DNI.</p>",
+            categoriaNombre: "Educación",
+            fecha_creacion: ahora,
+          },
+          {
+            id: 10,
+            titulo: "Acto del día de la tradición",
+            categoriaNombre: "Eventos",
+            fecha_creacion: ahora,
+          },
+        ]}
+        comunicadosCiudad={[]}
+        perfilInstitucion={{
+          id_institucion: 20,
+          nombre: 'Escuela N°105 "Patria Libre"',
+          ciudad_activa: "Crespo",
+          foto: "https://example.com/logo.png",
+          direccion: "San Martín 120",
+          telefono: "3434000000",
+        }}
+        puedePublicarComunicados={true}
+      />
+    );
+
+    expect(screen.getByText("Tu cartelera oficial")).toBeInTheDocument();
+    expect(screen.getByText("Inscripciones abiertas ciclo lectivo")).toBeInTheDocument();
+    expect(screen.getByText("Acercarse de 8 a 12 hs con DNI.")).toBeInTheDocument();
+    expect(screen.getByText("Visible en Crespo")).toBeInTheDocument();
+    expect(screen.getByText("Acto del día de la tradición")).toBeInTheDocument();
+    expect(screen.getByText("Perfil completo")).toBeInTheDocument();
+  });
+
+  test("Mientras loading es true muestra skeletons en identidad pública y cartelera local sin adelantar textos vacíos", () => {
+    render(
+      <InstitucionComunicadosHome
+        comunicados={[]}
+        comunicadosCiudad={[]}
+        perfilInstitucion={{
+          id_institucion: 20,
+          nombre: "Escuela N°105",
+          ciudad_activa: "Viale",
+        }}
+        loading={true}
+      />
+    );
+
+    expect(screen.getByText("Tu identidad pública")).toBeInTheDocument();
+    expect(screen.getByText("Cartelera oficial en Viale")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Todavía no hay otros comunicados publicados/i)
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Perfil completo")).not.toBeInTheDocument();
+    expect(screen.queryByText("Datos sugeridos")).not.toBeInTheDocument();
   });
 });

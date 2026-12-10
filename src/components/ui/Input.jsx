@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useId } from "react";
 import { AlertCircle } from "lucide-react";
+import { cn } from "@/utils/cn";
 
 /**
  * Componente Input de formulario reutilizable para ReportARG.
@@ -73,13 +74,15 @@ const Input = forwardRef(function Input(
           aria-describedby={
             hasError ? errorId : helperText ? helperId : undefined
           }
-          className={`w-full min-h-10 text-body-sm py-2 px-3 rounded-control border transition-colors bg-surface text-fg placeholder:text-placeholder disabled:opacity-50 disabled:cursor-not-allowed ${
-            leftIcon ? "pl-10" : ""
-          } ${rightElement ? "pr-10" : ""} ${
+          className={cn(
+            "w-full min-h-10 text-body-sm py-2 px-3 rounded-control border transition-colors bg-surface text-fg placeholder:text-placeholder disabled:opacity-50 disabled:cursor-not-allowed",
+            leftIcon && "pl-10",
+            rightElement && "pr-10",
             hasError
               ? "border-danger focus:border-danger focus:outline-hidden focus:ring-2 focus:ring-danger/20"
-              : "border-border-input hover:border-fg-muted focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20"
-          } ${className}`}
+              : "border-border-input hover:border-fg-muted focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20",
+            className
+          )}
           {...rest}
         />
 
