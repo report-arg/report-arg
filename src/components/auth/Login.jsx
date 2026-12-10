@@ -23,7 +23,10 @@ function resolvePostLoginUrl(role, rawCallbackUrl) {
   if (!rawCallbackUrl || !rawCallbackUrl.startsWith('/') || rawCallbackUrl.startsWith('//')) {
     return fallback;
   }
-  if (rawCallbackUrl.startsWith('/profile') || rawCallbackUrl.startsWith('/solicitud-activacion')) {
+  if (
+    rawCallbackUrl.startsWith('/profile') ||
+    (role !== 'institucion' && rawCallbackUrl.startsWith('/solicitud-activacion'))
+  ) {
     return rawCallbackUrl;
   }
   if (role === 'admin' && (rawCallbackUrl.startsWith('/admin') || rawCallbackUrl.startsWith('/ciudadano'))) {

@@ -168,6 +168,18 @@ export default function EstadoCiudadSolicitudView({
     cargarEstado();
   }, [sessionStatus, cargarEstado]);
 
+  // Si una institución ya verificada y con ciudad activa cae en la ruta de solicitud, enviarla directo a su inicio
+  useEffect(() => {
+    if (
+      !embedded &&
+      estadoData?.autenticado &&
+      estadoData?.rol === "institucion" &&
+      estadoData?.contexto === "ciudad_activa"
+    ) {
+      router.replace("/institucion");
+    }
+  }, [embedded, estadoData, router]);
+
   // Cargar listado de ciudades activas únicamente cuando el usuario es ciudadano y puede explorar como visitante
   useEffect(() => {
     if (!estadoData?.puede_explorar_visitante || estadoData?.ciudad?.activa) {
@@ -320,6 +332,10 @@ export default function EstadoCiudadSolicitudView({
       ciudad &&
       !ciudad.activa
   );
+
+  if (autenticado && esInstitucion && contexto === "ciudad_activa") {
+    return null;
+  }
 
   // Contexto institucional pendiente o rechazado
   const esContextoInstitucionPendienteORechazada =

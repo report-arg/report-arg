@@ -1,17 +1,20 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { toast } from "sonner";
 import AppShell from "@/components/layout/AppShell";
 import AppSidebar from "@/components/layout/AppSidebar";
 import AppNavbar from "@/components/layout/AppNavbar";
 import AppBottomNav from "@/components/layout/AppBottomNav";
 import apiClient from "@/services/apiClient";
 import { InstitucionContext } from "@/context/InstitucionContext";
+import { useNotifications } from "@/context/NotificationContext";
 import { Home, FileText, Megaphone, Bell, Search, Map, BarChart3, Building2 } from "lucide-react";
 
 const STORAGE_KEY_PERFIL = "reportarg_inst_perfil";
+const STORAGE_KEY_VERIF_TOAST_PREFIX = "reportarg_inst_verif_toast_";
 
 const BASE_INSTITUCION_NAVIGATION = [
   { href: "/institucion",               label: "Inicio",         icon: Home,      requiresVerification: false },
@@ -39,22 +42,59 @@ function leerPerfilCacheado() {
   }
 }
 
+function esPerfilOperativo(perfil) {
+  if (!perfil) return false;
+  const verificada =
+    perfil.institucion_verificada === true ||
+    Number(perfil.institucion_verificada) === 1;
+  const ciudadActiva =
+    perfil.residencia_activa !== false &&
+    Number(perfil.residencia_activa ?? 1) !== 0;
+  return verificada && ciudadActiva;
+}
+
+function yaMostroToastVerificacion(notifId) {
+  if (typeof window === "undefined" || !notifId) return false;
+  try {
+    return localStorage.getItem(`${STORAGE_KEY_VERIF_TOAST_PREFIX}${notifId}`) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function registrarToastVerificacionMostrado(notifId) {
+  if (typeof window === "undefined" || !notifId) return;
+  try {
+    localStorage.setItem(`${STORAGE_KEY_VERIF_TOAST_PREFIX}${notifId}`, "1");
+  } catch {
+    // Ignorar cuota o bloqueo de almacenamiento
+  }
+}
+
 export default function InstitucionLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { data: session } = useSession();
+  const { data: session, update } = useSession();
+  const { notifs } = useNotifications();
   const router = useRouter();
   const pathname = usePathname();
 
   const [perfilInstitucion, setPerfilInstitucion] = useState(null);
   const [loadingPerfil, setLoadingPerfil] = useState(true);
 
-  // Determinar sincrónicamente desde el primer render si la institución no está verificada
+  const shownVerifToastIdsRef = useRef(new Set());
+  const refreshedForVerifIdsRef = useRef(new Set());
+  const syncedSessionKeyRef = useRef(null);
+
+  // Determinar si la institución no está verificada una vez confirmado el perfil actual
   const noVerificada = useMemo(() => {
     if (perfilInstitucion) {
       return (
         perfilInstitucion.institucion_verificada === false ||
         Number(perfilInstitucion.institucion_verificada) === 0
       );
+    }
+    if (loadingPerfil) {
+      return false;
     }
     if (session?.user?.institucionVerificada !== undefined && session?.user?.institucionVerificada !== null) {
       return (
@@ -63,11 +103,14 @@ export default function InstitucionLayout({ children }) {
       );
     }
     return false;
-  }, [perfilInstitucion, session]);
+  }, [perfilInstitucion, loadingPerfil, session]);
 
   const ciudadInactiva = useMemo(() => {
     if (!perfilInstitucion) return false;
-    return perfilInstitucion.residencia_activa === false;
+    return (
+      perfilInstitucion.residencia_activa === false ||
+      Number(perfilInstitucion.residencia_activa ?? 1) === 0
+    );
   }, [perfilInstitucion]);
 
   const puedeGestionarReclamos = useMemo(() => {
@@ -109,7 +152,7 @@ export default function InstitucionLayout({ children }) {
     return "Sin permisos operativos";
   }, [perfilInstitucion, session, noVerificada, ciudadInactiva]);
 
-  const actualizarPerfilInstitucion = (nuevoPerfil) => {
+  const actualizarPerfilInstitucion = useCallback((nuevoPerfil) => {
     setPerfilInstitucion(nuevoPerfil);
     if (typeof window !== "undefined" && nuevoPerfil) {
       try {
@@ -118,13 +161,24 @@ export default function InstitucionLayout({ children }) {
         // Ignorar cuota de sessionStorage
       }
     }
-  };
+  }, []);
+
+  const cargarPerfilActual = useCallback(async () => {
+    const res = await apiClient.get("/auth/me");
+    const perfil = res.data?.data || res.data?.user || null;
+    if (perfil) {
+      actualizarPerfilInstitucion(perfil);
+    }
+    return perfil;
+  }, [actualizarPerfilInstitucion]);
 
   useEffect(() => {
     let active = true;
     // Leer sessionStorage recién tras hidratar para evitar mismatch con SSR.
+    // Solo hidratar de inmediato si el perfil cacheado ya era operativo; si estaba pendiente,
+    // esperamos /auth/me para no parpadear la vista de solicitud cuando el admin ya la verificó.
     const cacheado = leerPerfilCacheado();
-    if (cacheado) {
+    if (esPerfilOperativo(cacheado)) {
       setPerfilInstitucion(cacheado);
       setLoadingPerfil(false);
     }
@@ -138,7 +192,9 @@ export default function InstitucionLayout({ children }) {
         }
       })
       .catch(() => {
-        // Silencioso en layout
+        if (active && cacheado) {
+          setPerfilInstitucion(cacheado);
+        }
       })
       .finally(() => {
         if (active) setLoadingPerfil(false);
@@ -146,10 +202,88 @@ export default function InstitucionLayout({ children }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [actualizarPerfilInstitucion]);
+
+  // Mantener la sesión de cliente sincronizada si /auth/me refleja un cambio administrativo (ej. verificación aprobada)
+  useEffect(() => {
+    if (!perfilInstitucion || !session?.user || typeof update !== "function") return;
+    const verificadaActual =
+      perfilInstitucion.institucion_verificada === true ||
+      Number(perfilInstitucion.institucion_verificada) === 1;
+    const ciudadActivaActual =
+      perfilInstitucion.residencia_activa !== false &&
+      Number(perfilInstitucion.residencia_activa ?? 1) !== 0;
+    const statusActual = perfilInstitucion.institucion_status || null;
+    const verificadaSesion =
+      session.user.institucionVerificada === true ||
+      Number(session.user.institucionVerificada) === 1;
+
+    const desincronizada =
+      verificadaSesion !== verificadaActual ||
+      (session.user.ciudadActiva !== undefined &&
+        session.user.ciudadActiva !== null &&
+        Boolean(session.user.ciudadActiva) !== ciudadActivaActual) ||
+      (statusActual && session.user.institucionStatus !== statusActual);
+
+    if (!desincronizada) return;
+
+    const syncKey = `${verificadaActual ? 1 : 0}|${ciudadActivaActual ? 1 : 0}|${statusActual || ""}`;
+    if (syncedSessionKeyRef.current === syncKey) return;
+    syncedSessionKeyRef.current = syncKey;
+
+    Promise.resolve(
+      update({
+        institucionVerificada: verificadaActual ? 1 : 0,
+        institucionStatus: statusActual,
+        ciudadActiva: ciudadActivaActual,
+      })
+    ).catch(() => {});
+  }, [perfilInstitucion, session, update]);
+
+  // Mostrar toast único de verificación exitosa al ingresar al inicio (sin marcar la notificación como leída)
+  useEffect(() => {
+    if (loadingPerfil || !Array.isArray(notifs) || notifs.length === 0) return;
+
+    const notifVerificada = notifs.find(
+      (n) => n && n.tipo === "INSTITUTION_VERIFIED" && !n.leida
+    );
+    if (!notifVerificada) return;
+
+    const notifId = notifVerificada.id || notifVerificada.id_notificacion;
+    if (!notifId) return;
+
+    // Si la pantalla seguía en pendiente y llegó la verificación en vivo por SSE, refrescar perfil para entrar al inicio
+    if (noVerificada && !refreshedForVerifIdsRef.current.has(notifId)) {
+      refreshedForVerifIdsRef.current.add(notifId);
+      cargarPerfilActual().catch(() => {});
+      return;
+    }
+
+    if (!bloqueadaOperativamente && perfilInstitucion) {
+      if (
+        shownVerifToastIdsRef.current.has(notifId) ||
+        yaMostroToastVerificacion(notifId)
+      ) {
+        return;
+      }
+      shownVerifToastIdsRef.current.add(notifId);
+      registrarToastVerificacionMostrado(notifId);
+      toast.success(
+        "¡Tu institución fue verificada! Ya podés operar en tu panel.",
+        { id: `inst-verified-${notifId}` }
+      );
+    }
+  }, [
+    loadingPerfil,
+    notifs,
+    noVerificada,
+    bloqueadaOperativamente,
+    perfilInstitucion,
+    cargarPerfilActual,
+  ]);
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || loadingPerfil) return;
     if (bloqueadaOperativamente) {
       if (!noVerificada && ciudadInactiva) {
         router.replace("/solicitud-activacion");
@@ -163,8 +297,6 @@ export default function InstitucionLayout({ children }) {
       }
       return;
     }
-
-    if (loadingPerfil) return;
 
     if (
       !puedeGestionarReclamos &&
@@ -286,6 +418,7 @@ export default function InstitucionLayout({ children }) {
       puedeGestionarReclamos,
       puedePublicarComunicados,
       loadingPerfil,
+      actualizarPerfilInstitucion,
     ]
   );
 

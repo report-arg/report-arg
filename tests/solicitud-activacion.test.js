@@ -3,11 +3,24 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import EstadoCiudadSolicitudView from "@/components/ciudades/EstadoCiudadSolicitudView";
 import SolicitudesActivacionTab from "@/components/admin/ciudades/SolicitudesActivacionTab";
 import InstitucionApproveModal from "@/components/admin/instituciones/InstitucionApproveModal";
+import InstitucionLayout from "@/app/institucion/layout";
+import InstitucionHome from "@/app/institucion/page";
 import apiClient from "@/services/apiClient";
 import { authService } from "@/services/authService";
+import { toast } from "sonner";
 
 const mockUseSession = jest.fn();
+const mockUseNotifications = jest.fn(() => ({
+  notifs: [],
+  unreadCount: 0,
+  loading: false,
+  refresh: jest.fn(),
+  markAsRead: jest.fn(),
+  markAllAsRead: jest.fn(),
+  markLocalAsRevoked: jest.fn(),
+}));
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
 
 jest.mock("next-auth/react", () => ({
   useSession: () => mockUseSession(),
@@ -17,9 +30,14 @@ jest.mock("next-auth/react", () => ({
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
-    replace: jest.fn(),
+    replace: mockReplace,
     refresh: jest.fn(),
   }),
+  usePathname: () => "/institucion",
+}));
+
+jest.mock("@/context/NotificationContext", () => ({
+  useNotifications: () => mockUseNotifications(),
 }));
 
 jest.mock("@/services/authService", () => ({
@@ -551,5 +569,187 @@ describe("Bandeja administrativa de Activación de Ciudades (agrupada) y verific
         puede_publicar_comunicados: true,
       });
     });
+  });
+});
+
+describe("Ingreso institucional tras verificación administrativa", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+  });
+
+  test("Con caché previa pendiente, al verificarse entra directo al inicio sin parpadear la vista de solicitud, muestra toast una vez y conserva la notificación sin leer", async () => {
+    const mockUpdate = jest.fn().mockResolvedValue(true);
+    const mockMarkAsRead = jest.fn();
+
+    window.sessionStorage.setItem(
+      "reportarg_inst_perfil",
+      JSON.stringify({
+        id_institucion: 15,
+        nombre: "Cooperativa de Agua",
+        institucion_verificada: 0,
+        institucion_status: "pending",
+        residencia_activa: true,
+      })
+    );
+
+    mockUseSession.mockReturnValue({
+      data: {
+        user: {
+          id: 50,
+          role: "institucion",
+          name: "Cooperativa de Agua",
+          institucionVerificada: 0,
+          ciudadActiva: true,
+        },
+      },
+      status: "authenticated",
+      update: mockUpdate,
+    });
+
+    mockUseNotifications.mockReturnValue({
+      notifs: [
+        {
+          id: 901,
+          tipo: "INSTITUTION_VERIFIED",
+          leida: false,
+          titulo: "Tu institución fue verificada",
+        },
+      ],
+      unreadCount: 1,
+      loading: false,
+      refresh: jest.fn(),
+      markAsRead: mockMarkAsRead,
+      markAllAsRead: jest.fn(),
+      markLocalAsRevoked: jest.fn(),
+    });
+
+    apiClient.get.mockImplementation(async (url) => {
+      if (url === "/auth/me") {
+        return {
+          data: {
+            ok: true,
+            data: {
+              id: 50,
+              id_institucion: 15,
+              nombre: "Cooperativa de Agua",
+              ciudad_activa: "Viale",
+              provincia_activa: "Entre Ríos",
+              residencia_activa: true,
+              institucion_verificada: true,
+              institucion_status: "approved",
+              puede_gestionar_reclamos: true,
+              puede_publicar_comunicados: true,
+            },
+          },
+        };
+      }
+      if (url.startsWith("/institucion/reclamos/bandeja")) {
+        return { data: { ok: true, data: [] } };
+      }
+      return { data: { ok: true, data: [] } };
+    });
+
+    const { unmount } = render(
+      <InstitucionLayout>
+        <InstitucionHome />
+      </InstitucionLayout>
+    );
+
+    // Nunca se monta ni consulta la vista de solicitud de activación
+    expect(authService.getEstadoActivacionCiudad).not.toHaveBeenCalled();
+
+    // Ingresa directo al inicio institucional
+    expect(await screen.findByText(/Hola, Cooperativa de Agua/i)).toBeInTheDocument();
+    expect(authService.getEstadoActivacionCiudad).not.toHaveBeenCalled();
+
+    // Muestra el toast una única vez y NO marca la notificación como leída
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+      expect(toast.success).toHaveBeenCalledWith(
+        "¡Tu institución fue verificada! Ya podés operar en tu panel.",
+        { id: "inst-verified-901" }
+      );
+    });
+    expect(mockMarkAsRead).not.toHaveBeenCalled();
+    expect(mockUpdate).toHaveBeenCalledWith({
+      institucionVerificada: 1,
+      institucionStatus: "approved",
+      ciudadActiva: true,
+    });
+
+    // Al recargar mientras la notificación sigue sin leer, no vuelve a repetir el toast
+    unmount();
+    toast.success.mockClear();
+
+    render(
+      <InstitucionLayout>
+        <InstitucionHome />
+      </InstitucionLayout>
+    );
+
+    expect(await screen.findByText(/Hola, Cooperativa de Agua/i)).toBeInTheDocument();
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  test("No dispara el toast si la notificación INSTITUTION_VERIFIED ya fue leída previamente", async () => {
+    mockUseSession.mockReturnValue({
+      data: {
+        user: {
+          id: 50,
+          role: "institucion",
+          name: "Cooperativa de Agua",
+          institucionVerificada: 1,
+          ciudadActiva: true,
+        },
+      },
+      status: "authenticated",
+      update: jest.fn(),
+    });
+
+    mockUseNotifications.mockReturnValue({
+      notifs: [
+        {
+          id: 902,
+          tipo: "INSTITUTION_VERIFIED",
+          leida: true,
+        },
+      ],
+      unreadCount: 0,
+      loading: false,
+      refresh: jest.fn(),
+      markAsRead: jest.fn(),
+      markAllAsRead: jest.fn(),
+      markLocalAsRevoked: jest.fn(),
+    });
+
+    apiClient.get.mockImplementation(async (url) => {
+      if (url === "/auth/me") {
+        return {
+          data: {
+            ok: true,
+            data: {
+              id: 50,
+              id_institucion: 15,
+              nombre: "Cooperativa de Agua",
+              residencia_activa: true,
+              institucion_verificada: true,
+              institucion_status: "approved",
+            },
+          },
+        };
+      }
+      return { data: { ok: true, data: [] } };
+    });
+
+    render(
+      <InstitucionLayout>
+        <InstitucionHome />
+      </InstitucionLayout>
+    );
+
+    expect(await screen.findByText(/Hola, Cooperativa de Agua/i)).toBeInTheDocument();
+    expect(toast.success).not.toHaveBeenCalled();
   });
 });
