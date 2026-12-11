@@ -1,11 +1,7 @@
 "use client";
 
 import { ArrowRightLeft, AlertTriangle } from "lucide-react";
-import { Skeleton } from "@/components/ui";
-import Modal from "@/components/ui/Modal";
-import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
-import Textarea from "@/components/ui/Textarea";
+import { Alert, Button, Modal, Select, Skeleton, Textarea } from "@/components/ui";
 
 export default function ReclamoReassignModal({
   isOpen = false,
@@ -41,12 +37,36 @@ export default function ReclamoReassignModal({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={guardando ? undefined : onClose}
+      closeOnBackdrop={!guardando}
+      closeOnEscape={!guardando}
+      showCloseButton={!guardando}
       title="Reasignar Institución Responsable"
       description="Transferí la responsabilidad técnica de este reclamo respetando la jurisdicción territorial."
       icon={<ArrowRightLeft size={20} />}
-      iconBgClass="bg-primary/10 text-primary-fg"
+      tone="primary"
       maxWidth="md"
+      footer={
+        <>
+          <Button
+            variant="ghost"
+            onClick={onClose}
+            disabled={guardando}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant="primary"
+            onClick={onConfirmar}
+            loading={guardando}
+            loadingText="Reasignando..."
+            disabled={institucionesElegibles.length === 0 || !institucionDestino}
+            leftIcon={<ArrowRightLeft size={15} />}
+          >
+            Confirmar reasignación
+          </Button>
+        </>
+      }
     >
       <div className="space-y-4">
         {/* Ficha resumen del reclamo */}
@@ -104,32 +124,7 @@ export default function ReclamoReassignModal({
           />
         </div>
 
-        {/* Error de validación */}
-        {error && (
-          <div className="p-3 rounded-xl bg-danger-subtle border border-danger-border text-danger text-xs font-medium">
-            ⚠ {error}
-          </div>
-        )}
-
-        {/* Acciones */}
-        <div className="flex justify-end gap-3 pt-3 border-t border-border">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={guardando}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="primary"
-            onClick={onConfirmar}
-            loading={guardando}
-            disabled={institucionesElegibles.length === 0 || !institucionDestino}
-            leftIcon={<ArrowRightLeft size={15} />}
-          >
-            Confirmar reasignación
-          </Button>
-        </div>
+        {error && <Alert tone="danger">{error}</Alert>}
       </div>
     </Modal>
   );

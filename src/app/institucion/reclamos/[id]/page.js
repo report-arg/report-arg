@@ -12,7 +12,7 @@ import apiClient from "@/services/apiClient";
 import ReclamoVisibilityBadge from "@/components/reclamos/ReclamoVisibilityBadge";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ImageViewer from "@/components/ui/ImageViewer";
-import { ReclamoDetailSkeleton } from "@/components/ui";
+import { ReclamoDetailSkeleton, Textarea } from "@/components/ui";
 import { getCategoryIcon } from "@/components/brand/icons";
 import { formatearFecha } from "@/utils/dateFormatters";
 import { toast } from "sonner";
@@ -780,16 +780,14 @@ export default function InstitucionReclamoDetallePage() {
         loadingText="Guardando..."
         confirmDisabled={!motivoResolucion.trim()}
       >
-        <p className="text-xs text-fg-muted">
-          Agregá un mensaje de resolución que será público para los ciudadanos involucrados.
-        </p>
-        <textarea
+        <Textarea
+          label="Mensaje de resolución"
+          required
+          helperText="Será público para los ciudadanos involucrados."
           value={motivoResolucion}
           onChange={e => setMotivoResolucion(e.target.value)}
           placeholder="Detalles del trabajo realizado..."
           rows={4}
-          required
-          className="w-full text-sm p-3 rounded-xl border border-success-border bg-success-subtle/50 focus:outline-hidden focus:border-success transition-colors"
         />
       </ConfirmModal>
 
@@ -807,16 +805,14 @@ export default function InstitucionReclamoDetallePage() {
         loadingText="Cancelando..."
         confirmDisabled={!motivoCancelacion.trim()}
       >
-        <p className="text-xs text-fg-muted">
-          Indicá el motivo por el cual la institución cancela este reporte:
-        </p>
-        <textarea
+        <Textarea
+          label="Motivo de la cancelación"
+          required
+          helperText="Indicá el motivo por el cual la institución cancela este reporte."
           value={motivoCancelacion}
           onChange={e => setMotivoCancelacion(e.target.value)}
           placeholder="Ej: Fuera de jurisdicción, reporte duplicado..."
           rows={4}
-          required
-          className="w-full text-sm p-3 rounded-xl border border-danger-border bg-danger-subtle/50 focus:outline-hidden focus:border-danger transition-colors"
         />
       </ConfirmModal>
 

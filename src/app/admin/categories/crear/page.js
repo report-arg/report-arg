@@ -2,13 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Tag } from "lucide-react";
+import { Tag } from "lucide-react";
 import { toast } from "sonner";
-import PageHeader from "@/components/layout/PageHeader";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import Textarea from "@/components/ui/Textarea";
-import Select from "@/components/ui/Select";
+import FormPageLayout from "@/components/layout/FormPageLayout";
+import { Alert, Button, Input, Select, Textarea } from "@/components/ui";
 import apiClient from "@/services/apiClient";
 
 const OPCIONES_TIPO = [
@@ -66,28 +63,14 @@ export default function CrearCategoriaPage() {
   };
 
   return (
-    <div className="w-full space-y-6">
-      <PageHeader
-        title="Crear Nueva Categoría"
-        description="Configurá una nueva categoría para la clasificación de reclamos ciudadanos o comunicados institucionales."
-        action={
-          <Button
-            onClick={() => router.push("/admin/categories")}
-            variant="outline"
-            size="sm"
-            leftIcon={<ArrowLeft size={16} />}
-          >
-            Volver a categorías
-          </Button>
-        }
-      />
-
-      <div className="bg-surface rounded-2xl border border-border p-6 max-w-2xl shadow-xs space-y-5">
-        {error && (
-          <div className="p-3.5 rounded-xl bg-danger-subtle text-danger text-xs font-semibold border border-danger-border">
-            {error}
-          </div>
-        )}
+    <FormPageLayout
+      title="Crear Nueva Categoría"
+      description="Configurá una nueva categoría para la clasificación de reclamos ciudadanos o comunicados institucionales."
+      backHref="/admin/categories"
+      backLabel="Volver a categorías"
+    >
+      <div className="space-y-5">
+        {error && <Alert tone="danger">{error}</Alert>}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
@@ -146,21 +129,21 @@ export default function CrearCategoriaPage() {
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 border-t border-border">
             <Button
               type="button"
               onClick={() => router.push("/admin/categories")}
-              variant="outline"
+              variant="ghost"
               disabled={saving}
             >
               Cancelar
             </Button>
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button type="submit" variant="primary" loading={saving} loadingText="Creando...">
               Crear categoría
             </Button>
           </div>
         </form>
       </div>
-    </div>
+    </FormPageLayout>
   );
 }

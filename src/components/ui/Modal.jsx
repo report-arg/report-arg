@@ -15,21 +15,51 @@ import { cn } from "@/utils/cn";
  * @param {string|React.ReactNode} [props.title] - Título del modal
  * @param {string|React.ReactNode} [props.description] - Subtítulo o descripción breve
  * @param {React.ReactNode} [props.icon] - Ícono a mostrar en el encabezado
- * @param {string} [props.iconBgClass] - Clases de fondo y color para el contenedor del ícono
- * @param {'sm'|'md'|'lg'|'xl'} [props.maxWidth='md'] - Ancho máximo del modal
+ * @param {'primary'|'success'|'warning'|'danger'|'neutral'} [props.tone='primary'] - Tono semántico del ícono
+ * @param {string} [props.iconBgClass] - Clases propias para el ícono (tienen prioridad sobre `tone`)
+ * @param {React.ReactNode} [props.footer] - Acciones al pie, con la barra estándar de botones
+ * @param {'sm'|'md'|'lg'|'xl'|'2xl'|'4xl'} [props.maxWidth='md'] - Ancho máximo del modal
  * @param {boolean} [props.showCloseButton=true] - Mostrar u ocultar la 'X' superior
  * @param {boolean} [props.closeOnBackdrop=true] - Cerrar al hacer click en el backdrop
  * @param {boolean} [props.closeOnEscape=true] - Cerrar con la tecla Escape
  * @param {React.ReactNode} props.children - Contenido del cuerpo del modal
  * @param {string} [props.className] - Clases adicionales para la tarjeta del modal
  */
+const TONE_CLASSES = {
+  primary: "bg-primary-subtle text-primary-fg",
+  success: "bg-success-subtle text-success",
+  warning: "bg-warning-subtle text-warning",
+  danger: "bg-danger-subtle text-danger",
+  neutral: "bg-surface-sunken text-fg-secondary",
+};
+
+const MAX_WIDTH_CLASSES = {
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg",
+  xl: "max-w-xl",
+  "2xl": "max-w-2xl",
+  "4xl": "max-w-4xl",
+};
+
+/** Barra de acciones al pie de un modal: apilada en mobile y alineada a la derecha en desktop. */
+export function ModalFooter({ className = "", children }) {
+  return (
+    <div className={cn("flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 mt-4 border-t border-border", className)}>
+      {children}
+    </div>
+  );
+}
+
 export default function Modal({
   isOpen,
   onClose,
   title,
   description,
   icon,
-  iconBgClass = "bg-primary-subtle text-primary-fg",
+  tone = "primary",
+  iconBgClass,
+  footer,
   maxWidth = "md",
   showCloseButton = true,
   closeOnBackdrop = true,
@@ -68,12 +98,7 @@ export default function Modal({
 
   if (!isOpen) return null;
 
-  const maxWidthClasses = {
-    sm: "max-w-sm",
-    md: "max-w-md",
-    lg: "max-w-lg",
-    xl: "max-w-xl",
-  }[maxWidth] || "max-w-md";
+  const maxWidthClasses = MAX_WIDTH_CLASSES[maxWidth] || MAX_WIDTH_CLASSES.md;
 
   const modalContent = (
     <div
@@ -88,55 +113,58 @@ export default function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative w-full max-h-[90vh] overflow-y-auto bg-surface-raised rounded-panel p-5 sm:p-6 shadow-floating border border-border animate-in zoom-in-95 duration-150 text-fg focus:outline-hidden",
+          "relative w-full max-h-[90vh] flex flex-col overflow-hidden bg-surface-raised rounded-panel shadow-floating border border-border animate-in zoom-in-95 duration-150 text-fg focus:outline-hidden",
           maxWidthClasses,
           className
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Botón de cerrar 'X' */}
-        {showCloseButton && (
-          <button
-            type="button"
-            onClick={() => onClose?.()}
-            className="absolute top-4 right-4 p-1.5 rounded-sm text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
-            aria-label="Cerrar"
-          >
-            <X size={18} />
-          </button>
-        )}
+        <div className="relative flex-1 min-h-0 overflow-y-auto p-5 sm:p-6">
+          {/* Botón de cerrar 'X' */}
+          {showCloseButton && (
+            <button
+              type="button"
+              onClick={() => onClose?.()}
+              className="absolute top-4 right-4 p-1.5 rounded-sm text-fg-muted hover:text-fg hover:bg-surface-hover transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+              aria-label="Cerrar"
+            >
+              <X size={18} />
+            </button>
+          )}
 
-        {/* Encabezado opcional */}
-        {(title || icon) && (
-          <div
-            className={`flex gap-3.5 mb-4 ${
-              description ? "items-start" : "items-center"
-            }`}
-          >
-            {icon && (
-              <div
-                className={cn("w-10 h-10 rounded-control flex items-center justify-center shrink-0", iconBgClass)}
-              >
-                {icon}
+          {/* Encabezado opcional */}
+          {(title || icon) && (
+            <div
+              className={`flex gap-3.5 mb-4 ${
+                description ? "items-start" : "items-center"
+              }`}
+            >
+              {icon && (
+                <div
+                  className={cn("w-10 h-10 rounded-control flex items-center justify-center shrink-0", iconBgClass || TONE_CLASSES[tone] || TONE_CLASSES.primary)}
+                >
+                  {icon}
+                </div>
+              )}
+              <div className="min-w-0 flex-1 pr-6">
+                {title && (
+                  <h2 id={titleId} className="text-heading text-fg m-0">
+                    {title}
+                  </h2>
+                )}
+                {description && (
+                  <p id={descriptionId} className="text-body-sm text-fg-muted mt-1 mb-0">
+                    {description}
+                  </p>
+                )}
               </div>
-            )}
-            <div className="min-w-0 flex-1 pr-6">
-              {title && (
-                <h2 id={titleId} className="text-heading text-fg m-0">
-                  {title}
-                </h2>
-              )}
-              {description && (
-                <p id={descriptionId} className="text-body-sm text-fg-muted mt-1 mb-0">
-                  {description}
-                </p>
-              )}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Cuerpo del modal */}
-        <div className="text-body-sm text-fg-secondary">{children}</div>
+          {/* Cuerpo del modal */}
+          <div className="text-body-sm text-fg-secondary">{children}</div>
+          {footer && <ModalFooter>{footer}</ModalFooter>}
+        </div>
       </div>
     </div>
   );

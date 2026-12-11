@@ -4,38 +4,15 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import {
-  ArrowLeft,
-  ImageIcon, X, CheckCircle,
-  Zap, Droplets, ShieldAlert, HeartPulse, HardHat,
-  Megaphone, Trash2, AlertTriangle, Bus, Info, Volume2,
-} from "lucide-react";
+import { ImageIcon, X } from "lucide-react";
+import { toast } from "sonner";
 import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
 import useCategorias from "@/hooks/useCategorias";
-import { Input } from "@/components/ui";
+import FormPageLayout from "@/components/layout/FormPageLayout";
+import { Alert, Button, CategoriaDropdown, Input } from "@/components/ui";
 import RichTextEditor from "@/components/ui/RichTextEditor";
 import { isRichTextEmpty, sanitizeRichText } from "@/utils/richText";
-
-const CATEGORIA_ICON_MAP = [
-  { keys: ["luz", "electric", "corte"], Icon: Zap },
-  { keys: ["agua", "water", "cañería"], Icon: Droplets },
-  { keys: ["seguridad", "robo", "crimen"], Icon: ShieldAlert },
-  { keys: ["salud", "médico", "hospital"], Icon: HeartPulse },
-  { keys: ["obra", "construcción", "vial"], Icon: HardHat },
-  { keys: ["residuo", "basura", "limpieza"], Icon: Trash2 },
-  { keys: ["alerta", "peligro", "urgente"], Icon: AlertTriangle },
-  { keys: ["transporte", "colectivo", "bus"], Icon: Bus },
-  { keys: ["ruido", "sonido"], Icon: Volume2 },
-  { keys: ["info", "aviso", "general"], Icon: Info },
-];
-
-function CatIcon({ nombre }) {
-  const lower = nombre?.toLowerCase() ?? "";
-  const match = CATEGORIA_ICON_MAP.find(({ keys }) => keys.some(k => lower.includes(k)));
-  const Icon = match?.Icon ?? Megaphone;
-  return <Icon size={20} />;
-}
 
 const PLANTILLAS_RAPIDAS = {
   jornada: {
@@ -66,8 +43,8 @@ export default function NuevoComunicadoPage() {
   const [imagenPreview, setImagenPreview] = useState(null);
   const [imagenFile, setImagenFile] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [estadoEnvio, setEstadoEnvio] = useState(null);
   const [error, setError] = useState("");
-  const [exito, setExito] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -111,8 +88,8 @@ export default function NuevoComunicadoPage() {
     }
 
     setEnviando(true);
+    setEstadoEnvio(estadoFinal);
     try {
-      // Subir imagen si existe
       let imagenUrl = null;
       if (imagenFile) {
         try {
@@ -122,11 +99,13 @@ export default function NuevoComunicadoPage() {
           } else {
             setError(upData?.mensaje || "Error al subir la imagen adjunta. Intente nuevamente.");
             setEnviando(false);
+            setEstadoEnvio(null);
             return;
           }
         } catch (uploadErr) {
           setError(uploadErr?.response?.data?.mensaje || "Error al subir la imagen adjunta a Cloudinary.");
           setEnviando(false);
+          setEstadoEnvio(null);
           return;
         }
       }
@@ -149,53 +128,28 @@ export default function NuevoComunicadoPage() {
         return;
       }
 
-      setExito(true);
-      setTimeout(() => router.push("/institucion/comunicados"), 1500);
+      toast.success(
+        estadoFinal === "borrador"
+          ? "Borrador guardado correctamente."
+          : "Comunicado publicado exitosamente."
+      );
+      router.push("/institucion/comunicados");
     } catch {
       setError("Error de conexión. Intentá de nuevo.");
     } finally {
       setEnviando(false);
+      setEstadoEnvio(null);
     }
   }
 
-  if (exito) {
-    return (
-      <div className="inst-nuevo-page">
-        <div className="inst-exito-card">
-          <CheckCircle size={48} color="#16a34a" />
-          <h2>¡Comunicado guardado!</h2>
-          <p>Redirigiendo a tus comunicados…</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="w-full max-w-4xl mx-auto py-2 sm:py-4 pb-20 sm:pb-8">
-      {/* Contenedor principal del formulario integrado */}
-      <div className="bg-surface rounded-2xl border border-border shadow-xs p-5 sm:p-7 md:p-8">
-        
-        {/* Encabezado integrado dentro de la card */}
-        <div className="mb-6 pb-4 border-b border-border">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-fg-muted hover:text-fg transition-colors cursor-pointer mb-3"
-            aria-label="Volver a la pantalla anterior"
-          >
-            <ArrowLeft size={14} />
-            <span>Volver</span>
-          </button>
-          <h1 className="text-xl sm:text-2xl font-bold text-fg tracking-tight">
-            Nuevo comunicado
-          </h1>
-          <p className="text-xs sm:text-sm text-fg-muted mt-1 leading-relaxed">
-            Informa a la comunidad de manera oficial y transparente.
-          </p>
-        </div>
-
-        <div className="space-y-6">
-        {/* Título */}
+    <FormPageLayout
+      title="Nuevo comunicado"
+      description="Informá a la comunidad de manera oficial y transparente."
+      backHref="/institucion/comunicados"
+      backLabel="Volver a comunicados"
+    >
+      <div className="space-y-5">
         <Input
           id="titulo-comunicado"
           label="Título del comunicado"
@@ -205,14 +159,12 @@ export default function NuevoComunicadoPage() {
           onChange={(e) => setTitulo(e.target.value)}
           maxLength={200}
           helperText={`${titulo.length}/200`}
-          className="border-[1.5px] border-border hover:border-border-strong"
         />
 
-        {/* Contenido */}
-        <div className="inst-form-group">
-          <label className="inst-form-label">
-            Contenido <span className="inst-required">*</span>
-          </label>
+        <div className="space-y-1.5">
+          <span className="block text-label text-fg">
+            Contenido <span className="text-danger">*</span>
+          </span>
           <RichTextEditor
             value={descripcion}
             onChange={setDescripcion}
@@ -220,86 +172,88 @@ export default function NuevoComunicadoPage() {
           />
         </div>
 
-        {/* Categoría */}
-        <div className="inst-form-group">
-          <label className="inst-form-label">
-            Categoría <span className="inst-required">*</span>
+        <div className="space-y-1.5">
+          <label htmlFor="categoria-comunicado" className="block text-label text-fg">
+            Categoría <span className="text-danger">*</span>
           </label>
           {errorCats ? (
-            <p className="inst-form-error">No se pudieron cargar las categorías. Verificá la conexión con el servidor.</p>
-          ) : categorias.length === 0 ? (
-            <p className="inst-form-hint">Cargando categorías…</p>
+            <Alert tone="danger">
+              No se pudieron cargar las categorías. Verificá la conexión con el servidor.
+            </Alert>
           ) : (
-            <div className="inst-categoria-grid">
-              {categorias.map(cat => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`inst-categoria-card ${categoriaId === cat.id ? "selected" : ""}`}
-                  onClick={() => setCategoriaId(cat.id)}
-                >
-                  <span className="inst-cat-icon"><CatIcon nombre={cat.nombre} /></span>
-                  <span className="inst-cat-label">{cat.nombre}</span>
-                  {categoriaId === cat.id && (
-                    <CheckCircle size={16} className="inst-cat-check" />
-                  )}
-                </button>
-              ))}
-            </div>
+            <CategoriaDropdown
+              id="categoria-comunicado"
+              categorias={categorias}
+              value={categoriaId}
+              onChange={(id) => setCategoriaId(id)}
+              loading={loadingCats}
+              placeholder="Seleccioná una categoría..."
+            />
           )}
         </div>
 
-        {/* Imagen (opcional) */}
-        <div className="inst-form-group">
-          <label className="inst-form-label">
-            Imagen o Banner <span className="inst-form-hint-inline">(Opcional)</span>
-          </label>
+        <div className="space-y-1.5">
+          <span className="block text-label text-fg">
+            Imagen o Banner <span className="text-fg-muted font-normal">(opcional)</span>
+          </span>
           {imagenPreview ? (
-            <div className="inst-img-preview-wrap" style={{ position: "relative", width: "100%", height: "200px" }}>
-              <Image src={imagenPreview} alt="Preview" fill unoptimized style={{ objectFit: "cover", borderRadius: "8px" }} />
-              <button className="inst-img-remove-btn" onClick={quitarImagen} type="button" style={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}>
+            <div className="relative w-full h-48 rounded-control overflow-hidden border border-border bg-surface-sunken">
+              <Image src={imagenPreview} alt="Vista previa" fill unoptimized className="object-cover" />
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={quitarImagen}
+                aria-label="Quitar imagen"
+                className="absolute top-2 right-2 size-9"
+              >
                 <X size={16} />
-              </button>
+              </Button>
             </div>
           ) : (
-            <label className="inst-img-drop-zone">
-              <ImageIcon size={32} color="#9ca3af" />
-              <p>Haga clic o arrastre un archivo aquí</p>
-              <span className="inst-img-hint">JPG, PNG, GIF hasta 5MB</span>
+            <label className="flex flex-col items-center justify-center gap-1.5 p-6 rounded-control border border-dashed border-border-input hover:border-primary bg-surface-sunken cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-focus-ring">
+              <ImageIcon size={28} className="text-fg-muted" aria-hidden="true" />
+              <span className="text-body-sm text-fg-secondary">Hacé clic para adjuntar una imagen</span>
+              <span className="text-caption text-fg-muted">JPG, PNG, GIF hasta 5MB</span>
               <input
                 type="file"
                 accept="image/*"
-                style={{ display: "none" }}
+                className="sr-only"
                 onChange={handleImagen}
               />
             </label>
           )}
         </div>
 
-        {/* Error */}
-        {error && <p className="inst-form-error">{error}</p>}
+        {error && <Alert tone="danger">{error}</Alert>}
 
-        {/* Acciones */}
-        <div className="inst-form-actions">
-          <button
-            className="inst-btn-secondary"
-            type="button"
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 border-t border-border">
+          <Button
+            variant="ghost"
+            href="/institucion/comunicados"
             disabled={enviando}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={enviando}
+            loading={enviando && estadoEnvio === "borrador"}
+            loadingText="Guardando..."
             onClick={() => publicar("borrador")}
           >
             Guardar borrador
-          </button>
-          <button
-            className="inst-btn-primary"
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
             disabled={enviando}
+            loading={enviando && estadoEnvio === "publicado"}
+            loadingText="Publicando..."
             onClick={() => publicar("publicado")}
           >
-            {enviando ? "Publicando…" : "Publicar comunicado"}
-          </button>
+            Publicar comunicado
+          </Button>
         </div>
       </div>
-    </div>
-  </div>
+    </FormPageLayout>
   );
 }

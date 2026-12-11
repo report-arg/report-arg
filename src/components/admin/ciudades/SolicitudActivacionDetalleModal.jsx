@@ -52,6 +52,25 @@ export default function SolicitudActivacionDetalleModal({
       }
       icon={<MapPin size={20} />}
       maxWidth="lg"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cerrar
+          </Button>
+          {esPendiente && verificadas.length > 0 && onActivarCiudad && (
+            <Button
+              variant="success"
+              leftIcon={<Power size={15} />}
+              onClick={() => {
+                onClose();
+                onActivarCiudad(ciudadGrupo);
+              }}
+            >
+              Activar ciudad
+            </Button>
+          )}
+        </>
+      }
     >
       <div className="space-y-5">
         {/* Resumen de demanda */}
@@ -202,25 +221,6 @@ export default function SolicitudActivacionDetalleModal({
           </div>
         </div>
 
-        {/* Pie de acciones */}
-        <div className="pt-3 border-t border-border flex flex-wrap items-center justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            Cerrar
-          </Button>
-          {esPendiente && verificadas.length > 0 && onActivarCiudad && (
-            <Button
-              variant="success"
-              size="sm"
-              leftIcon={<Power size={14} />}
-              onClick={() => {
-                onClose();
-                onActivarCiudad(ciudadGrupo);
-              }}
-            >
-              Activar ciudad
-            </Button>
-          )}
-        </div>
       </div>
     </Modal>
   );

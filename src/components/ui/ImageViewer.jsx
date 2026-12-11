@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, AlertTriangle, Loader2 } from "lucide-react";
 
 /**
@@ -17,7 +18,9 @@ export default function ImageViewer({
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
 
-  // Cerrar al pulsar Escape y prevenir scroll de fondo
+  const dialogRef = useRef(null);
+
+  // Cerrar al pulsar Escape, prevenir scroll de fondo y restaurar foco al cerrar
   useEffect(() => {
     if (!isOpen) return;
 
@@ -28,12 +31,15 @@ export default function ImageViewer({
     }
 
     const prevOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
+    dialogRef.current?.focus();
 
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus?.();
     };
   }, [isOpen, onClose]);
 
@@ -47,13 +53,15 @@ export default function ImageViewer({
 
   if (!isOpen || !src) return null;
 
-  return (
+  const content = (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={titulo}
+      tabIndex={-1}
       onClick={onClose}
-      className="fixed inset-0 z-[1150] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-[1150] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150 focus:outline-hidden"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -120,4 +128,10 @@ export default function ImageViewer({
       </div>
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(content, document.body);
+  }
+
+  return content;
 }

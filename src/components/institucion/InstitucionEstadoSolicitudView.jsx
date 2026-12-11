@@ -20,11 +20,7 @@ import {
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import { toast } from "sonner";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
-import Modal from "@/components/ui/Modal";
-import Badge from "@/components/ui/Badge";
+import { Alert, Badge, Button, Input, Modal, ModalFooter, Select } from "@/components/ui";
 import { formatearFecha } from "@/utils/dateFormatters";
 import { INSTITUTION_TYPES } from "@/utils/constants";
 
@@ -365,17 +361,16 @@ export default function InstitucionEstadoSolicitudView({
       <Modal
         isOpen={modalReenviar}
         onClose={() => !enviandoSolicitud && setModalReenviar(false)}
+        closeOnBackdrop={!enviandoSolicitud}
+        closeOnEscape={!enviandoSolicitud}
+        showCloseButton={!enviandoSolicitud}
         title="Corregir y reenviar solicitud institucional"
         description="Revisá y corregí los datos oficiales de la entidad. Al guardar, tu solicitud volverá al estado Pendiente de verificación para ser evaluada nuevamente por el administrador."
         icon={<Building2 size={20} />}
         maxWidth="lg"
       >
         <form onSubmit={handleReenviarSolicitud} className="space-y-4">
-          {errorSolicitud && (
-            <div className="p-3 rounded-xl bg-danger-subtle border border-danger-border text-xs text-danger font-semibold">
-              {errorSolicitud}
-            </div>
-          )}
+          {errorSolicitud && <Alert tone="danger">{errorSolicitud}</Alert>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
@@ -447,11 +442,10 @@ export default function InstitucionEstadoSolicitudView({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          <ModalFooter>
             <Button
               type="button"
-              variant="outline"
-              size="sm"
+              variant="ghost"
               onClick={() => setModalReenviar(false)}
               disabled={enviandoSolicitud}
             >
@@ -460,13 +454,13 @@ export default function InstitucionEstadoSolicitudView({
             <Button
               type="submit"
               variant="primary"
-              size="sm"
               loading={enviandoSolicitud}
-              leftIcon={<CheckCircle2 size={14} />}
+              loadingText="Enviando..."
+              leftIcon={<CheckCircle2 size={15} />}
             >
               Guardar y reenviar a verificación
             </Button>
-          </div>
+          </ModalFooter>
         </form>
       </Modal>
 
@@ -474,17 +468,16 @@ export default function InstitucionEstadoSolicitudView({
       <Modal
         isOpen={modalConvertir}
         onClose={() => !convirtiendo && setModalConvertir(false)}
+        closeOnBackdrop={!convirtiendo}
+        closeOnEscape={!convirtiendo}
+        showCloseButton={!convirtiendo}
         title="Convertir mi cuenta a Ciudadano"
         description={`Se conservará tu correo actual (${perfil?.email}) y se reemplazará la solicitud institucional por un perfil personal de vecino para reportar y seguir reclamos en tu ciudad.`}
         icon={<UserCheck size={20} />}
         maxWidth="md"
       >
         <form onSubmit={handleConvertirACiudadano} className="space-y-4">
-          {errorConvertir && (
-            <div className="p-3 rounded-xl bg-danger-subtle border border-danger-border text-xs text-danger font-semibold">
-              {errorConvertir}
-            </div>
-          )}
+          {errorConvertir && <Alert tone="danger">{errorConvertir}</Alert>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
@@ -517,11 +510,10 @@ export default function InstitucionEstadoSolicitudView({
             </strong>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+          <ModalFooter>
             <Button
               type="button"
-              variant="outline"
-              size="sm"
+              variant="ghost"
               onClick={() => setModalConvertir(false)}
               disabled={convirtiendo}
             >
@@ -530,13 +522,13 @@ export default function InstitucionEstadoSolicitudView({
             <Button
               type="submit"
               variant="primary"
-              size="sm"
               loading={convirtiendo}
-              leftIcon={<UserPlus size={14} />}
+              loadingText="Convirtiendo..."
+              leftIcon={<UserPlus size={15} />}
             >
               Confirmar y pasar a Ciudadano
             </Button>
-          </div>
+          </ModalFooter>
         </form>
       </Modal>
     </div>

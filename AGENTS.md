@@ -158,6 +158,7 @@ Usá la escala con nombre en lugar de `text-sm font-bold` sueltos: cada clase ya
 ### Layout
 
 - Las vistas de los tres roles se montan dentro de `AppShell` (`src/components/layout/`), que ya aplica `max-w-[var(--container-max)]`, márgenes, barra lateral (`AppSidebar`), barra superior (`AppNavbar`) y navegación inferior en mobile (`AppBottomNav`). No repitas contenedores, anchos máximos ni paddings de página en las vistas.
+- **Excepción única para formularios de alta/edición:** Usá `FormPageLayout` (`src/components/layout/FormPageLayout.jsx`), que centra el encabezado, el botón de regreso y la tarjeta del formulario a `max-w-3xl` (768px) para mantener una lectura cómoda y consistente en toda la app.
 - Para cerrar sesión usá `cerrarSesion()` de `src/utils/cerrarSesion.js`.
 
 ## Componentes UI Reutilizables (`src/components/ui/`)
@@ -201,7 +202,7 @@ Toda la interfaz debe mantener consistencia visual, accesible y responsive. **Es
    - **Accesibilidad y UX**: Cierre con tecla Escape, bloqueo de scroll en el fondo, cierre por click en backdrop y atributos WAI-ARIA (`role="dialog"`, `aria-modal="true"`).
 
 4. **`Modal` (`src/components/ui/Modal.jsx`)**:
-   - Componente contenedor base para diálogos modales generales con soporte de portal a `document.body`, responsive maxWidth (`sm`, `md`, `lg`, `xl`) y encabezado flexible.
+   - Componente contenedor base para diálogos modales generales con soporte de portal a `document.body`, responsive `maxWidth` (`sm`, `md`, `lg`, `xl`, `2xl`, `4xl`), prop `tone` (`primary`, `success`, `warning`, `danger`, `neutral`) para el ícono del encabezado, y prop `footer` / componente `ModalFooter` para estandarizar la barra inferior de botones (`variant="ghost"` para Cancelar/Cerrar).
 
 5. **`Badge` (`src/components/ui/Badge.jsx`)** y **`StatusBadge` (`src/components/ui/StatusBadge.jsx`)**:
    - Componentes base universales para etiquetas, roles, categorías y estados (con indicador dot).
@@ -283,4 +284,4 @@ Para garantizar coherencia y evitar fragmentación idiomática en todo ReportARG
    - No eliminar aliases de compatibilidad (`usuario`, `citizen`, `institution`) ni migrar valores en base de datos sin una tarea de migración expresamente aprobada.
 8. **Mantenimiento y refactorizaciones:**
    - **Obligación:** Reutilizá componentes y utilidades existentes antes de crear nuevos.
-   - **Obligación:** Al renombrar un archivo o componente, actualizá inmediatamente todos sus imports, exports, tests unitarios y referencias en documentación. No dejes archivos puente, duplicados ni código muerto.
+   - **Obligación:** Al renombrar un archivo o componente, actualizá inmediatamente todos sus imports, exports, tests unitarios y referencias en documentación. No dejes archivos puente, duplicados ni código muerto.

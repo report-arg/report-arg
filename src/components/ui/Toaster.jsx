@@ -10,6 +10,7 @@ export default function Toaster() {
     <SonnerToaster
       position="top-right"
       richColors
+      closeButton
       theme={resolvedTheme === "dark" ? "dark" : "light"}
       toastOptions={{
         className: "font-sans text-body-sm rounded-control shadow-floating",

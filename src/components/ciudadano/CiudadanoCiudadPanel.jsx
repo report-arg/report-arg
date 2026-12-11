@@ -130,6 +130,14 @@ export default function CiudadanoCiudadPanel() {
           description="Elegí la localidad activa donde querés interactuar o registrar un reclamo como administrador."
           icon={<MapPin size={20} />}
           maxWidth="md"
+          footer={
+            <Button
+              variant="ghost"
+              onClick={() => setModalAbierto(false)}
+            >
+              Cerrar
+            </Button>
+          }
         >
           <div className="space-y-4">
             <Select
@@ -145,16 +153,6 @@ export default function CiudadanoCiudadPanel() {
               }))}
               placeholder="Seleccioná una localidad activa..."
             />
-
-            <div className="pt-2 flex justify-end">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setModalAbierto(false)}
-              >
-                Cerrar
-              </Button>
-            </div>
           </div>
         </Modal>
       </>

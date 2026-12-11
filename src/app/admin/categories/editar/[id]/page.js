@@ -2,14 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { ArrowLeft, Tag, Hash } from "lucide-react";
+import { Tag, Hash } from "lucide-react";
 import { toast } from "sonner";
-import PageHeader from "@/components/layout/PageHeader";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import Textarea from "@/components/ui/Textarea";
-import Select from "@/components/ui/Select";
-import { FormCardSkeleton } from "@/components/ui";
+import FormPageLayout from "@/components/layout/FormPageLayout";
+import { Alert, Button, FormCardSkeleton, Input, Select, Textarea } from "@/components/ui";
 import apiClient from "@/services/apiClient";
 
 const OPCIONES_TIPO = [
@@ -99,32 +95,22 @@ export default function EditarCategoriaPage() {
   };
 
   if (loading) {
-    return <FormCardSkeleton fields={4} />;
+    return (
+      <div className="w-full max-w-3xl mx-auto">
+        <FormCardSkeleton fields={4} />
+      </div>
+    );
   }
 
   return (
-    <div className="w-full space-y-6">
-      <PageHeader
-        title={`Editar Categoría — ${form.codigo || `CAT-${id}`}`}
-        description="Modificá el nombre, tipo de aplicación, orden o estado de disponibilidad de la categoría."
-        action={
-          <Button
-            onClick={() => router.push("/admin/categories")}
-            variant="outline"
-            size="sm"
-            leftIcon={<ArrowLeft size={16} />}
-          >
-            Volver a categorías
-          </Button>
-        }
-      />
-
-      <div className="bg-surface rounded-2xl border border-border p-6 max-w-2xl shadow-xs space-y-5">
-        {error && (
-          <div className="p-3.5 rounded-xl bg-danger-subtle text-danger text-xs font-semibold border border-danger-border">
-            {error}
-          </div>
-        )}
+    <FormPageLayout
+      title={`Editar Categoría — ${form.codigo || `CAT-${id}`}`}
+      description="Modificá el nombre, tipo de aplicación, orden o estado de disponibilidad de la categoría."
+      backHref="/admin/categories"
+      backLabel="Volver a categorías"
+    >
+      <div className="space-y-5">
+        {error && <Alert tone="danger">{error}</Alert>}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -194,21 +180,21 @@ export default function EditarCategoriaPage() {
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 border-t border-border">
             <Button
               type="button"
               onClick={() => router.push("/admin/categories")}
-              variant="outline"
+              variant="ghost"
               disabled={saving}
             >
               Cancelar
             </Button>
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button type="submit" variant="primary" loading={saving} loadingText="Guardando...">
               Guardar cambios
             </Button>
           </div>
         </form>
       </div>
-    </div>
+    </FormPageLayout>
   );
 }

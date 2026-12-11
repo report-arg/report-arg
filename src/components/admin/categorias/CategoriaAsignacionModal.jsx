@@ -67,6 +67,11 @@ export default function CategoriaAsignacionModal({
       description={`Verificá qué entidad atiende los reclamos de "${categoria?.nombre || ""}" según el territorio.`}
       icon={<Building2 size={20} />}
       maxWidth="md"
+      footer={
+        <Button variant="ghost" onClick={onClose}>
+          Cerrar
+        </Button>
+      }
     >
       <div className="space-y-4 pt-1">
         {/* Selector de Ciudad */}
@@ -128,12 +133,6 @@ export default function CategoriaAsignacionModal({
           )}
         </div>
 
-        {/* Botón de cierre */}
-        <div className="pt-2 flex justify-end">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            Cerrar
-          </Button>
-        </div>
       </div>
     </Modal>
   );

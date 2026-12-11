@@ -31,8 +31,13 @@ export default function ReclamoDetailModal({
       title={`Supervisión Reclamo #${String(detalle.id).padStart(4, "0")}`}
       description="Ficha técnica, trazabilidad y registro histórico de auditoría."
       icon={<FileText size={20} />}
-      iconBgClass="bg-primary/10 text-primary-fg"
+      tone="primary"
       maxWidth="lg"
+      footer={
+        <Button variant="ghost" onClick={onClose}>
+          Cerrar
+        </Button>
+      }
     >
       <div className="space-y-5">
         {/* Aviso informativo de supervisión administrativa */}
@@ -167,12 +172,6 @@ export default function ReclamoDetailModal({
           )}
         </div>
 
-        {/* Acciones */}
-        <div className="pt-4 border-t border-border flex justify-end">
-          <Button variant="outline" onClick={onClose}>
-            Cerrar
-          </Button>
-        </div>
       </div>
     </Modal>
   );

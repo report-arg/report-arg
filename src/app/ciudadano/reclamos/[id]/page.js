@@ -14,6 +14,7 @@ import {
   Input,
   Textarea,
   Modal,
+  ModalFooter,
   ConfirmModal,
   Badge,
   StatusBadge,
@@ -701,9 +702,13 @@ export default function ReclamoDetallePage() {
       {/* Modal Editar Reclamo */}
       <Modal
         isOpen={editModal}
-        onClose={() => setEditModal(false)}
+        onClose={() => !saving && setEditModal(false)}
+        closeOnBackdrop={!saving}
+        closeOnEscape={!saving}
+        showCloseButton={!saving}
         title="Editar reclamo"
         description="Podés actualizar los datos únicamente mientras el reclamo se encuentre en estado Pendiente."
+        icon={<Edit3 size={18} />}
         maxWidth="md"
       >
         <form onSubmit={handleGuardarEdicion} className="space-y-4 mt-3">
@@ -726,11 +731,10 @@ export default function ReclamoDetallePage() {
             onChange={e => setEditForm(p => ({ ...p, direccion: e.target.value }))}
             placeholder="Ej. Av. San Martín 450"
           />
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+          <ModalFooter>
             <Button
               type="button"
               variant="ghost"
-              size="sm"
               onClick={() => setEditModal(false)}
               disabled={saving}
             >
@@ -739,13 +743,13 @@ export default function ReclamoDetallePage() {
             <Button
               type="submit"
               variant="primary"
-              size="sm"
               loading={saving}
-              leftIcon={<Check size={14} />}
+              loadingText="Guardando..."
+              leftIcon={<Check size={15} />}
             >
               Guardar cambios
             </Button>
-          </div>
+          </ModalFooter>
         </form>
       </Modal>
 

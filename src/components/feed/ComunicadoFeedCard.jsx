@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { Share2, Building2, Megaphone } from "lucide-react";
 import { getCategoryIcon } from "@/components/brand/icons";
@@ -47,16 +47,6 @@ export default function ComunicadoFeedCard({ item, priorityImage }) {
 
   const fechaCompleta = fechaExacta(item.fecha_creacion);
   const CategoryIcon = getCategoryIcon(item.categoriaCodigo || item.categoriaNombre, item.categoriaNombre);
-
-  // Cerrar modal con tecla Escape
-  useEffect(() => {
-    if (!modalAbierto) return;
-    function onKeyDown(e) {
-      if (e.key === "Escape") setModalAbierto(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modalAbierto]);
 
   const Subtitle = (
     <span title={fechaCompleta}>{fechaCompleta}</span>

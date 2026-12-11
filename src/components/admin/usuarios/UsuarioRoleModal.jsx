@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ShieldAlert, Shield, User as UserIcon, Loader2, AlertTriangle } from "lucide-react";
-import Modal from "@/components/ui/Modal";
-import Button from "@/components/ui/Button";
-import Select from "@/components/ui/Select";
+import { ShieldAlert, Shield, User as UserIcon, AlertTriangle } from "lucide-react";
+import { Alert, Button, Modal, Select } from "@/components/ui";
 
 const OPCIONES_ROL = [
   { value: "ciudadano", label: "Ciudadano" },
@@ -67,10 +65,31 @@ export default function UsuarioRoleModal({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={loading ? undefined : onClose}
+      closeOnBackdrop={!loading}
+      closeOnEscape={!loading}
+      showCloseButton={!loading}
       title="Cambiar rol de usuario"
       description={`Modificá el nivel de acceso en la plataforma para "${usuario.nombre || usuario.email}".`}
-      maxWidth="max-w-md"
+      icon={<Shield size={20} />}
+      maxWidth="md"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={loading}>
+            Cancelar
+          </Button>
+          <Button
+            variant="primary"
+            onClick={handleConfirm}
+            loading={loading}
+            loadingText="Actualizando..."
+            disabled={esInstitucion || (esMiCuenta && nuevoRol !== "admin") || mismoRol}
+            leftIcon={<Shield size={15} />}
+          >
+            Confirmar cambio de rol
+          </Button>
+        </>
+      }
     >
       <div className="space-y-4 pt-2">
         {esInstitucion ? (
@@ -95,17 +114,14 @@ export default function UsuarioRoleModal({
           </div>
         ) : (
           <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-fg-muted mb-1.5">
-                Seleccionar nuevo rol <span className="text-danger">*</span>
-              </label>
-              <Select
-                value={nuevoRol}
-                onChange={setNuevoRol}
-                options={OPCIONES_ROL}
-                placeholder="Seleccionar rol"
-              />
-            </div>
+            <Select
+              label="Seleccionar nuevo rol"
+              required
+              value={nuevoRol}
+              onChange={setNuevoRol}
+              options={OPCIONES_ROL}
+              placeholder="Seleccionar rol"
+            />
 
             <div className="p-3 rounded-xl bg-surface-sunken border border-border text-xs space-y-1">
               <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider block">
@@ -130,26 +146,7 @@ export default function UsuarioRoleModal({
           </div>
         )}
 
-        {error && (
-          <div className="p-3 rounded-xl bg-danger-subtle border border-danger-border text-danger text-xs">
-            {error}
-          </div>
-        )}
-
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
-          <Button variant="outline" size="sm" onClick={onClose} disabled={loading}>
-            Cancelar
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleConfirm}
-            disabled={loading || esInstitucion || (esMiCuenta && nuevoRol !== "admin") || mismoRol}
-            leftIcon={loading ? <Loader2 size={13} className="animate-spin" /> : <Shield size={13} />}
-          >
-            {loading ? "Actualizando..." : "Confirmar cambio de rol"}
-          </Button>
-        </div>
+        {error && <Alert tone="danger">{error}</Alert>}
       </div>
     </Modal>
   );

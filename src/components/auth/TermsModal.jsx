@@ -36,25 +36,14 @@ export default function TermsModal({ isOpen, onClose, onAccept }) {
       description="Condiciones generales para ciudadanos e instituciones en ReportARG."
       icon={<FileText size={20} />}
       maxWidth="lg"
-    >
-      <div className="space-y-4 text-xs sm:text-sm text-fg-secondary leading-relaxed">
-        {SECTIONS.map((section) => (
-          <section key={section.title} className="space-y-1">
-            <h3 className="font-bold text-fg text-xs sm:text-sm">
-              {section.title}
-            </h3>
-            <p>{section.body}</p>
-          </section>
-        ))}
-
-        <div className="pt-4 border-t border-border flex flex-col-reverse sm:flex-row justify-end gap-2">
-          <Button variant="outline" size="md" onClick={onClose}>
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
             Cerrar
           </Button>
           {onAccept && (
             <Button
               variant="primary"
-              size="md"
               onClick={() => {
                 onAccept();
                 onClose();
@@ -63,7 +52,18 @@ export default function TermsModal({ isOpen, onClose, onAccept }) {
               Aceptar términos
             </Button>
           )}
-        </div>
+        </>
+      }
+    >
+      <div className="space-y-4 text-body-sm text-fg-secondary leading-relaxed">
+        {SECTIONS.map((section) => (
+          <section key={section.title} className="space-y-1">
+            <h3 className="font-bold text-fg text-label">
+              {section.title}
+            </h3>
+            <p>{section.body}</p>
+          </section>
+        ))}
       </div>
     </Modal>
   );

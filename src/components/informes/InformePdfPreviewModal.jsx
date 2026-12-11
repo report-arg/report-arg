@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Loader2, X } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { Download, FileText, Loader2 } from "lucide-react";
+import { Alert, Button, Modal } from "@/components/ui";
 import { createInformePdf } from "@/utils/generateInformePdf";
 
 export default function InformePdfPreviewModal({ informe, institucion, exporting, onClose, onDownload }) {
@@ -38,9 +38,7 @@ export default function InformePdfPreviewModal({ informe, institucion, exporting
           const canvas = document.createElement("canvas");
           canvas.width = viewport.width;
           canvas.height = viewport.height;
-          // Cada página se ajusta por alto y ancho disponibles para que se vea
-          // completa antes de que la persona decida descargarla.
-          canvas.className = "block h-auto max-h-[calc(100dvh-10rem)] w-auto max-w-full rounded-sm bg-white shadow-md";
+          canvas.className = "block h-auto max-h-[calc(100dvh-14rem)] w-auto max-w-full rounded-sm bg-white shadow-card";
           container.appendChild(canvas);
           await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
         }
@@ -55,41 +53,53 @@ export default function InformePdfPreviewModal({ informe, institucion, exporting
     }
 
     renderPdf();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [informe, institucion]);
 
   return (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-labelledby="vista-previa-pdf">
-      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-surface-sunken shadow-2xl sm:h-[min(92dvh,860px)] sm:max-w-4xl sm:rounded-xl">
-        <header className="flex shrink-0 items-center justify-between bg-[#183657] px-3 py-2.5 text-white sm:px-5 sm:py-3">
-          <div className="min-w-0">
-            <h2 id="vista-previa-pdf" className="m-0 truncate text-xs font-bold sm:text-sm">Vista previa del documento</h2>
-            <p className="mb-0 mt-0.5 text-xs text-fg-muted sm:text-xs">Informe de gestión de reclamos{pageCount ? ` · ${pageCount} página${pageCount === 1 ? "" : "s"}` : ""}</p>
-          </div>
-          <button type="button" onClick={onClose} className="shrink-0 rounded-md p-1 text-slate-200 transition-colors hover:bg-white/10 hover:text-white" aria-label="Cerrar vista previa"><X size={18} /></button>
-        </header>
-
-        <div className="relative min-h-0 flex-1 overflow-auto bg-border p-3 sm:p-5">
-          {loading && <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-border/90 text-sm text-fg-muted"><Loader2 size={28} className="animate-spin text-primary-fg" />Generando vista previa…</div>}
-          {error ? <p role="alert" className="mx-auto max-w-md rounded-lg border border-danger-border bg-danger-subtle p-4 text-sm text-danger">{error}</p> : <div ref={pagesRef} className="mx-auto flex min-h-full w-full flex-col items-center gap-4" />}
-        </div>
-
-        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-white px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
-          <Button variant="secondary" size="sm" onClick={onClose}>
+    <Modal
+      isOpen={true}
+      onClose={exporting ? undefined : onClose}
+      closeOnBackdrop={!exporting}
+      closeOnEscape={!exporting}
+      showCloseButton={!exporting}
+      title="Vista previa del documento"
+      description={`Informe de gestión de reclamos${pageCount ? ` · ${pageCount} página${pageCount === 1 ? "" : "s"}` : ""}`}
+      icon={<FileText size={20} />}
+      maxWidth="4xl"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={exporting}>
             Cancelar
           </Button>
           <Button
             variant="primary"
-            size="sm"
             onClick={onDownload}
             disabled={loading || Boolean(error) || exporting}
             loading={exporting}
+            loadingText="Descargando..."
             leftIcon={<Download size={15} />}
           >
             Descargar PDF
           </Button>
-        </footer>
+        </>
+      }
+    >
+      <div className="relative min-h-[280px] max-h-[62dvh] overflow-auto rounded-control border border-border bg-surface-sunken p-3 sm:p-5">
+        {loading && (
+          <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 text-body-sm text-fg-muted">
+            <Loader2 size={28} className="animate-spin text-primary-fg" />
+            <span>Generando vista previa…</span>
+          </div>
+        )}
+        {error ? (
+          <Alert tone="danger">{error}</Alert>
+        ) : (
+          <div ref={pagesRef} className="mx-auto flex w-full flex-col items-center gap-4" />
+        )}
       </div>
-    </div>
+    </Modal>
   );
 }

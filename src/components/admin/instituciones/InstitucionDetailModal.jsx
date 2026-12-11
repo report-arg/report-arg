@@ -612,14 +612,13 @@ export default function InstitucionDetailModal({
         </div>
 
         {/* Botones de acción */}
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border">
+        <div className="pt-4 mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-border">
           <div>
             {isVerificada && onCambiarEstado && (
               <Button
                 onClick={() => onCambiarEstado(institucion)}
                 variant={isActiva ? "danger-soft" : "success"}
-                size="sm"
-                leftIcon={isActiva ? <ShieldOff size={13} /> : <ShieldCheck size={13} />}
+                leftIcon={isActiva ? <ShieldOff size={15} /> : <ShieldCheck size={15} />}
                 disabled={procesando}
               >
                 {isActiva ? "Suspender institución" : "Rehabilitar institución"}
@@ -627,8 +626,8 @@ export default function InstitucionDetailModal({
             )}
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
-            <Button onClick={onClose} variant="outline" size="sm">
+          <div className="flex flex-wrap items-center gap-2.5 ml-auto">
+            <Button onClick={onClose} variant="ghost">
               Cerrar
             </Button>
 
@@ -636,8 +635,7 @@ export default function InstitucionDetailModal({
               <Button
                 onClick={() => onAprobar(institucion)}
                 variant="success"
-                size="sm"
-                leftIcon={<CheckCircle size={13} />}
+                leftIcon={<CheckCircle size={15} />}
                 disabled={procesando}
               >
                 Verificar
@@ -648,8 +646,7 @@ export default function InstitucionDetailModal({
               <Button
                 onClick={() => onRechazar(institucion)}
                 variant="danger-soft"
-                size="sm"
-                leftIcon={<XCircle size={13} />}
+                leftIcon={<XCircle size={15} />}
                 disabled={procesando}
               >
                 Rechazar

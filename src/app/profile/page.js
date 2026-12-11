@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Camera, User, Mail, MapPin, Lock, LogOut, Save, Eye, EyeOff, ArrowLeft, Building2, Phone } from "lucide-react";
+import { toast } from "sonner";
 import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
 import { Alert, Avatar, Button, Card, ConfirmModal, FormCardSkeleton, Input, Modal } from "@/components/ui";
@@ -205,9 +206,10 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
       const res = await apiClient.post("/auth/me/cambiar-password", { passwordActual: pwd.actual, passwordNueva: pwd.nueva });
       const data = res.data;
       if (data.ok) {
-        setPwdMsg({ type: "ok", text: "Contraseña actualizada correctamente" });
+        toast.success("Contraseña actualizada correctamente.");
         setPwd({ actual: "", nueva: "", confirmar: "" });
-        setTimeout(() => { setPwdModal(false); setPwdMsg({ type: "", text: "" }); }, 1500);
+        setPwdMsg({ type: "", text: "" });
+        setPwdModal(false);
       } else {
         setPwdMsg({ type: "error", text: data.mensaje });
       }
@@ -370,7 +372,7 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
             />
           ))}
           {mensaje(pwdMsg)}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-4 border-t border-border">
             <Button variant="ghost" onClick={() => setPwdModal(false)} disabled={pwdSaving}>Cancelar</Button>
             <Button type="submit" loading={pwdSaving} loadingText="Guardando...">Actualizar</Button>
           </div>

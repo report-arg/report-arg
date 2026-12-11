@@ -2,18 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  CheckCircle2,
-  AlertTriangle,
-  Loader2,
-  UserPlus,
-  Shield,
-  MapPin,
-} from "lucide-react";
+import { UserPlus } from "lucide-react";
+import { toast } from "sonner";
 import apiClient from "@/services/apiClient";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import { Alert, Button, Input, Select } from "@/components/ui";
 import UsuarioPhotoUpload from "./UsuarioPhotoUpload";
 
 const OPCIONES_ROL = [
@@ -164,6 +156,7 @@ export default function UsuarioForm() {
       const res = await apiClient.post(`/admin/usuarios`, payload);
 
       if (res.data?.ok) {
+        toast.success("Usuario creado correctamente.");
         router.push("/admin/users");
       } else {
         setApiError(res.data?.mensaje || "No se pudo registrar el usuario.");
@@ -187,28 +180,12 @@ export default function UsuarioForm() {
   ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Alertas informativas y de error */}
-      {apiError && (
-        <div className="p-4 rounded-2xl bg-danger-subtle border border-danger-border text-danger text-xs flex items-center gap-2.5">
-          <AlertTriangle size={16} className="shrink-0 text-danger" />
-          <span>{apiError}</span>
-        </div>
-      )}
+    <div className="space-y-6">
+      {apiError && <Alert tone="danger">{apiError}</Alert>}
+      {infoMessage && <Alert tone="success">{infoMessage}</Alert>}
 
-      {infoMessage && (
-        <div className="p-4 rounded-2xl bg-success-subtle border border-success-border text-success text-xs flex items-center gap-2.5">
-          <CheckCircle2 size={16} className="shrink-0 text-success" />
-          <span>{infoMessage}</span>
-        </div>
-      )}
-
-      {/* Formulario */}
-      <form
-        onSubmit={handleSubmit}
-        className="p-6 sm:p-8 rounded-2xl bg-surface border border-border shadow-xs space-y-6"
-      >
-        {/* Cabecera visual del formulario con avatar */}
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Cabecera visual con foto de perfil */}
         <div className="flex flex-col sm:flex-row items-center gap-5 pb-6 border-b border-border">
           <UsuarioPhotoUpload
             preview={preview}
@@ -217,115 +194,93 @@ export default function UsuarioForm() {
           />
 
           <div className="text-center sm:text-left min-w-0">
-            <h2 className="text-base font-bold text-fg m-0">
-              Alta de Nuevo Usuario
-            </h2>
-            <p className="text-xs text-fg-secondary m-0 mt-0.5">
-              Completá los datos para registrar un nuevo ciudadano o administrador y vincular su localidad de origen.
+            <h2 className="text-heading-sm text-fg m-0">Foto de perfil</h2>
+            <p className="text-caption text-fg-muted m-0 mt-0.5">
+              Opcional. Podés subir una imagen de perfil para identificar la cuenta.
             </p>
           </div>
         </div>
 
         {/* Campos principales */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Nombre Completo */}
-          <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
-              Nombre Completo <span className="text-danger">*</span>
-            </label>
-            <Input
-              type="text"
-              name="nombre"
-              value={form.nombre}
-              onChange={(e) => handleInputChange("nombre", e.target.value)}
-              placeholder="Ej: Laura Gómez"
-              error={errors.nombre}
-              className="text-xs"
-            />
-          </div>
+          <Input
+            label="Nombre completo"
+            required
+            type="text"
+            name="nombre"
+            value={form.nombre}
+            onChange={(e) => handleInputChange("nombre", e.target.value)}
+            placeholder="Ej: Laura Gómez"
+            error={errors.nombre}
+            containerClassName="sm:col-span-2"
+          />
 
-          {/* Email */}
-          <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
-              Correo Electrónico <span className="text-danger">*</span>
-            </label>
-            <Input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={(e) => handleInputChange("email", e.target.value)}
-              placeholder="usuario@ejemplo.com"
-              error={errors.email}
-              className="text-xs"
-            />
-          </div>
+          <Input
+            label="Correo electrónico"
+            required
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={(e) => handleInputChange("email", e.target.value)}
+            placeholder="usuario@ejemplo.com"
+            error={errors.email}
+            containerClassName="sm:col-span-2"
+          />
 
-          {/* Contraseña Inicial */}
-          <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
-              Contraseña Inicial <span className="text-danger">*</span>
-            </label>
-            <Input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={(e) => handleInputChange("password", e.target.value)}
-              placeholder="Mínimo 8 caracteres"
-              error={errors.password}
-              className="text-xs"
-            />
-          </div>
+          <Input
+            label="Contraseña inicial"
+            required
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={(e) => handleInputChange("password", e.target.value)}
+            placeholder="Mínimo 8 caracteres"
+            error={errors.password}
+            containerClassName="sm:col-span-2"
+          />
 
-          {/* Rol del Usuario */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
-              Rol de Acceso <span className="text-danger">*</span>
-            </label>
             <Select
+              label="Rol de acceso"
+              required
               value={form.rol}
               onChange={(val) => handleInputChange("rol", val)}
               options={OPCIONES_ROL}
             />
-            <p className="text-xs text-fg-muted m-0 leading-relaxed pt-1">
+            <p className="text-caption text-fg-muted m-0 leading-relaxed pt-0.5">
               El alta de cuentas institucionales se canaliza mediante el padrón formal para asegurar su asignación territorial y datos fiscales.
             </p>
           </div>
 
-          {/* Ciudad / Localidad de Origen */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
-              Localidad de Residencia
-            </label>
             <Select
+              label="Localidad de residencia"
               value={form.id_ciudad}
               onChange={(val) => handleInputChange("id_ciudad", val)}
               options={opcionesCiudades}
               disabled={loadingCiudades}
               placeholder={loadingCiudades ? "Cargando localidades..." : "Seleccionar localidad"}
             />
-            <p className="text-xs text-fg-muted m-0 leading-relaxed pt-1">
+            <p className="text-caption text-fg-muted m-0 leading-relaxed pt-0.5">
               Vincula la comunidad local del usuario para su experiencia ciudadana.
             </p>
           </div>
 
-          {/* Estado Inicial */}
-          <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-fg-muted">
-              Estado Inicial de la Cuenta <span className="text-danger">*</span>
-            </label>
-            <Select
-              value={form.estado}
-              onChange={(val) => handleInputChange("estado", val)}
-              options={OPCIONES_ESTADO}
-            />
-          </div>
+          <Select
+            label="Estado inicial de la cuenta"
+            required
+            value={form.estado}
+            onChange={(val) => handleInputChange("estado", val)}
+            options={OPCIONES_ESTADO}
+            containerClassName="sm:col-span-2"
+          />
         </div>
 
         {/* Acciones de Guardar / Cancelar */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-4 border-t border-border">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             onClick={() => router.push("/admin/users")}
             disabled={loading || uploadingFoto}
           >
@@ -335,16 +290,12 @@ export default function UsuarioForm() {
           <Button
             type="submit"
             variant="primary"
-            disabled={loading || uploadingFoto}
-            leftIcon={
-              loading ? (
-                <Loader2 size={15} className="animate-spin" />
-              ) : (
-                <UserPlus size={15} />
-              )
-            }
+            disabled={uploadingFoto}
+            loading={loading}
+            loadingText="Creando usuario..."
+            leftIcon={<UserPlus size={15} />}
           >
-            {loading ? "Creando usuario..." : "Crear usuario"}
+            Crear usuario
           </Button>
         </div>
       </form>

@@ -89,9 +89,36 @@ export default function InstitucionApproveModal({
     <Modal
       isOpen={isOpen}
       onClose={() => !loading && onClose?.()}
+      closeOnBackdrop={!loading}
+      closeOnEscape={!loading}
+      showCloseButton={!loading}
       title="Verificar institución"
       icon={<CheckCircle size={20} />}
+      tone="success"
       maxWidth="lg"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onClose}
+            disabled={loading}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            variant="success"
+            loading={loading}
+            loadingText="Verificando..."
+            disabled={sinOperaciones}
+            onClick={handleConfirm}
+            leftIcon={<CheckCircle size={15} />}
+          >
+            Verificar institución
+          </Button>
+        </>
+      }
     >
       <div className="space-y-5">
         {/* 1. Institución objetivo bien diferenciada + Ver detalle */}
@@ -278,30 +305,6 @@ export default function InstitucionApproveModal({
           )
         )}
 
-        {/* Acciones */}
-        <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onClose}
-            disabled={loading}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            variant="success"
-            size="sm"
-            loading={loading}
-            loadingText="Verificando..."
-            disabled={sinOperaciones}
-            onClick={handleConfirm}
-            leftIcon={<CheckCircle size={14} />}
-          >
-            Verificar institución
-          </Button>
-        </div>
       </div>
     </Modal>
   );
