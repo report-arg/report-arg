@@ -50,8 +50,8 @@ export async function middleware(request) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Verificación de rol para rutas de administración
-  if (pathname.startsWith("/admin") && token.role !== "admin") {
+  // Verificación de rol para rutas de administración y la presentación interna
+  if ((pathname.startsWith("/admin") || pathname === "/presentacion") && token.role !== "admin") {
     return NextResponse.redirect(new URL("/ciudadano", request.url));
   }
 
@@ -71,6 +71,7 @@ export async function middleware(request) {
 export const config = {
   matcher: [
     "/admin/:path*",
+    "/presentacion",
     "/institucion/:path*",
     "/ciudadano/:path*",
     "/profile",
