@@ -3,6 +3,7 @@
 import { PowerOff, Power, Trash2 } from "lucide-react";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import CategoriaAsignacionModal from "./CategoriaAsignacionModal";
+import CategoriaDetailModal from "./CategoriaDetailModal";
 
 export default function CategoriaModals({
   modalBaja,
@@ -16,11 +17,20 @@ export default function CategoriaModals({
   onConfirmEliminar,
   modalAsignacion,
   onCloseAsignacion,
+  modalDetalle,
+  onCloseDetalle,
   ciudades = [],
   procesando = false,
 }) {
   return (
     <>
+      {/* Modal Detalle */}
+      <CategoriaDetailModal
+        isOpen={Boolean(modalDetalle)}
+        onClose={onCloseDetalle}
+        categoria={modalDetalle}
+        ciudades={ciudades}
+      />
       {/* Modal Asignación Territorial por Localidad */}
       <CategoriaAsignacionModal
         isOpen={Boolean(modalAsignacion)}

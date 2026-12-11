@@ -9,6 +9,7 @@ import {
   PowerOff,
   Power,
   Trash2,
+  Eye,
   Loader2,
   MapPin,
 } from "lucide-react";
@@ -58,6 +59,7 @@ export default function CategoriaPanel() {
   const [modalAsignacion, setModalAsignacion] = useState(null);
   const [ciudades, setCiudades] = useState([]);
   const [procesando, setProcesando] = useState(false);
+  const [modalDetalle, setModalDetalle] = useState(null);
 
   // Salvaguardas de ciclo de vida y condiciones de carrera
   const isMountedRef = useRef(true);
@@ -69,7 +71,7 @@ export default function CategoriaPanel() {
       if (isMountedRef.current && res.data?.ok && Array.isArray(res.data.data)) {
         setCiudades(res.data.data);
       }
-    }).catch(() => {});
+    }).catch(() => { });
     return () => {
       isMountedRef.current = false;
     };
@@ -99,7 +101,7 @@ export default function CategoriaPanel() {
         if (!isMountedRef.current || currentReqId !== reqIdRef.current) return;
         setError(
           err.response?.data?.mensaje ||
-            "No se pudo conectar con el servidor para consultar categorías."
+          "No se pudo conectar con el servidor para consultar categorías."
         );
       } finally {
         if (isMountedRef.current && currentReqId === reqIdRef.current) {
@@ -255,131 +257,130 @@ export default function CategoriaPanel() {
         {!error && categorias.length > 0 && (
           <FetchingContainer isFetching={loading}>
             <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
-                  <th className="py-3 px-4">Categoría</th>
-                  <th className="py-3 px-4">Descripción</th>
-                  <th className="py-3 px-4">Ámbito</th>
-                  <th className="py-3 px-4 text-center">Orden</th>
-                  <th className="py-3 px-4">Estado</th>
-                  <th className="py-3 px-4 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {categorias.map((cat) => {
-                  const CategoryIcon = getCategoryIcon(cat.codigo || cat.nombre, cat.nombre);
-                  const esActiva = cat.estado === "activo";
-                  const tipoInfo = TIPO_CONFIG[cat.tipo] || {
-                    label: cat.tipo,
-                    badgeCls: "bg-surface-sunken text-fg-secondary border-border",
-                  };
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-surface-sunken border-b border-border text-fg-muted font-bold uppercase tracking-wider text-xs">
+                    <th className="py-3 px-4">Categoría</th>
+                    <th className="py-3 px-4">COD</th>
+                    <th className="py-3 px-4">Ámbito</th>
+                    <th className="py-3 px-4 text-center">Orden</th>
+                    <th className="py-3 px-4">Estado</th>
+                    <th className="py-3 px-4 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {categorias.map((cat) => {
+                    const CategoryIcon = getCategoryIcon(cat.codigo || cat.nombre, cat.nombre);
+                    const esActiva = cat.estado === "activo";
+                    const tipoInfo = TIPO_CONFIG[cat.tipo] || {
+                      label: cat.tipo,
+                      badgeCls: "bg-surface-sunken text-fg-secondary border-border",
+                    };
 
-                  return (
-                    <tr key={cat.id} className="hover:bg-surface-sunken/50 transition-colors">
-                      {/* Código e Icono y Nombre */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary-fg flex items-center justify-center shrink-0">
-                            <CategoryIcon size={18} />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-fg m-0">
-                                {cat.nombre}
-                              </span>
-                              <span className="px-1.5 py-0.2 rounded text-xs font-mono font-semibold bg-surface-sunken text-fg-muted border border-border">
-                                {cat.codigo || `CAT-${cat.id}`}
-                              </span>
+                    return (
+                      <tr key={cat.id} className="hover:bg-surface-sunken/50 transition-colors">
+                        {/* Icono y Nombre */}
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary-fg flex items-center justify-center shrink-0">
+                              <CategoryIcon size={18} />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-fg m-0">
+                                  {cat.nombre}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      {/* Descripción */}
-                      <td className="py-3.5 px-4 text-fg-secondary max-w-xs truncate">
-                        {cat.descripcion || <span className="text-fg-muted italic">Sin descripción</span>}
-                      </td>
+                        {/* Codigo */}
+                        <td className="py-3.5 px-4">
+                          <span className="px-1.5 py-0.2 rounded text-xs font-mono font-semibold bg-surface-sunken text-fg-muted border border-border">
+                            {cat.codigo || `CAT-${cat.id}`}
+                          </span>
+                        </td>
 
-                      {/* Ámbito / Tipo */}
-                      <td className="py-3.5 px-4">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${tipoInfo.badgeCls}`}>
-                          {tipoInfo.label}
-                        </span>
-                      </td>
+                        {/* Ámbito / Tipo */}
+                        <td className="py-3.5 px-4">
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${tipoInfo.badgeCls}`}>
+                            {tipoInfo.label}
+                          </span>
+                        </td>
 
-                      {/* Orden */}
-                      <td className="py-3.5 px-4 text-center font-mono font-bold text-fg-secondary">
-                        {cat.orden ?? 0}
-                      </td>
+                        {/* Orden */}
+                        <td className="py-3.5 px-4 text-center font-mono font-bold text-fg-secondary">
+                          {cat.orden ?? 0}
+                        </td>
 
-                      {/* Estado */}
-                      <td className="py-3.5 px-4">
-                        <StatusBadge
-                          status={esActiva ? "Activo" : "Inactivo"}
-                          label={esActiva ? "Activa" : "Inactiva"}
-                        />
-                      </td>
-
-                      {/* Acciones */}
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            onClick={() => setModalAsignacion(cat)}
-                            variant="outline"
-                            size="sm"
-                            leftIcon={<MapPin size={13} />}
-                            title="Ver asignación local por localidad"
-                          >
-                            Asignación
-                          </Button>
-
-                          <Button
-                            onClick={() => router.push(`/admin/categories/editar/${cat.id}`)}
-                            variant="outline"
-                            size="sm"
-                            leftIcon={<Pencil size={13} />}
-                            title="Editar categoría"
-                          >
-                            Editar
-                          </Button>
-
-                          {esActiva ? (
-                            <Button
-                              onClick={() => setModalBaja(cat)}
-                              variant="danger-soft"
-                              size="sm"
-                              leftIcon={<PowerOff size={13} />}
-                              title="Desactivar (Baja lógica)"
-                            >
-                              Desactivar
-                            </Button>
-                          ) : (
-                            <Button
-                              onClick={() => setModalReactivar(cat)}
-                              variant="success"
-                              size="sm"
-                              leftIcon={<Power size={13} />}
-                              title="Reactivar categoría"
-                            >
-                              Activar
-                            </Button>
-                          )}
-
-                          <Button
-                            onClick={() => setModalEliminar(cat)}
-                            variant="outline"
-                            size="sm"
-                            leftIcon={<Trash2 size={13} className="text-danger" />}
-                            title="Eliminar categoría física (si no tiene reclamos asociados)"
+                        {/* Estado */}
+                        <td className="py-3.5 px-4">
+                          <StatusBadge
+                            status={esActiva ? "Activo" : "Inactivo"}
+                            label={esActiva ? "Activa" : "Inactiva"}
                           />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </td>
+
+                        {/* Acciones */}
+                        <td className="py-3.5 px-4 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <Button
+                              onClick={() => setModalDetalle(cat)}
+                              variant="outline"
+                              size="sm"
+                              leftIcon={<Eye size={12} />}
+                            >
+                              Detalle
+                            </Button>
+
+                            <Button
+                              onClick={() => router.push(`/admin/categories/editar/${cat.id}`)}
+                              variant="outline"
+                              size="sm"
+                              leftIcon={<Pencil size={13} />}
+                              aria-label="Editar"
+                              title="Editar categoría"
+                            >
+                            </Button>
+
+                            {esActiva ? (
+                              <Button
+                                onClick={() => setModalBaja(cat)}
+                                variant="danger-soft"
+                                size="sm"
+                                leftIcon={<PowerOff size={13} />}
+                                aria-label="Desactivar"
+                                title="Desactivar (Baja lógica)"
+                              >
+                              </Button>
+                            ) : (
+                              <Button
+                                onClick={() => setModalReactivar(cat)}
+                                variant="success"
+                                size="sm"
+                                leftIcon={<Power size={13} />}
+                                aria-label="Activar"
+                                title="Reactivar categoría"
+                              >
+                              </Button>
+                            )}
+
+                            <Button
+                              onClick={() => setModalEliminar(cat)}
+                              variant="outline"
+                              size="sm"
+                              leftIcon={<Trash2 size={13} className="text-danger" />}
+                              aria-label="Eliminar"
+                              title="Eliminar categoría física (si no tiene reclamos asociados)"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </FetchingContainer>
         )}
@@ -398,6 +399,8 @@ export default function CategoriaPanel() {
         onConfirmEliminar={handleConfirmEliminar}
         modalAsignacion={modalAsignacion}
         onCloseAsignacion={() => setModalAsignacion(null)}
+        modalDetalle={modalDetalle}
+        onCloseDetalle={() => setModalDetalle(null)}
         ciudades={ciudades}
         procesando={procesando}
       />
