@@ -66,7 +66,14 @@ export default function DashboardStats() {
       if (uRes.data?.ok && uRes.data.data) setStatsUsuarios(uRes.data.data);
       if (rRes.data?.ok && rRes.data.data) setStatsReclamos(rRes.data.data);
       if (iRes.data?.ok && iRes.data.data) setStatsInstituciones(iRes.data.data);
-      if (cRes.data?.ok && cRes.data.data) setStatsCiudades(cRes.data.data);
+      if (cRes.data?.ok && cRes.data.data) {
+        const c = cRes.data.data;
+        setStatsCiudades({
+          ...c,
+          sinPrincipal: c.activas_sin_principal ?? c.sinPrincipal ?? 0,
+          solicitudesPendientes: c.solicitudes_pendientes ?? c.solicitudesPendientes ?? 0,
+        });
+      }
       if (ultRes.data?.ok) setUltimos(ultRes.data.data || []);
       if (catRes.data?.ok) setPorCategoria(catRes.data.data || []);
       if (actRes.data?.ok) setActividad(actRes.data.data || []);
@@ -89,13 +96,13 @@ export default function DashboardStats() {
 
   // Indicadores de atención administrativa
   const hayPendientesInstituciones = Number(statsInstituciones?.pendientes || 0) > 0;
-  const hayPendientesReclamos = Number(statsReclamos?.pendientes || 0) > 0;
+  const hayPendientesCiudades = Number(statsCiudades?.solicitudesPendientes || 0) > 0;
   const hayCiudadesSinPrincipal = Number(statsCiudades?.sinPrincipal || 0) > 0;
   const hayReclamosSinAsignar = Number(statsReclamos?.sinAsignar || 0) > 0;
 
   const requiereAtencion =
     hayPendientesInstituciones ||
-    hayPendientesReclamos ||
+    hayPendientesCiudades ||
     hayCiudadesSinPrincipal ||
     hayReclamosSinAsignar;
 
@@ -126,10 +133,7 @@ export default function DashboardStats() {
   return (
     <div className="space-y-6">
       {/* Botón de recarga sutil en encabezado del dashboard */}
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-fg-muted m-0">
-          Supervisión centralizada del estado territorial, solicitudes y salud operativa.
-        </p>
+      <div className="flex items-center justify-end">
         <Button
           onClick={() => cargarDatos(true)}
           disabled={refreshing}
@@ -158,14 +162,13 @@ export default function DashboardStats() {
       <DashboardAttentionBanner
         requiereAtencion={requiereAtencion}
         hayPendientesInstituciones={hayPendientesInstituciones}
-        hayPendientesReclamos={hayPendientesReclamos}
+        hayPendientesCiudades={hayPendientesCiudades}
         hayCiudadesSinPrincipal={hayCiudadesSinPrincipal}
         hayReclamosSinAsignar={hayReclamosSinAsignar}
         pendientesInstituciones={Number(statsInstituciones.pendientes || 0)}
-        pendientesReclamos={Number(statsReclamos.pendientes || 0)}
+        pendientesCiudades={Number(statsCiudades.solicitudesPendientes || 0)}
         ciudadesSinPrincipal={Number(statsCiudades.sinPrincipal || 0)}
         reclamosSinAsignar={Number(statsReclamos.sinAsignar || 0)}
-        demoraDias={Number(statsReclamos.pendienteMasAntiguoDias || 0)}
       />
 
       {/* 2. PRIMERA FILA: Indicadores Clave de Plataforma (KPIs) */}

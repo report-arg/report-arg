@@ -1,19 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ArrowRight, ShieldAlert, MapPin, Building2, Clock } from "lucide-react";
+import { AlertTriangle, ArrowRight, ShieldAlert, MapPin, Building2 } from "lucide-react";
 
 export default function DashboardAttentionBanner({
   requiereAtencion = false,
   hayPendientesInstituciones = false,
-  hayPendientesReclamos = false,
+  hayPendientesCiudades = false,
   hayCiudadesSinPrincipal = false,
   hayReclamosSinAsignar = false,
   pendientesInstituciones = 0,
-  pendientesReclamos = 0,
+  pendientesCiudades = 0,
   ciudadesSinPrincipal = 0,
   reclamosSinAsignar = 0,
-  demoraDias = 0,
 }) {
   const listaAlertas = [];
 
@@ -47,79 +46,52 @@ export default function DashboardAttentionBanner({
     });
   }
 
-  if (hayPendientesReclamos) {
+  if (hayPendientesCiudades) {
     listaAlertas.push({
-      texto: `${pendientesReclamos} reclamo(s) en espera de revisión inicial${demoraDias > 0 ? ` (antigüedad máxima: ${demoraDias} día${demoraDias > 1 ? "s" : ""})` : ""}`,
-      href: "/admin/reclamos?estado=Pendiente",
-      accion: `Ver reclamos pendientes (${pendientesReclamos})`,
-      urgente: false,
-      icono: Clock,
+      texto: `${pendientesCiudades} solicitud(es) de activación de ciudad pendientes`,
+      href: "/admin/solicitudes",
+      accion: `Revisar ciudades (${pendientesCiudades})`,
+      urgente: true,
+      icono: MapPin,
     });
   }
 
+  if (!requiereAtencion) return null;
+
   return (
-    <div
-      className={`p-5 rounded-2xl border transition-all ${
-        requiereAtencion
-          ? "bg-amber-500/5 border-warning-border"
-          : "bg-surface border-border"
-      }`}
-    >
+    <div className="p-5 rounded-2xl border transition-all bg-amber-500/5 border-warning-border">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div
-            className={`p-2.5 rounded-xl shrink-0 mt-0.5 ${
-              requiereAtencion
-                ? "bg-amber-500 text-white"
-                : "bg-success-solid/10 text-success"
-            }`}
-          >
-            {requiereAtencion ? <AlertTriangle size={20} /> : <CheckCircle2 size={20} />}
+          <div className="p-2.5 rounded-xl shrink-0 mt-0.5 bg-amber-500 text-white">
+            <AlertTriangle size={20} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-fg m-0">
-                {requiereAtencion ? "Requiere Atención Administrativa" : "Estado Operativo Normal"}
-              </h3>
-              <span
-                className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
-                  requiereAtencion
-                    ? "bg-amber-500/20 text-warning"
-                    : "bg-success-solid/20 text-success"
-                }`}
-              >
-                {requiereAtencion ? "Pendientes detectados" : "Al día"}
+              <h3 className="text-sm font-bold text-fg m-0">Requiere Atención Administrativa</h3>
+              <span className="px-2 py-0.5 rounded text-xs font-bold uppercase bg-amber-500/20 text-warning">
+                Pendientes detectados
               </span>
             </div>
             <p className="text-xs text-fg-secondary mt-1 m-0 leading-relaxed max-w-2xl">
-              {requiereAtencion
-                ? `Se detectaron tareas administrativas pendientes de supervisión: ${listaAlertas
-                    .map((a) => a.texto)
-                    .join(" · ")}.`
-                : "No hay solicitudes institucionales pendientes, todas las ciudades cuentan con institución principal válida y los reclamos se encuentran asignados correctamente."}
+              {`Se detectaron tareas administrativas pendientes de supervisión: ${listaAlertas
+                .map((a) => a.texto)
+                .join(" · ")}.`}
             </p>
           </div>
         </div>
 
-        {/* Acciones directas si requiere atención */}
-        {requiereAtencion && (
-          <div className="flex flex-wrap items-center gap-2 lg:self-center shrink-0">
-            {listaAlertas.map((alerta) => (
-              <Link
-                key={alerta.href}
-                href={alerta.href}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all no-underline shadow-2xs ${
-                  alerta.urgente
-                    ? "bg-amber-600 hover:bg-amber-700 text-white"
-                    : "bg-surface hover:bg-surface-sunken text-fg border border-border"
-                }`}
-              >
-                <span>{alerta.accion}</span>
-                <ArrowRight size={13} />
-              </Link>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2 lg:self-center shrink-0">
+          {listaAlertas.map((alerta) => (
+            <Link
+              key={alerta.accion}
+              href={alerta.href}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all no-underline shadow-2xs bg-amber-600 hover:bg-amber-700 text-white"
+            >
+              <span>{alerta.accion}</span>
+              <ArrowRight size={13} />
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
