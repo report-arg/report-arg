@@ -3,6 +3,12 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import FacebookProvider from "next-auth/providers/facebook";
 import { getFriendlyAuthErrorMessage } from "@/utils/authErrorMessages";
+import {
+  leerIntencionSocial,
+  guardarSocialPendiente,
+  leerSocialPendiente,
+  borrarSocialPendiente,
+} from "@/utils/socialPendiente";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 const ACCESS_TOKEN_REFRESH_BUFFER_MS = 60 * 1000;
@@ -57,6 +63,50 @@ async function refreshAccessToken(token) {
       accessToken: null,
       error: "RefreshAccessTokenError",
     };
+  }
+}
+
+function aUsuarioSesion(data) {
+  return {
+    id: String(data.user.id),
+    email: data.user.email,
+    role: data.user.role,
+    name: data.user.nombre || data.user.email,
+    foto: data.user.foto || null,
+    institucionVerificada: data.user.institucion_verificada ?? null,
+    institucionStatus: data.user.institucion_status ?? null,
+    ciudadActiva: data.user.ciudad_activa ?? null,
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+  };
+}
+
+async function pedirSesionSocial({ provider, idToken, accessToken, email }) {
+  const response = await fetch(`${API_URL}/api/auth/social-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      provider,
+      email,
+      providerToken: idToken || accessToken,
+      idToken,
+      accessToken,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  return { response, data };
+}
+
+async function revocarRefreshToken(refreshToken) {
+  if (!refreshToken) return;
+  try {
+    await fetch(`${API_URL}/api/auth/logout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: refreshToken }),
+    });
+  } catch (err) {
+    console.error("[AUTH] Error al revocar refreshToken en backend:", err?.message || err);
   }
 }
 
@@ -120,18 +170,21 @@ const authOptions = {
           throw new Error('No se pudo completar el inicio de sesión. Intentá nuevamente.');
         }
 
-        return {
-          id: String(data.user.id),
-          email: data.user.email,
-          role: data.user.role,
-          name: data.user.nombre || data.user.email,
-          foto: data.user.foto || null,
-          institucionVerificada: data.user.institucion_verificada ?? null,
-          institucionStatus: data.user.institucion_status ?? null,
-          ciudadActiva: data.user.ciudad_activa ?? null,
-          accessToken: data.accessToken,
-          refreshToken: data.refreshToken,
-        };
+        return aUsuarioSesion(data);
+      }
+    }),
+    // Abre la sesión apenas termina un registro con Google/Facebook
+    CredentialsProvider({
+      id: "social-pendiente",
+      name: "Registro social",
+      credentials: {},
+      async authorize() {
+        const pendiente = await leerSocialPendiente();
+        if (!pendiente) return null;
+        const { response, data } = await pedirSesionSocial(pendiente);
+        if (!response.ok || !data?.accessToken) return null;
+        await borrarSocialPendiente();
+        return aUsuarioSesion(data);
       }
     }),
     GoogleProvider({
@@ -143,52 +196,68 @@ const authOptions = {
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET || "mock-facebook-secret",
       authorization: {
         params: {
-          scope: "public_profile",
+          scope: "public_profile,email",
         },
       },
     })
   ],
   callbacks: {
-    async signIn({ user, account }) {
-      if (!account || account.provider === 'credentials') {
+    async signIn({ user, account, profile }) {
+      if (!account || account.type === 'credentials') {
         return true;
       }
 
-      const resolvedEmail = user.email || `${account.provider}-${account.providerAccountId}@reportarg.social`;
-      const providerToken = account.id_token || account.access_token;
+      const registro = await leerIntencionSocial();
+      await borrarSocialPendiente();
 
-      if (!providerToken) {
+      if (!(account.id_token || account.access_token)) {
         throw new Error('No se recibió un token válido del proveedor de identidad');
       }
+      // Para registrarse hace falta un correo real
+      if (registro && !user.email) {
+        return `/register/${registro}?error=SinCorreo`;
+      }
 
-      const response = await fetch(`${API_URL}/api/auth/social-login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: resolvedEmail,
-          name: user.name,
-          provider: account.provider,
-          providerToken,
-          idToken: account.id_token || null,
-          accessToken: account.access_token || null,
-        }),
-      });
+      const identidad = {
+        provider: account.provider,
+        idToken: account.id_token || null,
+        accessToken: account.id_token ? null : account.access_token,
+        email: user.email || null,
+      };
+      const { response, data } = await pedirSesionSocial(identidad);
 
-      const data = await response.json();
+      const [primerNombre = '', ...resto] = String(user.name || '').trim().split(/\s+/);
+      const nombre = profile?.given_name || primerNombre;
+      const apellido = profile?.family_name || resto.join(' ');
+
+      // Iniciar sesión no crea cuentas: si no existe, se completa desde el registro
+      if (data.codigo === 'CUENTA_NO_REGISTRADA') {
+        if (!registro) return '/login?error=CuentaNoRegistrada';
+        await guardarSocialPendiente({ ...identidad, nombre, apellido });
+        return `/register/${registro}?social=1`;
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'No se pudo iniciar sesión con el proveedor externo');
       }
 
-      user.id = String(data.user.id);
-      user.email = data.user.email || resolvedEmail;
-      user.role = data.user.role;
-      user.foto = data.user.foto || null;
-      user.institucionVerificada = data.user.institucion_verificada ?? null;
-      user.institucionStatus = data.user.institucion_status ?? null;
-      user.accessToken = data.accessToken;
-      user.refreshToken = data.refreshToken;
+      // Cuentas sociales anteriores sin ciudad: la completan antes de entrar
+      if (data.requiere_residencia) {
+        await guardarSocialPendiente({
+          ...identidad,
+          email: data.user.email,
+          nombre: data.user.nombre,
+          apellido: data.user.apellido,
+        });
+        return '/register/citizen?social=1';
+      }
 
+      if (registro) {
+        await revocarRefreshToken(data.refreshToken);
+        return '/login?error=CuentaYaRegistrada';
+      }
+
+      Object.assign(user, aUsuarioSesion(data));
       return true;
     },
     async jwt({ token, user, trigger, session }) {
@@ -267,16 +336,7 @@ const authOptions = {
   },
   events: {
     async signOut({ token }) {
-      if (!token?.refreshToken) return;
-      try {
-        await fetch(`${API_URL}/api/auth/logout`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token: token.refreshToken }),
-        });
-      } catch (err) {
-        console.error("[AUTH] Error al revocar refreshToken en backend:", err?.message || err);
-      }
+      await revocarRefreshToken(token?.refreshToken);
     },
   },
   pages: {

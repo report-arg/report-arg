@@ -20,13 +20,15 @@ import AuthLocationFields from '@/components/auth/AuthLocationFields';
 import AuthTermsField from '@/components/auth/AuthTermsField';
 import AuthErrorAlert from '@/components/auth/AuthErrorAlert';
 import TermsModal from '@/components/auth/TermsModal';
+import SocialButtons from '@/components/auth/SocialButtons';
 import StepIndicator from '@/components/ui/StepIndicator';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import { useLocalidades } from '@/hooks/useLocalidades';
 import { FEATURE_FLAGS, INSTITUTION_TYPES } from '@/utils/constants';
-import { institutionRegisterSchema } from '@/utils/schemas';
+import { institutionRegisterSchema, institutionSocialSchema } from '@/utils/schemas';
+import { useRegistroSocial } from '@/hooks/useRegistroSocial';
 import { authService } from '@/services/authService';
 import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
@@ -58,6 +60,7 @@ export default function InstitucionRegister() {
   const [termsOpen, setTermsOpen] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const redirectTimerRef = useRef(null);
+  const esSocialRef = useRef(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -74,10 +77,29 @@ export default function InstitucionRegister() {
     clearErrors,
     formState: { errors, isSubmitting, touchedFields },
   } = useForm({
-    resolver: zodResolver(institutionRegisterSchema),
+    // El esquema depende de si el alta viene de Google/Facebook
+    resolver: (values, context, options) =>
+      zodResolver(esSocialRef.current ? institutionSocialSchema : institutionRegisterSchema)(values, context, options),
     mode: 'onTouched',
     defaultValues: INITIAL_FORM,
   });
+
+  const {
+    modoSocial,
+    identidad,
+    socialLoading,
+    errorSocial,
+    elegirProveedor,
+    registrar,
+    ingresar,
+  } = useRegistroSocial('institution', (datos) => {
+    setValue('email', datos.email);
+    setValue('contactName', [datos.nombre, datos.apellido].filter(Boolean).join(' '));
+  });
+
+  useEffect(() => {
+    esSocialRef.current = modoSocial;
+  }, [modoSocial]);
 
   const provinciaSeleccionada = watch('provincia');
   const ciudadSeleccionada = watch('ciudad');
@@ -96,6 +118,20 @@ export default function InstitucionRegister() {
   const onSubmit = async (data) => {
     if (isRedirecting) return;
     setServerError('');
+
+    if (modoSocial) {
+      try {
+        await registrar(data);
+        setIsRedirecting(true);
+        toast.success('Registro exitoso.');
+        router.replace(await ingresar());
+        router.refresh();
+      } catch (error) {
+        setIsRedirecting(false);
+        setServerError(getFriendlyAuthErrorMessage(error, 'Ocurrió un error en el registro.'));
+      }
+      return;
+    }
 
     try {
       const res = await authService.registerInstitution(data);
@@ -147,7 +183,9 @@ export default function InstitucionRegister() {
           Crear cuenta institucional
         </h2>
         <p className="text-sm text-fg-secondary mt-1">
-          Completá los datos del responsable y la información formal de tu institución.
+          {identidad
+            ? `Ya verificamos tu cuenta ${identidad.email}. Completá la información formal de tu institución para terminar.`
+            : 'Completá los datos del responsable y la información formal de tu institución.'}
         </p>
       </div>
 
@@ -174,10 +212,11 @@ export default function InstitucionRegister() {
           error={errors.email?.message}
           reserveErrorSpace
           className="h-10"
+          readOnly={modoSocial}
           {...register('email')}
         />
 
-        <AuthPasswordFields register={register} errors={errors} />
+        {!modoSocial && <AuthPasswordFields register={register} errors={errors} />}
 
         <Input
           id="institutionName"
@@ -303,7 +342,7 @@ export default function InstitucionRegister() {
           onOpenTerms={() => setTermsOpen(true)}
         />
 
-        <AuthErrorAlert message={serverError} />
+        <AuthErrorAlert message={serverError || errorSocial} />
 
         <Button
           type="submit"
@@ -315,6 +354,15 @@ export default function InstitucionRegister() {
         >
           Registrarme
         </Button>
+
+        {!modoSocial && (
+          <SocialButtons
+            titulo="O registrate con"
+            onSelect={elegirProveedor}
+            loading={socialLoading}
+            disabled={isSubmitting || isRedirecting}
+          />
+        )}
 
         <div className="pt-3 space-y-2 text-center text-xs sm:text-sm text-fg-secondary">
           <p>
