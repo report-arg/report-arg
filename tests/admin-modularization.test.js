@@ -348,7 +348,7 @@ describe("ADMIN-01 - Etapa 3: Modularización y reducción de responsabilidades"
         />
       );
 
-      const searchInput = screen.getByPlaceholderText(/Buscar por nombre, código o descripción/i);
+      const searchInput = screen.getByPlaceholderText(/Buscar por nombre o código/i);
       fireEvent.change(searchInput, { target: { value: "Luz" } });
       expect(onBusquedaChange).toHaveBeenCalledWith("Luz");
 

@@ -20,6 +20,7 @@ export default function EditarCategoriaPage() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
 
   const [form, setForm] = useState({
     codigo: "",
@@ -62,14 +63,14 @@ export default function EditarCategoriaPage() {
     if (e?.preventDefault) e.preventDefault();
     setError("");
 
-    if (!form.nombre.trim()) {
-      setError("El nombre de la categoría es obligatorio");
-      return;
+    const nuevosErrores = {};
+    if (!form.nombre.trim()) nuevosErrores.nombre = "El nombre de la categoría es obligatorio";
+    if (!form.tipo) nuevosErrores.tipo = "El tipo de aplicación es obligatorio";
+    if (!Number.isInteger(Number(form.orden)) || Number(form.orden) < 1) {
+      nuevosErrores.orden = "El orden debe ser un número entero mayor o igual a 1";
     }
-    if (!form.tipo) {
-      setError("El tipo de aplicación es obligatorio");
-      return;
-    }
+    setErrors(nuevosErrores);
+    if (Object.keys(nuevosErrores).length > 0) return;
 
     setSaving(true);
     try {
@@ -78,7 +79,7 @@ export default function EditarCategoriaPage() {
         descripcion: form.descripcion.trim() || null,
         tipo: form.tipo,
         estado: form.estado,
-        orden: Number(form.orden) || 0,
+        orden: Number(form.orden),
       });
 
       if (res.data?.ok) {
@@ -112,7 +113,7 @@ export default function EditarCategoriaPage() {
       <div className="space-y-5">
         {error && <Alert tone="danger">{error}</Alert>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input
               label="Código de sistema"
@@ -123,7 +124,8 @@ export default function EditarCategoriaPage() {
             />
             <div className="sm:col-span-2">
               <Input
-                label="Nombre de la categoría *"
+                label="Nombre de la categoría"
+                error={errors.nombre}
                 value={form.nombre}
                 onChange={(e) => setForm((prev) => ({ ...prev, nombre: e.target.value }))}
                 leftIcon={<Tag size={15} />}
@@ -144,7 +146,9 @@ export default function EditarCategoriaPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
-              label="Tipo de Aplicación *"
+              label="Tipo de Aplicación"
+              required
+              error={errors.tipo}
               value={form.tipo}
               onChange={(val) => setForm((prev) => ({ ...prev, tipo: String(val) }))}
               options={OPCIONES_TIPO}
@@ -154,10 +158,11 @@ export default function EditarCategoriaPage() {
             <Input
               label="Orden de Visualización"
               type="number"
-              min={0}
+              min={1}
+              error={errors.orden}
               value={form.orden}
               onChange={(e) => setForm((prev) => ({ ...prev, orden: e.target.value }))}
-              placeholder="0"
+              placeholder="Ej: 1"
             />
           </div>
 

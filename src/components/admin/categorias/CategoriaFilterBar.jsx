@@ -37,7 +37,7 @@ export default function CategoriaFilterBar({
           type="text"
           value={busqueda}
           onChange={(e) => onBusquedaChange?.(e.target.value)}
-          placeholder="Buscar por nombre, código o descripción..."
+          placeholder="Buscar por nombre o código..."
           leftIcon={<Search size={16} />}
           className="pr-9"
         />

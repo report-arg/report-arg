@@ -12,6 +12,7 @@ import {
   Eye,
   Loader2,
   MapPin,
+  ArrowUpDown,
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import Button from "@/components/ui/Button";
@@ -24,6 +25,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import CategoriaStatsCards from "./CategoriaStatsCards";
 import CategoriaFilterBar from "./CategoriaFilterBar";
 import CategoriaModals from "./CategoriaModals";
+import CategoriaOrdenModal from "./CategoriaOrdenModal";
 
 const TIPO_CONFIG = {
   reclamo: {
@@ -60,6 +62,7 @@ export default function CategoriaPanel() {
   const [ciudades, setCiudades] = useState([]);
   const [procesando, setProcesando] = useState(false);
   const [modalDetalle, setModalDetalle] = useState(null);
+  const [modalOrden, setModalOrden] = useState(false);
 
   // Salvaguardas de ciclo de vida y condiciones de carrera
   const isMountedRef = useRef(true);
@@ -263,7 +266,19 @@ export default function CategoriaPanel() {
                     <th className="py-3 px-4">Categoría</th>
                     <th className="py-3 px-4">COD</th>
                     <th className="py-3 px-4">Ámbito</th>
-                    <th className="py-3 px-4 text-center">Orden</th>
+                    <th className="py-3 px-4 text-center">
+                      <div className="inline-flex items-center gap-2">
+                        Orden
+                        <Button
+                          onClick={() => setModalOrden(true)}
+                          variant="outline"
+                          size="sm"
+                          leftIcon={<ArrowUpDown size={12} />}
+                          aria-label="Ordenar categorías"
+                          title="Ordenar categorías"
+                        />
+                      </div>
+                    </th>
                     <th className="py-3 px-4">Estado</th>
                     <th className="py-3 px-4 text-right">Acciones</th>
                   </tr>
@@ -385,6 +400,12 @@ export default function CategoriaPanel() {
           </FetchingContainer>
         )}
       </div>
+
+      <CategoriaOrdenModal
+        isOpen={modalOrden}
+        onClose={() => setModalOrden(false)}
+        onSaved={() => fetchCategorias()}
+      />
 
       {/* 4. Modales */}
       <CategoriaModals

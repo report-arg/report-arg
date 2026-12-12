@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Tag } from "lucide-react";
 import { toast } from "sonner";
@@ -18,27 +18,43 @@ export default function CrearCategoriaPage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+  const [siguienteOrden, setSiguienteOrden] = useState(null);
 
   const [form, setForm] = useState({
     nombre: "",
     descripcion: "",
     tipo: "reclamo",
-    orden: 0,
+    orden: "",
     estado: "activo",
   });
+
+  // Prellena el orden con el siguiente disponible (último + 1)
+  useEffect(() => {
+    apiClient
+      .get("/admin/categorias/siguiente-orden")
+      .then((res) => {
+        const siguiente = res.data?.data?.siguiente;
+        if (res.data?.ok && siguiente) {
+          setSiguienteOrden(siguiente);
+          setForm((prev) => ({ ...prev, orden: prev.orden === "" ? siguiente : prev.orden }));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     if (e?.preventDefault) e.preventDefault();
     setError("");
 
-    if (!form.nombre.trim()) {
-      setError("El nombre de la categoría es obligatorio");
-      return;
+    const nuevosErrores = {};
+    if (!form.nombre.trim()) nuevosErrores.nombre = "El nombre de la categoría es obligatorio";
+    if (!form.tipo) nuevosErrores.tipo = "El tipo de aplicación es obligatorio";
+    if (form.orden !== "" && (!Number.isInteger(Number(form.orden)) || Number(form.orden) < 1)) {
+      nuevosErrores.orden = "El orden debe ser un número entero mayor o igual a 1";
     }
-    if (!form.tipo) {
-      setError("El tipo de aplicación es obligatorio");
-      return;
-    }
+    setErrors(nuevosErrores);
+    if (Object.keys(nuevosErrores).length > 0) return;
 
     setSaving(true);
     try {
@@ -46,7 +62,7 @@ export default function CrearCategoriaPage() {
         ...form,
         nombre: form.nombre.trim(),
         descripcion: form.descripcion.trim() || null,
-        orden: Number(form.orden) || 0,
+        orden: form.orden === "" ? undefined : Number(form.orden),
       });
 
       if (res.data?.ok) {
@@ -72,9 +88,11 @@ export default function CrearCategoriaPage() {
       <div className="space-y-5">
         {error && <Alert tone="danger">{error}</Alert>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <Input
-            label="Nombre de la categoría *"
+            label="Nombre de la categoría"
+            required
+            error={errors.nombre}
             value={form.nombre}
             onChange={(e) => setForm((prev) => ({ ...prev, nombre: e.target.value }))}
             placeholder="Ej: Alumbrado Público, Cloacas, Arbolado..."
@@ -93,7 +111,9 @@ export default function CrearCategoriaPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
-              label="Tipo de Aplicación *"
+              label="Tipo de Aplicación"
+              required
+              error={errors.tipo}
               value={form.tipo}
               onChange={(val) => setForm((prev) => ({ ...prev, tipo: String(val) }))}
               options={OPCIONES_TIPO}
@@ -103,10 +123,12 @@ export default function CrearCategoriaPage() {
             <Input
               label="Orden de Visualización"
               type="number"
-              min={0}
+              min={1}
               value={form.orden}
+              error={errors.orden}
+              helperText={siguienteOrden ? `Último orden actual: ${siguienteOrden - 1}. Por defecto la categoría queda al final; si repetís un número, se desempata por nombre.` : undefined}
               onChange={(e) => setForm((prev) => ({ ...prev, orden: e.target.value }))}
-              placeholder="0"
+              placeholder="Ej: 1"
             />
           </div>
 
