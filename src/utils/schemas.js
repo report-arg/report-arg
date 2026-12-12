@@ -59,7 +59,7 @@ export const resetPasswordConfirmSchema = z
     path: ['confirmPassword'],
   });
 
-export const citizenRegisterSchema = z
+const citizenRegisterBase = z
   .object({
     nombre: z.string().trim().min(1, 'El nombre es requerido.').min(2, 'El nombre debe tener al menos 2 caracteres.'),
     apellido: z.string().trim().min(1, 'El apellido es requerido.').min(2, 'El apellido debe tener al menos 2 caracteres.'),
@@ -72,13 +72,18 @@ export const citizenRegisterSchema = z
     acceptTerms: z.any().refine((val) => val === true, {
       message: 'Debés aceptar los términos para continuar.',
     }),
-  })
+  });
+
+export const citizenRegisterSchema = citizenRegisterBase
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Las contraseñas no coinciden.',
     path: ['confirmPassword'],
   });
 
-export const institutionRegisterSchema = z
+// Con Google o Facebook no hay contraseña
+export const citizenSocialSchema = citizenRegisterBase.omit({ password: true, confirmPassword: true });
+
+const institutionRegisterBase = z
   .object({
     contactName: z.string().trim().min(1, 'El nombre del responsable es requerido.').min(2, 'El nombre debe tener al menos 2 caracteres.'),
     email: z.string().trim().min(1, 'El correo electrónico institucional es requerido.').regex(emailRegex, 'Ingresá un correo válido.'),
@@ -97,8 +102,13 @@ export const institutionRegisterSchema = z
     termsAccepted: z.any().refine((val) => val === true, {
       message: 'Debés aceptar los términos para continuar.',
     }),
-  })
+  });
+
+export const institutionRegisterSchema = institutionRegisterBase
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Las contraseñas no coinciden.',
     path: ['confirmPassword'],
   });
+
+// Con Google o Facebook no hay contraseña
+export const institutionSocialSchema = institutionRegisterBase.omit({ password: true, confirmPassword: true });

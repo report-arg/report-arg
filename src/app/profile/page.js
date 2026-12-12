@@ -7,9 +7,12 @@ import { Camera, User, Mail, MapPin, Lock, LogOut, Save, Eye, EyeOff, ArrowLeft,
 import { toast } from "sonner";
 import apiClient from "@/services/apiClient";
 import { uploadImage } from "@/services/uploadService";
+import { authService } from "@/services/authService";
 import { Alert, Avatar, Button, Card, ConfirmModal, FormCardSkeleton, Input, Modal } from "@/components/ui";
 import { cerrarSesion } from "@/utils/cerrarSesion";
 import { FEATURE_FLAGS } from "@/utils/constants";
+
+const PROVEEDORES_SOCIALES = { google: "Google", facebook: "Facebook" };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PERSON_NAME_REGEX = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]+$/;
@@ -88,6 +91,7 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
   const [pwdVis, setPwdVis] = useState({ actual: false, nueva: false, confirmar: false });
   const [pwdSaving, setPwdSaving] = useState(false);
   const [pwdMsg, setPwdMsg] = useState({ type: "", text: "" });
+  const [enlaceEnviando, setEnlaceEnviando] = useState(false);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -221,6 +225,21 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
     }
   }
 
+  // Las cuentas creadas con Google o Facebook no conocen una contraseña actual:
+  // la crean desde el enlace que se envía a su correo.
+  async function handleCrearPassword() {
+    setEnlaceEnviando(true);
+    try {
+      await authService.requestPasswordReset(perfil.email);
+      toast.success("Te enviamos un enlace a tu correo para crear la contraseña.");
+    } catch (err) {
+      toast.error(mensajeDeError(err, "No pudimos enviar el enlace. Intentá nuevamente."));
+    } finally {
+      setEnlaceEnviando(false);
+    }
+  }
+
+  const proveedorSocial = PROVEEDORES_SOCIALES[perfil?.auth_provider];
   const idFormateado = perfil ? `ARG-${String(perfil.id).padStart(5, "0")}` : "—";
   const esInstitucion = perfil?.rol === "institucion";
   const esAdmin = perfil?.rol === "admin";
@@ -304,11 +323,21 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
           <span className="size-10 rounded-md bg-primary-subtle text-primary-fg flex items-center justify-center shrink-0"><Lock size={18} /></span>
           <div className="flex-1 min-w-40">
             <p className="m-0 text-label text-fg">Seguridad de acceso</p>
-            <p className="m-0 text-caption text-fg-muted">Cambiá tu contraseña periódicamente.</p>
+            <p className="m-0 text-caption text-fg-muted">
+              {proveedorSocial
+                ? `Ingresás con ${proveedorSocial}. Si querés usar contraseña, te enviamos un enlace a tu correo.`
+                : "Cambiá tu contraseña periódicamente."}
+            </p>
           </div>
-          <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => { setPwdModal(true); setPwdMsg({ type: "", text: "" }); }}>
-            Cambiar contraseña
-          </Button>
+          {proveedorSocial ? (
+            <Button variant="outline" size="sm" className="w-full sm:w-auto" loading={enlaceEnviando} loadingText="Enviando..." onClick={handleCrearPassword}>
+              Crear contraseña
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => { setPwdModal(true); setPwdMsg({ type: "", text: "" }); }}>
+              Cambiar contraseña
+            </Button>
+          )}
         </Card>
         <Card padding="sm" className="flex flex-wrap items-center gap-4">
           <span className="size-10 rounded-md bg-danger-subtle text-danger flex items-center justify-center shrink-0"><LogOut size={18} /></span>
