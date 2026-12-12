@@ -16,6 +16,7 @@ import { cn } from "@/utils/cn";
  * @param {React.ReactNode} [props.leftIcon] - Ícono a la izquierda dentro del campo
  * @param {React.ReactNode} [props.rightElement] - Elemento a la derecha (botón, ícono, acción)
  * @param {boolean} [props.required=false]
+ * @param {boolean} [props.requiredMark=false] - Solo muestra el asterisco rojo, sin validación nativa del navegador
  * @param {boolean} [props.disabled=false]
  * @param {string} [props.containerClassName]
  * @param {string} [props.className]
@@ -28,6 +29,7 @@ const Input = forwardRef(function Input(
     leftIcon,
     rightElement,
     required = false,
+    requiredMark = false,
     disabled = false,
     reserveErrorSpace = false,
     id: externalId,
@@ -53,7 +55,7 @@ const Input = forwardRef(function Input(
           className="block text-label text-fg"
         >
           {label}
-          {required && <span className="text-danger ml-1">*</span>}
+          {(required || requiredMark) && <span className="text-danger ml-1">*</span>}
         </label>
       )}
 

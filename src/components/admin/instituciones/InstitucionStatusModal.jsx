@@ -96,7 +96,7 @@ export default function InstitucionStatusModal({
                 {institucion.ciudad_nombre || "su ciudad"} y no recibirá nuevas derivaciones.
               </div>
               <Textarea
-                label="Motivo de la suspensión *"
+                label="Motivo de la suspensión" requiredMark
                 value={motivo}
                 onChange={(e) => {
                   setMotivo(e.target.value);

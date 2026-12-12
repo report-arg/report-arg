@@ -12,6 +12,7 @@ import { AlertCircle } from "lucide-react";
  * @param {string} [props.error] - Mensaje de error para validación
  * @param {string} [props.helperText] - Texto de instrucción o ayuda inferior
  * @param {boolean} [props.required=false]
+ * @param {boolean} [props.requiredMark=false] - Solo muestra el asterisco rojo, sin validación nativa del navegador
  * @param {boolean} [props.disabled=false]
  * @param {number} [props.rows=3]
  * @param {number} [props.maxLength]
@@ -25,6 +26,7 @@ const Textarea = forwardRef(function Textarea(
     error,
     helperText,
     required = false,
+    requiredMark = false,
     disabled = false,
     rows = 3,
     maxLength,
@@ -54,7 +56,7 @@ const Textarea = forwardRef(function Textarea(
             className="block text-label text-fg"
           >
             {label}
-            {required && <span className="text-danger ml-1">*</span>}
+            {(required || requiredMark) && <span className="text-danger ml-1">*</span>}
           </label>
         )}
 

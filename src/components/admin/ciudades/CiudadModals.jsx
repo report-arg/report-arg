@@ -82,7 +82,7 @@ export default function CiudadModals({
       >
         <div className="pt-2">
           <Textarea
-            label="Motivo de desactivación *"
+            label="Motivo de desactivación" requiredMark
             value={motivoDesactivacion}
             onChange={(e) => {
               setMotivoDesactivacion(e.target.value);
@@ -164,7 +164,7 @@ export default function CiudadModals({
       >
         <div className="space-y-4 pt-2">
           <Select
-            label="Provincia *"
+            label="Provincia" required
             value={nuevaProvincia}
             onChange={(val) => {
               setNuevaProvincia(val);

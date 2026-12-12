@@ -103,7 +103,7 @@ export default function ReclamoReassignModal({
             </div>
           ) : (
             <Select
-              label="Nueva Institución Responsable *"
+              label="Nueva Institución Responsable" required
               value={institucionDestino}
               onChange={(val) => onInstitucionDestinoChange?.(val)}
               options={opcionesDestino}
@@ -115,7 +115,7 @@ export default function ReclamoReassignModal({
         {/* Motivo obligatorio */}
         <div>
           <Textarea
-            label="Motivo de la Reasignación *"
+            label="Motivo de la Reasignación" requiredMark
             rows={3}
             placeholder="Explicá el motivo técnico o administrativo de la reasignación (obligatorio para auditoría)..."
             value={motivo}

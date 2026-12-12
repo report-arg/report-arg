@@ -142,7 +142,7 @@ export default function CiudadanoCiudadPanel() {
           <div className="space-y-4">
             <Select
               id="select-ciudad-admin"
-              label="Localidad activa *"
+              label="Localidad activa" required
               value={ciudadSeleccionada?.id ? String(ciudadSeleccionada.id) : ""}
               onChange={(val) => {
                 seleccionarCiudad(Number(val));
