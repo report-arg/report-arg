@@ -19,6 +19,7 @@ import { CiudadanoCiudadProvider } from "@/context/CiudadanoCiudadContext";
 import EditUserPage from "@/app/admin/users/[id]/edit/page";
 import AdminNavbar from "@/components/admin/layout/AdminNavbar";
 import CrearCategoriaPage from "@/app/admin/categories/crear/page";
+import CategoriaOrdenModal from "@/components/admin/categorias/CategoriaOrdenModal";
 
 // Mock de apiClient y toast
 jest.mock("@/services/apiClient");
@@ -528,6 +529,39 @@ describe("ADMIN-01 - Pruebas de Regresión y Flujos Funcionales (Etapa 3)", () =
       expect(screen.getByText("Luminaria rota en Plaza España")).toBeInTheDocument();
     });
 
+    it("DashboardStats: los reclamos pendientes no disparan 'Requiere Atención Administrativa'", async () => {
+      apiClient.get.mockImplementation((url) => {
+        if (url.includes("/admin/reclamos/stats")) {
+          return Promise.resolve({ data: { ok: true, data: { total: 50, pendientes: 7, sinAsignar: 0 } } });
+        }
+        if (url.includes("/admin/instituciones/stats")) {
+          return Promise.resolve({ data: { ok: true, data: { total: 10, verificadas: 10, pendientes: 0 } } });
+        }
+        if (url.includes("/admin/ciudades/stats")) {
+          return Promise.resolve({ data: { ok: true, data: { total: 5, activas: 3, activas_sin_principal: 0, solicitudes_pendientes: 0 } } });
+        }
+        return Promise.resolve({ data: { ok: true, data: [] } });
+      });
+
+      render(<DashboardStats />);
+      expect(await screen.findByText("Ciudades Operativas")).toBeInTheDocument();
+      expect(screen.queryByText("Requiere Atención Administrativa")).not.toBeInTheDocument();
+      expect(screen.queryByText("Estado Operativo Normal")).not.toBeInTheDocument();
+    });
+
+    it("DashboardStats: las solicitudes de activación de ciudad pendientes disparan la alerta", async () => {
+      apiClient.get.mockImplementation((url) => {
+        if (url.includes("/admin/ciudades/stats")) {
+          return Promise.resolve({ data: { ok: true, data: { total: 5, activas: 3, activas_sin_principal: 0, solicitudes_pendientes: 2 } } });
+        }
+        return Promise.resolve({ data: { ok: true, data: [] } });
+      });
+
+      render(<DashboardStats />);
+      expect(await screen.findByText("Requiere Atención Administrativa")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Revisar ciudades \(2\)/i })).toHaveAttribute("href", "/admin/solicitudes");
+    });
+
     it("DashboardStats: debe destacar alertas de ciudades sin principal y reclamos huérfanos", async () => {
       apiClient.get.mockImplementation((url) => {
         if (url.includes("/admin/usuarios/stats")) {
@@ -902,11 +936,33 @@ describe("ADMIN-01 - Pruebas de Regresión y Flujos Funcionales (Etapa 3)", () =
       expect(mockPush).toHaveBeenCalledWith("/admin/institutions");
     });
 
+    it("CategoriaOrdenModal: lista el orden actual y guarda con Aceptar", async () => {
+      apiClient.get.mockResolvedValueOnce({
+        data: { ok: true, data: [{ id: 5, nombre: "Luz", estado: "activo" }, { id: 7, nombre: "Agua", estado: "inactivo" }] },
+      });
+      apiClient.put.mockResolvedValueOnce({ data: { ok: true } });
+      const onSaved = jest.fn();
+      const onClose = jest.fn();
+      render(<CategoriaOrdenModal isOpen onClose={onClose} onSaved={onSaved} />);
+
+      expect(await screen.findByText("Luz")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /Aceptar/i }));
+
+      await waitFor(() => {
+        expect(apiClient.put).toHaveBeenCalledWith("/admin/categorias/reordenar", { ids: [5, 7] });
+        expect(onSaved).toHaveBeenCalled();
+        expect(onClose).toHaveBeenCalled();
+      });
+    });
+
     it("CrearCategoriaPage: renderiza con controles UI estandarizados y valida campos obligatorios", async () => {
+      apiClient.get.mockResolvedValueOnce({ data: { ok: true, data: { siguiente: 12 } } });
       render(<CrearCategoriaPage />);
 
       expect(screen.getByText("Crear Nueva Categoría")).toBeInTheDocument();
-      const inputNombre = screen.getByLabelText(/Nombre de la categoría \*/i);
+      const inputNombre = screen.getByLabelText(/Nombre de la categoría/i);
+      // El orden se prellena con el siguiente disponible (último + 1)
+      await waitFor(() => expect(screen.getByLabelText(/Orden de Visualización/i)).toHaveValue(12));
       expect(inputNombre).toBeInTheDocument();
 
       const btnSubmit = screen.getByRole("button", { name: /Crear categoría/i });
