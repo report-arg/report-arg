@@ -9,7 +9,7 @@ const STEPS = [
 
 export default function StepIndicator({ currentStep }) {
   return (
-    <div className="flex items-center justify-center gap-2 sm:gap-3 mb-8" aria-label="Progreso de registro">
+    <div className="flex items-center justify-center gap-1.5 sm:gap-3 mb-8" aria-label="Progreso de registro">
       {STEPS.map((step, index) => {
         const isActive = currentStep === step.number;
         const isCompleted = currentStep > step.number;
@@ -31,7 +31,7 @@ export default function StepIndicator({ currentStep }) {
           </>
         );
 
-        const itemClass = `flex items-center gap-2 text-xs sm:text-sm font-semibold transition-colors ${
+        const itemClass = `flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold transition-colors ${
           isActive
             ? 'text-primary-fg'
             : isCompleted
@@ -40,7 +40,7 @@ export default function StepIndicator({ currentStep }) {
         }`;
 
         return (
-          <div key={step.number} className="flex items-center gap-2 sm:gap-3">
+          <div key={step.number} className="flex items-center gap-1.5 sm:gap-3">
             {isCompleted && step.href ? (
               <Link
                 href={step.href}
@@ -55,7 +55,7 @@ export default function StepIndicator({ currentStep }) {
 
             {index < STEPS.length - 1 && (
               <div
-                className={`w-6 sm:w-10 h-0.5 rounded-full transition-colors ${
+                className={`w-4 sm:w-10 h-0.5 rounded-full transition-colors ${
                   currentStep > step.number ? 'bg-success-solid' : 'bg-border-strong'
                 }`}
               />
