@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useId } from "react";
+import { createPortal } from "react-dom";
+import { useFloatingMenu } from "@/hooks/useFloatingMenu";
 import { ChevronDown, Check, Search, X, Loader2, AlertCircle } from "lucide-react";
 import Badge from "./Badge";
 
@@ -51,6 +53,8 @@ export default function Combobox({
   const triggerRef = useRef(null);
   const searchInputRef = useRef(null);
   const listRef = useRef(null);
+  const panelRef = useRef(null);
+  const menuStyle = useFloatingMenu(isOpen, triggerRef, { minWidth: 260 });
 
   // Normalizar opciones
   const normalizedOptions = options.map((opt) => {
@@ -80,7 +84,11 @@ export default function Combobox({
     if (!isOpen) return;
 
     function handleClickOutside(e) {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target) &&
+        !panelRef.current?.contains(e.target)
+      ) {
         setIsOpen(false);
         setSearchTerm("");
       }
@@ -225,13 +233,14 @@ export default function Combobox({
       </button>
 
       {/* Menú Desplegable con Campo de Búsqueda */}
-      {isOpen && (
+      {isOpen && menuStyle && createPortal(
         <div
+          ref={panelRef}
           id={listboxId}
           role="listbox"
           aria-labelledby={label ? `${comboboxId}-label` : undefined}
-          className="absolute left-0 right-0 top-full mt-1.5 rounded-card border border-border bg-surface-raised p-2 shadow-floating z-dropdown animate-in fade-in-0 zoom-in-95 duration-100 flex flex-col gap-1.5"
-          style={{ minWidth: "260px" }}
+          className="overflow-y-auto rounded-card border border-border bg-surface-raised p-2 shadow-floating animate-in fade-in-0 zoom-in-95 duration-100 flex flex-col gap-1.5"
+          style={menuStyle}
         >
           {/* Input de Búsqueda Integrado */}
           <div className="relative flex items-center px-2 py-1 bg-surface-sunken/70 rounded-xl border border-border">
@@ -309,7 +318,8 @@ export default function Combobox({
               })
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {reserveErrorSpace ? (

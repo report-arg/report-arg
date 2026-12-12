@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useId } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Check, AlertCircle } from "lucide-react";
+import { useFloatingMenu } from "@/hooks/useFloatingMenu";
 
 /**
  * Componente Select desplegable estilizado y reutilizable para ReportARG.
@@ -42,6 +44,7 @@ export default function Select({
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
   const listRef = useRef(null);
+  const menuStyle = useFloatingMenu(isOpen, triggerRef);
 
   // Normalizar opciones a objetos { value, label }
   const normalizedOptions = options.map((opt) => {
@@ -64,7 +67,11 @@ export default function Select({
     if (!isOpen) return;
 
     function handleClickOutside(e) {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target) &&
+        !listRef.current?.contains(e.target)
+      ) {
         setIsOpen(false);
       }
     }
@@ -191,13 +198,14 @@ export default function Select({
       </button>
 
       {/* Menú Desplegable Flotante Redondeado */}
-      {isOpen && (
+      {isOpen && menuStyle && createPortal(
         <div
           id={listboxId}
           role="listbox"
           ref={listRef}
           aria-labelledby={label ? `${selectId}-label` : undefined}
-          className="absolute left-0 right-0 top-full mt-1.5 max-h-56 overflow-y-auto rounded-card border border-border bg-surface-raised p-1 shadow-floating z-dropdown animate-in fade-in-0 zoom-in-95 duration-100"
+          style={menuStyle}
+          className="overflow-y-auto rounded-card border border-border bg-surface-raised p-1 shadow-floating animate-in fade-in-0 zoom-in-95 duration-100"
         >
           {normalizedOptions.map((opt, idx) => {
             const isSelected = String(opt.value) === String(value);
@@ -225,7 +233,8 @@ export default function Select({
               </div>
             );
           })}
-        </div>
+        </div>,
+        document.body
       )}
 
       {reserveErrorSpace ? (

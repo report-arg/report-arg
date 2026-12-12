@@ -113,7 +113,7 @@ export default function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative w-full max-h-[90vh] flex flex-col overflow-hidden bg-surface-raised rounded-panel shadow-floating border border-border animate-in zoom-in-95 duration-150 text-fg focus:outline-hidden",
+          "relative w-full max-h-[90dvh] flex flex-col overflow-hidden bg-surface-raised rounded-panel shadow-floating border border-border animate-in zoom-in-95 duration-150 text-fg focus:outline-hidden",
           maxWidthClasses,
           className
         )}
@@ -163,8 +163,13 @@ export default function Modal({
 
           {/* Cuerpo del modal */}
           <div className="text-body-sm text-fg-secondary">{children}</div>
-          {footer && <ModalFooter>{footer}</ModalFooter>}
         </div>
+        {/* Footer fijo fuera del área con scroll: los botones nunca quedan cortados */}
+        {footer && (
+          <ModalFooter className="shrink-0 mt-0 px-5 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </ModalFooter>
+        )}
       </div>
     </div>
   );
