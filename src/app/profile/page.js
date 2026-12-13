@@ -23,6 +23,29 @@ function normalizarPerfil(form) {
   );
 }
 
+// El nombre de una institución es un solo dato: no se separa en nombre y apellido.
+function datosFormulario(u) {
+  const esInstitucion = u.rol === "institucion";
+  const [primerNombre = "", ...resto] = (u.nombre || "").split(" ");
+  return {
+    nombre: esInstitucion ? u.nombre || "" : u.nombre_ciudadano || primerNombre,
+    apellido: esInstitucion ? "" : u.apellido || resto.join(" "),
+    email: u.email || "",
+    provincia: u.provincia || u.provincia_declarada || "",
+    ciudad: u.ciudad || u.ciudad_declarada || "",
+    zona: u.zona || "",
+    telefono: u.telefono || "",
+    direccion: u.direccion || "",
+    tipo: u.tipo || "",
+    foto: u.foto || null,
+  };
+}
+
+// Muestra el motivo que devuelve la API; si no hubo respuesta, es un problema de conexión.
+function mensajeDeError(err, alternativa = "Error de conexión") {
+  return err?.response?.data?.mensaje || err?.response?.data?.error || alternativa;
+}
+
 function validarPerfil(form, esInstitucion) {
   const etiquetaNombre = esInstitucion ? "El nombre de la institución" : "El nombre";
   if (form.nombre.length < 2 || form.nombre.length > 100) return `${etiquetaNombre} debe tener entre 2 y 100 caracteres.`;
@@ -77,18 +100,7 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
           const u = d.data;
           setPerfil(u);
           setPreview(u.foto || null);
-          setForm({
-            nombre: u.nombre_ciudadano || u.nombre?.split(" ")[0] || "",
-            apellido: u.apellido || u.nombre?.split(" ").slice(1).join(" ") || "",
-            email: u.email || "",
-            provincia: u.provincia || u.provincia_declarada || "",
-            ciudad: u.ciudad || u.ciudad_declarada || "",
-            zona: u.zona || "",
-            telefono: u.telefono || "",
-            direccion: u.direccion || "",
-            tipo: u.tipo || "",
-            foto: u.foto || null,
-          });
+          setForm(datosFormulario(u));
         }
       })
       .catch(() => { })
@@ -108,8 +120,8 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
       } else {
         setMsg({ type: "error", text: data.mensaje || "Error al subir la imagen" });
       }
-    } catch {
-      setMsg({ type: "error", text: "Error de conexión al subir imagen" });
+    } catch (err) {
+      setMsg({ type: "error", text: mensajeDeError(err, "Error de conexión al subir imagen") });
     } finally {
       setUploading(false);
     }
@@ -168,8 +180,8 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
       } else {
         setMsg({ type: "error", text: data.mensaje || "Error al guardar" });
       }
-    } catch {
-      setMsg({ type: "error", text: "Error de conexión" });
+    } catch (err) {
+      setMsg({ type: "error", text: mensajeDeError(err) });
     } finally {
       setSaving(false);
       setConfirmSave(false);
@@ -178,18 +190,7 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
 
   function handleCancelar() {
     if (!perfil) return;
-    setForm({
-      nombre: perfil.nombre_ciudadano || perfil.nombre?.split(" ")[0] || "",
-      apellido: perfil.apellido || perfil.nombre?.split(" ").slice(1).join(" ") || "",
-      email: perfil.email || "",
-      provincia: perfil.provincia || perfil.provincia_declarada || "",
-      ciudad: perfil.ciudad || perfil.ciudad_declarada || "",
-      zona: perfil.zona || "",
-      telefono: perfil.telefono || "",
-      direccion: perfil.direccion || "",
-      tipo: perfil.tipo || "",
-      foto: perfil.foto || null,
-    });
+    setForm(datosFormulario(perfil));
     setPreview(perfil.foto || null);
     setMsg({ type: "", text: "" });
   }
@@ -213,8 +214,8 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
       } else {
         setPwdMsg({ type: "error", text: data.mensaje });
       }
-    } catch {
-      setPwdMsg({ type: "error", text: "Error de conexión" });
+    } catch (err) {
+      setPwdMsg({ type: "error", text: mensajeDeError(err) });
     } finally {
       setPwdSaving(false);
     }
