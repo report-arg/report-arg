@@ -93,9 +93,11 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
   const [pwdMsg, setPwdMsg] = useState({ type: "", text: "" });
   const [enlaceEnviando, setEnlaceEnviando] = useState(false);
 
+  const sessionUserId = session?.user?.id;
+
   useEffect(() => {
     if (status === "loading") return;
-    if (!session?.user?.id) { router.push("/login"); return; }
+    if (!sessionUserId) { router.push("/login"); return; }
 
     apiClient.get("/auth/me")
       .then(r => r.data)
@@ -109,7 +111,7 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
       })
       .catch(() => { })
       .finally(() => setLoading(false));
-  }, [session, status, router]);
+  }, [sessionUserId, status, router]);
 
   async function handleFoto(e) {
     const file = e.target.files?.[0];
@@ -193,10 +195,17 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
   }
 
   function handleCancelar() {
-    if (!perfil) return;
-    setForm(datosFormulario(perfil));
-    setPreview(perfil.foto || null);
+    if (perfil) {
+      setForm(datosFormulario(perfil));
+      setPreview(perfil.foto || null);
+    }
+    if (fileRef.current) fileRef.current.value = "";
     setMsg({ type: "", text: "" });
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push(fallbackHref);
+    }
   }
 
   async function handleCambiarPassword(e) {
