@@ -61,20 +61,32 @@ export async function createInformePdf({ informe, institucion }) {
       y += 14;
     });
   };
-  const distribution = (title, items) => {
+  const distribution = (title, items = []) => {
     section(title);
+    if (!items.length) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105);
+      doc.text('Sin datos para mostrar en este período.', margin, y);
+      y += 10;
+      return;
+    }
     const max = Math.max(...items.map((item) => item.cantidad), 1);
     items.forEach((item, index) => {
       nextPage(21);
       const width = ((pageWidth - margin * 2 - 56) * item.cantidad) / max;
+      const nombre = String(item.nombre || 'Sin nombre');
+      const etiqueta = nombre.length > 26 ? `${nombre.slice(0, 23)}...` : nombre;
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
       doc.setTextColor(51, 65, 85);
-      doc.text(item.nombre, margin, y + 4);
+      doc.text(etiqueta, margin, y + 4);
       doc.setFillColor(226, 232, 240);
       doc.roundedRect(margin + 52, y, pageWidth - margin * 2 - 56, 7, 1.5, 1.5, 'F');
-      doc.setFillColor(...COLORS[index % COLORS.length]);
-      doc.roundedRect(margin + 52, y, Math.max(width, 2), 7, 1.5, 1.5, 'F');
+      if (item.cantidad > 0) {
+        doc.setFillColor(...COLORS[index % COLORS.length]);
+        doc.roundedRect(margin + 52, y, Math.max(width, 2), 7, 1.5, 1.5, 'F');
+      }
       doc.setFont('helvetica', 'bold');
       doc.text(String(item.cantidad), pageWidth - margin, y + 5, { align: 'right' });
       y += 14;

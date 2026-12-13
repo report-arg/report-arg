@@ -77,6 +77,7 @@ export default function ReclamoDetallePage() {
   const [nuevaActualizacion, setNuevaActualizacion] = useState("");
   const [mostrarFormActualizacion, setMostrarFormActualizacion] = useState(false);
   const [submittingActualizacion, setSubmittingActualizacion] = useState(false);
+  const [loadingAfectado, setLoadingAfectado] = useState(false);
   const [mostrarTodoHistorial, setMostrarTodoHistorial] = useState(false);
 
   const fetchDetalle = useCallback(() => {
@@ -118,20 +119,29 @@ export default function ReclamoDetallePage() {
   const esTerminal = reclamo && ["Resuelto", "Cancelado"].includes(reclamo.estado);
 
   async function handleToggleAfectado() {
-    if (!reclamo || esAutor || !esCiudadano || esTerminal || esVisitante) return;
+    if (loadingAfectado || !reclamo || esAutor || !esCiudadano || esTerminal || esVisitante) return;
     const previoAfectado = Boolean(reclamo.isAfectado);
     const previoCount = Number(reclamo.afectadosCount || 0);
+    const nuevoValor = !previoAfectado;
 
+    setLoadingAfectado(true);
     // Optimistic UI
     setReclamo(prev => ({
       ...prev,
-      isAfectado: !previoAfectado,
-      afectadosCount: previoCount + (!previoAfectado ? 1 : -1),
+      isAfectado: nuevoValor,
+      afectadosCount: previoCount + (nuevoValor ? 1 : -1),
     }));
 
     try {
       const res = await apiClient.post(`/reclamos/${params.id}/afectado`);
       if (res.data?.ok) {
+        if (typeof res.data.afectado === "boolean" && res.data.afectado !== nuevoValor) {
+          setReclamo(prev => ({
+            ...prev,
+            isAfectado: res.data.afectado,
+            afectadosCount: previoCount + (res.data.afectado ? 1 : -1),
+          }));
+        }
         toast.success(res.data.mensaje);
       } else {
         setReclamo(prev => ({ ...prev, isAfectado: previoAfectado, afectadosCount: previoCount }));
@@ -140,6 +150,8 @@ export default function ReclamoDetallePage() {
     } catch (err) {
       setReclamo(prev => ({ ...prev, isAfectado: previoAfectado, afectadosCount: previoCount }));
       toast.error(err.response?.data?.mensaje || "Ocurrió un error");
+    } finally {
+      setLoadingAfectado(false);
     }
   }
 
@@ -675,6 +687,8 @@ export default function ReclamoDetallePage() {
                   size="sm"
                   leftIcon={<ThumbsUp size={14} />}
                   onClick={handleToggleAfectado}
+                  loading={loadingAfectado}
+                  disabled={loadingAfectado}
                   className="shrink-0"
                 >
                   {reclamo.isAfectado ? "Ya marqué mi apoyo" : "A mí también me pasa"}

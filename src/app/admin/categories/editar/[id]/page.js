@@ -43,7 +43,7 @@ export default function EditarCategoriaPage() {
             nombre: cat.nombre || "",
             descripcion: cat.descripcion || "",
             tipo: cat.tipo || "reclamo",
-            orden: cat.orden ?? 0,
+            orden: Number(cat.orden) >= 1 ? Number(cat.orden) : 1,
             estado: cat.estado || "activo",
           });
         }

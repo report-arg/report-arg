@@ -191,7 +191,7 @@ export default function NuevoReclamoPage() {
         latitud: coords.latitud,
         longitud: coords.longitud,
         visibilidad: form.visibilidad,
-        imagen_url: urlImagen,
+        imagen: urlImagen,
         ...(isAdmin && ciudadSeleccionada?.id ? { id_ciudad: Number(ciudadSeleccionada.id) } : {}),
       };
 

@@ -19,11 +19,13 @@ export default function ReclamoReassignModal({
 }) {
   if (!reclamo) return null;
 
-  // Filtrado territorial para instituciones elegibles: misma ciudad y no la institución actual
+  // Filtrado territorial para instituciones elegibles: misma ciudad, capacidad de reclamos y distinta a la actual
   const institucionesElegibles = instituciones.filter(
     (inst) =>
       Number(inst.id_ciudad) === Number(reclamo.id_ciudad) &&
-      Number(inst.id) !== Number(reclamo.id_institucion)
+      Number(inst.id) !== Number(reclamo.id_institucion) &&
+      inst.puede_gestionar_reclamos !== 0 &&
+      inst.puede_gestionar_reclamos !== false
   );
 
   const opcionesDestino = [

@@ -104,7 +104,7 @@ function AdminReclamosContent() {
       const [resCiudades, resCats, resInst] = await Promise.all([
         apiClient.get("/admin/ciudades").catch(() => null),
         apiClient.get("/admin/categorias").catch(() => null),
-        apiClient.get("/admin/instituciones?estado=verificada").catch(() => null),
+        apiClient.get("/admin/instituciones?estado=verificada&limite=100").catch(() => null),
       ]);
       if (!isMountedRef.current) return;
       if (resCiudades?.data?.ok && Array.isArray(resCiudades.data.data)) {
@@ -189,7 +189,7 @@ function AdminReclamosContent() {
     if (instituciones.length > 0) return;
     setLoadingInstituciones(true);
     try {
-      const res = await apiClient.get("/admin/instituciones?estado=verificada");
+      const res = await apiClient.get("/admin/instituciones?estado=verificada&limite=100");
       if (isMountedRef.current && res.data?.ok) {
         setInstituciones(res.data.data || []);
       }
