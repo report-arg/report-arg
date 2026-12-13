@@ -95,6 +95,10 @@ export default function UsuarioForm() {
       errs.password = "La contraseña debe tener al menos 8 caracteres.";
     }
 
+    if (form.rol === "ciudadano" && !form.id_ciudad) {
+      errs.id_ciudad = "Seleccioná la localidad de residencia.";
+    }
+
     return errs;
   }
 
@@ -150,7 +154,8 @@ export default function UsuarioForm() {
         rol: form.rol,
         estado: form.estado,
         foto: form.foto,
-        id_ciudad: form.id_ciudad ? parseInt(form.id_ciudad, 10) : null,
+        // El administrador no tiene datos de residencia.
+        id_ciudad: form.rol === "ciudadano" ? parseInt(form.id_ciudad, 10) : null,
       };
 
       const res = await apiClient.post(`/admin/usuarios`, payload);
@@ -171,13 +176,10 @@ export default function UsuarioForm() {
     }
   }
 
-  const opcionesCiudades = [
-    { value: "", label: "Sin ciudad predeterminada (Asignar luego)" },
-    ...ciudades.map((c) => ({
-      value: String(c.id || c.id_ciudad),
-      label: c.provincia ? `${c.nombre} (${c.provincia})` : c.nombre,
-    })),
-  ];
+  const opcionesCiudades = ciudades.map((c) => ({
+    value: String(c.id || c.id_ciudad),
+    label: c.provincia ? `${c.nombre} (${c.provincia})` : c.nombre,
+  }));
 
   return (
     <div className="space-y-6">
@@ -252,19 +254,23 @@ export default function UsuarioForm() {
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <Select
-              label="Localidad de residencia"
-              value={form.id_ciudad}
-              onChange={(val) => handleInputChange("id_ciudad", val)}
-              options={opcionesCiudades}
-              disabled={loadingCiudades}
-              placeholder={loadingCiudades ? "Cargando localidades..." : "Seleccionar localidad"}
-            />
-            <p className="text-caption text-fg-muted m-0 leading-relaxed pt-0.5">
-              Vincula la comunidad local del usuario para su experiencia ciudadana.
-            </p>
-          </div>
+          {form.rol === "ciudadano" && (
+            <div className="space-y-1.5">
+              <Select
+                label="Localidad de residencia"
+                required
+                value={form.id_ciudad}
+                onChange={(val) => handleInputChange("id_ciudad", val)}
+                options={opcionesCiudades}
+                error={errors.id_ciudad}
+                disabled={loadingCiudades}
+                placeholder={loadingCiudades ? "Cargando localidades..." : "Seleccionar localidad"}
+              />
+              <p className="text-caption text-fg-muted m-0 leading-relaxed pt-0.5">
+                Vincula la comunidad local del usuario para su experiencia ciudadana.
+              </p>
+            </div>
+          )}
 
           <Select
             label="Estado inicial de la cuenta"

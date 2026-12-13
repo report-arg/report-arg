@@ -119,7 +119,7 @@ export default function NotificationBell({
   const recentNotifs = notifs.slice(0, 8);
 
   return (
-    <div ref={dropdownRef} className={`relative ${className}`}>
+    <div ref={dropdownRef} className={`lg:relative ${className}`}>
       <button
         type="button"
         className={buttonClassName}
@@ -141,7 +141,7 @@ export default function NotificationBell({
 
       {isOpen && (
         <div
-          className="absolute right-0 top-[calc(100%+8px)] w-[min(92vw,360px)] bg-[var(--home-card)] border border-[var(--home-border)] rounded-2xl shadow-xl z-[9999] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150"
+          className="absolute left-3 right-3 top-full mt-2 sm:left-auto sm:w-[360px] lg:right-0 bg-[var(--home-card)] border border-[var(--home-border)] rounded-2xl shadow-xl z-[9999] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150"
           role="dialog"
           aria-label="Notificaciones recientes"
         >
