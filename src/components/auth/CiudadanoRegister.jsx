@@ -13,12 +13,14 @@ import AuthLocationFields from '@/components/auth/AuthLocationFields';
 import AuthTermsField from '@/components/auth/AuthTermsField';
 import AuthErrorAlert from '@/components/auth/AuthErrorAlert';
 import TermsModal from '@/components/auth/TermsModal';
+import SocialButtons from '@/components/auth/SocialButtons';
 import StepIndicator from '@/components/ui/StepIndicator';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useLocalidades } from '@/hooks/useLocalidades';
 import { FEATURE_FLAGS } from '@/utils/constants';
-import { citizenRegisterSchema } from '@/utils/schemas';
+import { citizenRegisterSchema, citizenSocialSchema } from '@/utils/schemas';
+import { useRegistroSocial } from '@/hooks/useRegistroSocial';
 import { authService } from '@/services/authService';
 import { getFriendlyAuthErrorMessage } from '@/utils/authErrorMessages';
 
@@ -39,6 +41,7 @@ export default function CiudadanoRegister() {
   const [termsOpen, setTermsOpen] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const redirectTimerRef = useRef(null);
+  const esSocialRef = useRef(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -55,10 +58,30 @@ export default function CiudadanoRegister() {
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(citizenRegisterSchema),
+    // El esquema depende de si el alta viene de Google/Facebook
+    resolver: (values, context, options) =>
+      zodResolver(esSocialRef.current ? citizenSocialSchema : citizenRegisterSchema)(values, context, options),
     mode: 'onTouched',
     defaultValues: INITIAL_FORM,
   });
+
+  const {
+    modoSocial,
+    identidad,
+    socialLoading,
+    errorSocial,
+    elegirProveedor,
+    registrar,
+    ingresar,
+  } = useRegistroSocial('citizen', (datos) => {
+    setValue('email', datos.email);
+    setValue('nombre', datos.nombre || '');
+    setValue('apellido', datos.apellido || '');
+  });
+
+  useEffect(() => {
+    esSocialRef.current = modoSocial;
+  }, [modoSocial]);
 
   const provinciaSeleccionada = watch('provincia');
   const ciudadSeleccionada = watch('ciudad');
@@ -76,6 +99,20 @@ export default function CiudadanoRegister() {
   const onSubmit = async (data) => {
     if (isRedirecting) return;
     setServerError('');
+
+    if (modoSocial) {
+      try {
+        await registrar(data);
+        setIsRedirecting(true);
+        toast.success('Registro exitoso.');
+        router.replace(await ingresar());
+        router.refresh();
+      } catch (error) {
+        setIsRedirecting(false);
+        setServerError(getFriendlyAuthErrorMessage(error, 'Ocurrió un error al registrar tu cuenta.'));
+      }
+      return;
+    }
 
     try {
       const res = await authService.registerCitizen(data);
@@ -129,7 +166,9 @@ export default function CiudadanoRegister() {
           Crear cuenta ciudadana
         </h2>
         <p className="text-sm text-fg-secondary mt-1">
-          Completá tus datos personales y tu localidad de residencia.
+          {identidad
+            ? `Ya verificamos tu cuenta ${identidad.email}. Completá tu localidad de residencia para terminar.`
+            : 'Completá tus datos personales y tu localidad de residencia.'}
         </p>
       </div>
 
@@ -170,10 +209,11 @@ export default function CiudadanoRegister() {
           error={errors.email?.message}
           reserveErrorSpace
           className="h-10"
+          readOnly={modoSocial}
           {...register('email')}
         />
 
-        <AuthPasswordFields register={register} errors={errors} />
+        {!modoSocial && <AuthPasswordFields register={register} errors={errors} />}
 
         <AuthLocationFields
           provincia={provinciaSeleccionada}
@@ -222,7 +262,7 @@ export default function CiudadanoRegister() {
           onOpenTerms={() => setTermsOpen(true)}
         />
 
-        <AuthErrorAlert message={serverError} />
+        <AuthErrorAlert message={serverError || errorSocial} />
 
         <Button
           type="submit"
@@ -234,6 +274,15 @@ export default function CiudadanoRegister() {
         >
           Registrarme
         </Button>
+
+        {!modoSocial && (
+          <SocialButtons
+            titulo="O registrate con"
+            onSelect={elegirProveedor}
+            loading={socialLoading}
+            disabled={isSubmitting || isRedirecting}
+          />
+        )}
 
         <div className="pt-3 space-y-2 text-center text-xs sm:text-sm text-fg-secondary">
           <p>
