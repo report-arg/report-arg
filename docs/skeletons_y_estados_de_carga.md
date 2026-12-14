@@ -34,7 +34,7 @@ Este documento define el estándar oficial para estados de carga, transiciones d
 | `ReclamoCardSkeleton` | Listas de reclamos ciudadanos | `count`, `className` |
 | `FeedCardSkeleton` | Feed de Explorar | `count`, `withMedia`, `className` |
 | `ComunicadoGridSkeleton` | Grilla de comunicados (`.inst-comunicados-list`) | `count` |
-| `ReclamoDetailSkeleton` | Detalle de reclamo (`/reclamos/[id]`) | — |
+| `ReclamoDetailSkeleton` | Detalle de reclamo (`/ciudadano/reclamos/[id]` e `/institucion/reclamos/[id]`) | — |
 | `NotificationListSkeleton` | Listado de notificaciones | `count` |
 | `ChartCardSkeleton` | Tarjetas de gráficos (Dashboard / Informes) | `heightClass` |
 | `FormCardSkeleton` | Formularios de perfil o edición | `fields` |

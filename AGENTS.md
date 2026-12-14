@@ -251,6 +251,10 @@ Toda la interfaz debe mantener consistencia visual, accesible y responsive. **Es
     - `ThemeToggle`: botón sol/luna; ya está en `AppNavbar`, no lo dupliques.
     - `Toaster`: ya está montado en `src/app/layout.js` y sigue el tema. Para avisos usá `toast` de `sonner`.
 
+18. **Selectores y utilidades especializadas de UI**:
+    - `Combobox`, `CategoriaDropdown`, `StatusDropdown`, `SortDropdown`: selectores accesibles específicos de dominio exportados en `@/components/ui`.
+    - `HelpTooltip`, `StepIndicator`, `RichTextEditor` y `RichTextContent`: ayudas contextuales, pasos de formularios y edición/renderizado de texto enriquecido para comunicados.
+
 ## Convención oficial de nomenclatura
 
 Para garantizar coherencia y evitar fragmentación idiomática en todo ReportARG, se establece la siguiente convención obligatoria:

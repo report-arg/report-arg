@@ -41,7 +41,7 @@ El frontend de ReportARG está construido con tecnologías modernas para asegura
 
 - **Framework principal:** [Next.js 16](https://nextjs.org/) (App Router).
 - **Librería de UI:** [React 19](https://react.dev/).
-- **Estilos:** [Tailwind CSS v4](https://tailwindcss.com/) junto con [HeroUI](https://heroui.com/) para componentes accesibles y atractivos.
+- **Estilos:** [Tailwind CSS v4](https://tailwindcss.com/) con tokens semánticos propios (`src/styles/tokens.css`) y componentes UI accesibles en `src/components/ui/`.
 - **Autenticación:** [NextAuth.js](https://next-auth.js.org/) con soporte para credenciales locales, Google y Facebook.
 - **Formularios y Validación:** `react-hook-form` y `zod`.
 - **Notificaciones:** `sonner` para toasts (alertas visuales).
@@ -90,16 +90,13 @@ El frontend de ReportARG está construido con tecnologías modernas para asegura
 ## 📂 Estructura de carpetas principal
 
 - **/src/app/**: Contiene las rutas principales de la aplicación usando el App Router de Next.js, separadas por dominios de negocio:
-  - `/ciudadano`: Portal principal para vecinos (explorar, mapa, reclamos propios).
-  - `/institucion`: Portal para instituciones verificadas (bandeja de reclamos, comunicados).
-  - `/admin`: Panel de administración global.
-  - `/(auth)`: Grupo de rutas públicas de autenticación (`/login`, `/register`, etc.).
-- **/src/components/**: Todos los componentes reutilizables de React organizados temáticamente:
-  - `auth/`: Formularios de login, registro de ciudadanos e instituciones.
-  - `feed/`: Tarjetas de feed (comunicados, reclamos) y layouts del feed.
-  - `ui/`: Componentes genéricos de interfaz (EmptyState, etc.).
-  - `layout/`: Componentes estructurales (AppShell, AppNavbar, AppSidebar, AppBottomNav).
-- **/src/services/**: Archivos dedicados a interactuar con la API, como `apiClient.js` (cliente HTTP base).
+  - `/ciudadano`: Portal principal para vecinos (explorar, mapa, reclamos propios, notificaciones, perfil).
+  - `/institucion`: Portal para instituciones verificadas (bandeja de reclamos, informes, comunicados, explorar, mapa, notificaciones, perfil).
+  - `/admin`: Panel de administración global (usuarios, instituciones, solicitudes, ciudades, categorías, reclamos, notificaciones, perfil).
+  - `/(auth)` y `/auth`: Rutas públicas de autenticación (`/auth`, `/login`, `/register/citizen`, `/register/institution`, `/verify`, `/forgot-password`, `/reset-password`).
+  - `/solicitud-activacion`, `/identidad-visual`, `/presentacion`: Rutas de activación de ciudades y catálogo/presentación institucional.
+- **/src/components/**: Todos los componentes reutilizables de React organizados temáticamente (`admin/`, `auth/`, `brand/`, `ciudadano/`, `ciudades/`, `explorar/`, `feed/`, `informes/`, `institucion/`, `landing/`, `layout/`, `mapa/`, `notifications/`, `presentacion/`, `providers/`, `reclamos/`, `ui/`).
+- **/src/services/**: Archivos dedicados a interactuar con la API: `apiClient.js` (cliente HTTP base), `authService.js` y `uploadService.js`.
 - **/src/styles/**: Hojas de estilo globales.
 - **/src/utils/**: Funciones auxiliares, formateadores de fecha, esquemas de validación y constantes globales.
 
@@ -111,14 +108,14 @@ El sistema maneja 3 tipos de roles de usuarios, y las rutas/vistas se protegen u
 
 1. **Admin (`admin`)**
    - Tiene acceso total a la gestión del sistema.
-   - **Rutas clave:** `/admin` y todas sus sub-rutas (`/admin/users`, `/admin/institutions`, `/admin/categories`, `/admin/reclamos`, `/admin/roles`, `/admin/settings`).
+   - **Rutas clave:** `/admin`, `/admin/users`, `/admin/institutions`, `/admin/solicitudes`, `/admin/ciudades`, `/admin/categories`, `/admin/reclamos`, `/admin/notificaciones`, `/admin/profile`.
    
 2. **Ciudadano (`ciudadano`)**
    - El usuario común, vecino del barrio. Puede generar reclamos, visualizar el mapa público y participar en el feed comunitario.
-   - **Rutas clave:** `/ciudadano`, `/ciudadano/reclamos`, `/ciudadano/mapa`, `/ciudadano/explorar`.
+   - **Rutas clave:** `/ciudadano`, `/ciudadano/reclamos`, `/ciudadano/reclamos/nuevo`, `/ciudadano/reclamos/[id]`, `/ciudadano/mapa`, `/ciudadano/explorar`, `/ciudadano/notificaciones`, `/ciudadano/profile`.
 
 3. **Institución (`institucion`)**
    - Cuentas para organizaciones (ej. municipalidad, policía, hospital). Pueden operar únicamente según su estado de verificación y las capacidades que tengan explícitamente autorizadas (por ejemplo, publicar comunicados o gestionar reclamos, siendo estas independientes entre sí).
-   - **Rutas clave:** `/institucion`, `/institucion/reclamos`, `/institucion/comunicados`.
+   - **Rutas clave:** `/institucion`, `/institucion/reclamos`, `/institucion/reclamos/[id]`, `/institucion/informes`, `/institucion/comunicados`, `/institucion/comunicados/nuevo`, `/institucion/explorar`, `/institucion/mapa`, `/institucion/notificaciones`, `/institucion/profile`.
 
 > **Nota:** Todos los roles (incluyendo ciudadanos e instituciones) tienen acceso al panel de su perfil en `/profile` (o el correspondiente de su portal) para modificar su información, contraseña y visualizar sus configuraciones.
