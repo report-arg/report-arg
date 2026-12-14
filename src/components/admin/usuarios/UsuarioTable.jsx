@@ -590,7 +590,7 @@ export default function UsuarioTable() {
 
             {/* Paginación */}
             {totalPaginas > 1 && (
-              <div className="p-4 border-t border-border flex items-center justify-between text-xs text-fg-muted">
+              <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-fg-muted">
                 <span>
                   Total: <strong className="text-fg">{total}</strong> usuarios (página {pagina} de {totalPaginas})
                 </span>

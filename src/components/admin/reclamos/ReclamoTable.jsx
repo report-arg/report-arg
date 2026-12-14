@@ -224,7 +224,7 @@ export default function ReclamoTable({
 
       {/* Paginación */}
       {totalPaginas > 1 && (
-        <div className="p-4 border-t border-border flex items-center justify-between gap-4 text-xs">
+        <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <span className="text-fg-muted">
             Página <strong>{pagina}</strong> de <strong>{totalPaginas}</strong>
           </span>

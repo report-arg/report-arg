@@ -506,7 +506,7 @@ export default function ReclamoDetallePage() {
 
         {/* 4. ACTUALIZACIONES (Novedades y notas) */}
         <div id="actualizaciones" className="p-4 sm:px-5 sm:py-4 scroll-mt-6">
-          <div className="flex items-center justify-between mb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2">
               <MessageSquare size={15} className="text-primary-fg" />
               <h2 className="text-sm font-bold text-fg">

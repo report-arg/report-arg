@@ -475,7 +475,7 @@ export default function InstitucionReclamoDetallePage() {
                       {mostrarTooltipCancelar && (
                         <div
                           role="tooltip"
-                          className="absolute bottom-full right-0 mb-2 w-72 p-3 rounded-xl bg-surface border border-border shadow-lg text-xs text-fg-secondary leading-relaxed z-30 animate-in fade-in zoom-in-95 duration-150"
+                          className="absolute bottom-full right-0 mb-2 w-[min(18rem,calc(100vw-3rem))] p-3 rounded-xl bg-surface border border-border shadow-lg text-xs text-fg-secondary leading-relaxed z-30 animate-in fade-in zoom-in-95 duration-150"
                         >
                           <p className="font-semibold text-fg mb-1">
                             Cancelación institucional

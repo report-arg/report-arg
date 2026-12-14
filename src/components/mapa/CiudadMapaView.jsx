@@ -99,9 +99,9 @@ export default function CiudadMapaView() {
             <>
               <MapaReclamos reclamos={visibles} height="500px" onMarkerClick={setSeleccionado} />
               {visibles.length === 0 && (
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-surface/95 backdrop-blur-md border border-border rounded-xl px-4 py-2.5 flex items-center gap-2 text-sm font-semibold text-fg-secondary shadow-md whitespace-nowrap z-[1000]">
-                  <MapPin size={16} className="text-primary-fg" />
-                  No hay reclamos con ubicación para este filtro
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 max-w-[calc(100%-2rem)] bg-surface/95 backdrop-blur-md border border-border rounded-xl px-4 py-2.5 flex items-center justify-center gap-2 text-center text-sm font-semibold text-fg-secondary shadow-md z-[1000]">
+                  <MapPin size={16} className="text-primary-fg shrink-0" />
+                  <span>No hay reclamos con ubicación para este filtro</span>
                 </div>
               )}
             </>

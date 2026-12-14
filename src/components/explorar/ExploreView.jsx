@@ -189,15 +189,15 @@ export default function ExploreView() {
         </div>
 
         {/* Dropdowns de Filtro */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="grid grid-cols-1 sm:flex sm:items-center gap-2 sm:flex-wrap">
           {/* Filtro por Estado: SÓLO cuando se ven Reclamos */}
           {tipo === "reclamo" && (
             <StatusDropdown
               value={estado}
               onChange={(nuevoEstado) => setEstado(nuevoEstado)}
               placeholder="Todos los estados"
-              triggerClassName="w-full sm:w-auto min-w-[155px]"
-              menuClassName="right-0 w-[210px]"
+              triggerClassName="w-full sm:w-auto sm:min-w-[155px]"
+              menuClassName="left-0 w-full sm:left-auto sm:right-0 sm:w-[210px]"
             />
           )}
 
@@ -209,8 +209,8 @@ export default function ExploreView() {
             showAllOption={true}
             allOptionLabel="Todas las categorías"
             placeholder="Categoría"
-            triggerClassName="w-full sm:w-auto min-w-[155px]"
-            menuClassName="right-0 w-[240px] max-w-[calc(100vw-2rem)] sm:w-64"
+            triggerClassName="w-full sm:w-auto sm:min-w-[155px]"
+            menuClassName="left-0 w-full sm:left-auto sm:right-0 sm:w-64"
           />
         </div>
       </div>

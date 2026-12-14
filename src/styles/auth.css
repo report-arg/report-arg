@@ -86,12 +86,19 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
 }
 
 @media (max-width: 1023px) {
+  .login-container {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
   .login-left {
     display: none;
   }
 
   .login-right {
-    padding: 2rem;
+    padding: 1.5rem 1rem;
+    overflow-y: visible;
   }
 
   .login-logo-mobile {
