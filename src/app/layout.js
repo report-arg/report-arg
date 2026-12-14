@@ -13,7 +13,7 @@ const manrope = Manrope({
 });
 
 export const metadata = {
-  title: "ReportARG - Participación Ciudadana",
+  title: "ReportARG",
   description: "Plataforma de conexión entre ciudadanos e instituciones",
   icons: {
     icon: "/icon.svg",
