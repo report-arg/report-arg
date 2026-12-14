@@ -74,7 +74,7 @@ export async function createInformePdf({ informe, institucion }) {
     const max = Math.max(...items.map((item) => item.cantidad), 1);
     items.forEach((item, index) => {
       nextPage(21);
-      const width = ((pageWidth - margin * 2 - 56) * item.cantidad) / max;
+      const width = ((pageWidth - margin * 2 - 70) * item.cantidad) / max;
       const nombre = String(item.nombre || 'Sin nombre');
       const etiqueta = nombre.length > 26 ? `${nombre.slice(0, 23)}...` : nombre;
       doc.setFont('helvetica', 'normal');
@@ -82,7 +82,7 @@ export async function createInformePdf({ informe, institucion }) {
       doc.setTextColor(51, 65, 85);
       doc.text(etiqueta, margin, y + 4);
       doc.setFillColor(226, 232, 240);
-      doc.roundedRect(margin + 52, y, pageWidth - margin * 2 - 56, 7, 1.5, 1.5, 'F');
+      doc.roundedRect(margin + 52, y, pageWidth - margin * 2 - 70, 7, 1.5, 1.5, 'F');
       if (item.cantidad > 0) {
         doc.setFillColor(...COLORS[index % COLORS.length]);
         doc.roundedRect(margin + 52, y, Math.max(width, 2), 7, 1.5, 1.5, 'F');
@@ -129,10 +129,10 @@ export async function createInformePdf({ informe, institucion }) {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text('No hay reclamos para mostrar en este período.', margin, y);
   } else {
     informe.mayorImpacto.forEach((reclamo, index) => {
-      nextPage(15);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 35, 66);
       const title = `${index + 1}. ${reclamo.titulo || 'Reclamo sin título'}`;
       const titleLines = doc.splitTextToSize(title, pageWidth - margin * 2);
+      nextPage(titleLines.length * 4.5 + 16);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 35, 66);
       doc.text(titleLines, margin, y);
       y += titleLines.length * 4.5 + 2;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(71, 85, 105);

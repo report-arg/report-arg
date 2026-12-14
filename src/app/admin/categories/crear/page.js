@@ -92,6 +92,7 @@ export default function CrearCategoriaPage() {
           <Input
             label="Nombre de la categoría"
             required
+            maxLength={50}
             error={errors.nombre}
             value={form.nombre}
             onChange={(e) => setForm((prev) => ({ ...prev, nombre: e.target.value }))}
@@ -105,7 +106,7 @@ export default function CrearCategoriaPage() {
             onChange={(e) => setForm((prev) => ({ ...prev, descripcion: e.target.value }))}
             placeholder="Breve descripción del alcance operativo y problemáticas cubiertas por esta categoría..."
             rows={3}
-            maxLength={300}
+            maxLength={255}
             showCount
           />
 

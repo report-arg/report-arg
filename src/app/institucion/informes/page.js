@@ -76,7 +76,10 @@ export default function InformesInstitucionPage() {
         if (!response.data?.ok) throw new Error(response.data?.mensaje);
         if (active) setInforme(response.data.data);
       } catch (requestError) {
-        if (active) setError(requestError.response?.data?.mensaje || "No se pudo generar el informe. Intentá nuevamente.");
+        if (active) {
+          setInforme(null);
+          setError(requestError.response?.data?.mensaje || "No se pudo generar el informe. Intentá nuevamente.");
+        }
       } finally {
         if (active) setLoading(false);
       }

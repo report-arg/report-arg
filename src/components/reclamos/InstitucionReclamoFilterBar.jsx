@@ -292,15 +292,17 @@ export default function InstitucionReclamoFilterBar({
       {/* Fila 3: Resumen de resultados + Filtros activos + Botón Limpiar filtros */}
       <div className="pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span>
-            Total:{" "}
-            <strong className="text-fg">{total}</strong>{" "}
-            {total === 1 ? "reclamo asignado" : "reclamos asignados"}
-          </span>
+          {!rangoFechasInvalido && (
+            <span>
+              Total:{" "}
+              <strong className="text-fg">{total}</strong>{" "}
+              {total === 1 ? "reclamo asignado" : "reclamos asignados"}
+            </span>
+          )}
 
           {hayFiltrosActivos && (
             <>
-              <span className="mx-1 text-border">|</span>
+              {!rangoFechasInvalido && <span className="mx-1 text-border">|</span>}
               <span className="font-semibold text-fg-secondary">
                 Criterios activos:
               </span>

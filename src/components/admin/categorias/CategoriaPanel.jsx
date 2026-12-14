@@ -45,6 +45,7 @@ const TIPO_CONFIG = {
 export default function CategoriaPanel() {
   const router = useRouter();
   const [categorias, setCategorias] = useState([]);
+  const [resumenGlobal, setResumenGlobal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -96,7 +97,15 @@ export default function CategoriaPanel() {
         if (!isMountedRef.current || currentReqId !== reqIdRef.current) return;
 
         if (res.data?.ok) {
-          setCategorias(res.data.data || []);
+          const lista = res.data.data || [];
+          setCategorias(lista);
+          if (!search?.trim() && !tipo && !estado) {
+            setResumenGlobal({
+              total: lista.length,
+              activas: lista.filter((c) => c.estado === "activo").length,
+              inactivas: lista.filter((c) => c.estado === "inactivo").length,
+            });
+          }
         } else {
           setError(res.data?.mensaje || "Error al cargar categorías");
         }
@@ -125,10 +134,14 @@ export default function CategoriaPanel() {
     fetchCategorias(debouncedBusqueda, filtroTipo, filtroEstado);
   }, [debouncedBusqueda, filtroTipo, filtroEstado, fetchCategorias]);
 
-  // Métricas
-  const totalCategorias = categorias.length;
-  const activasCount = categorias.filter((c) => c.estado === "activo").length;
-  const inactivasCount = categorias.filter((c) => c.estado === "inactivo").length;
+  // Métricas globales (preservadas aunque haya filtros activos)
+  const totalCategorias = resumenGlobal ? resumenGlobal.total : categorias.length;
+  const activasCount = resumenGlobal
+    ? resumenGlobal.activas
+    : categorias.filter((c) => c.estado === "activo").length;
+  const inactivasCount = resumenGlobal
+    ? resumenGlobal.inactivas
+    : categorias.filter((c) => c.estado === "inactivo").length;
 
   // Acciones
   async function handleConfirmBaja() {
