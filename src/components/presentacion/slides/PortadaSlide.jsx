@@ -26,14 +26,11 @@ export default function PortadaSlide(props) {
       <div className="pointer-events-none absolute -top-40 right-0 size-[520px] rounded-full bg-primary/30 blur-3xl" aria-hidden="true" />
 
       <div className="relative flex flex-col md:flex-[1.25]">
-        <Image src="/logo.png" alt="ReportARG" width={1920} height={1080} priority className={cn("h-auto w-[220px] object-contain", entrada(activa, 0))} />
-        <h1 className={cn("mt-7 text-[48px] md:text-[76px] font-extrabold leading-none tracking-tight text-nav-fg", entrada(activa, 1))}>
-          Report<span className="text-nav-active-fg">ARG</span>
-        </h1>
-        <p className={cn("mt-5 max-w-[30ch] text-heading md:text-[23px] font-medium text-nav-fg-muted", entrada(activa, 2))}>
+        <Image src="/logo.png" alt="ReportARG" width={1920} height={1080} priority className={cn("h-auto w-[300px] md:w-[380px] object-contain", entrada(activa, 0))} />
+        <p className={cn("mt-6 max-w-[30ch] text-heading md:text-[23px] font-medium text-nav-fg-muted", entrada(activa, 1))}>
           Un canal confiable que conecta a ciudadanos e instituciones para reportar, dar seguimiento y analizar la gestión local.
         </p>
-        <dl className={cn("mt-10 grid grid-cols-1 gap-x-5 gap-y-1 border-t border-topbar-border pt-6 text-body-sm sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-y-2.5", entrada(activa, 3))}>
+        <dl className={cn("mt-10 grid grid-cols-1 gap-x-5 gap-y-1 border-t border-topbar-border pt-6 text-body-sm sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-y-2.5", entrada(activa, 2))}>
           {METADATOS.map(([termino, valor]) => (
             <div key={termino} className="contents">
               <dt className="font-semibold text-nav-fg-muted">{termino}</dt>
@@ -50,10 +47,19 @@ export default function PortadaSlide(props) {
             <ReclamoStatusBadge estado="En proceso" />
           </div>
           <h3 className="mt-3 text-heading text-fg">Luminaria apagada en la esquina de la plaza</h3>
-          <p className="text-body-sm text-fg-muted">Reclamo público · Barrio Centro</p>
+          <p className="text-body-sm text-fg-muted">Reclamo público · Ciudad de Viale</p>
           <ul className="mt-5 flex flex-col gap-3 border-t border-border pt-4">
-            {RECORRIDO.map(([estado, texto, hora]) => (
-              <li key={estado} className="flex items-center gap-3 text-body-sm font-semibold text-fg-secondary">
+            {RECORRIDO.map(([estado, texto, hora], idx) => (
+              <li
+                key={estado}
+                className={cn(
+                  "flex items-center gap-3 text-body-sm font-semibold text-fg-secondary",
+                  activa && "animate-in fade-in slide-in-from-left-3 duration-500",
+                  idx === 0 && "[animation-delay:240ms]",
+                  idx === 1 && "[animation-delay:380ms]",
+                  idx === 2 && "[animation-delay:520ms]"
+                )}
+              >
                 <ReclamoStatusBadge estado={estado} />
                 <span className="truncate">{texto}</span>
                 <span className="ml-auto whitespace-nowrap text-caption text-fg-muted">{hora}</span>
@@ -61,16 +67,16 @@ export default function PortadaSlide(props) {
             ))}
           </ul>
         </Card>
-        <Card official padding="sm" className={cn("flex items-center gap-3 self-end shadow-floating md:mr-10", entrada(activa, 4))}>
+        <Card official padding="sm" className={cn("flex items-center gap-3 self-center shadow-floating transition-transform duration-200 hover:-translate-y-0.5", entrada(activa, 4))}>
           <span className="grid size-10 place-items-center rounded-control bg-primary text-on-primary">
-            <Megaphone size={20} />
+            <Megaphone size={20} className="animate-pulse" />
           </span>
           <div>
             <p className="text-label text-fg">Comunicado oficial</p>
             <p className="text-caption text-fg-muted">Corte programado de agua · jueves</p>
           </div>
         </Card>
-        <span className="self-end text-micro text-nav-fg-muted">Ejemplo ilustrativo</span>
+        <span className="self-center text-micro text-nav-fg-muted">Ejemplo ilustrativo</span>
       </div>
     </SlideFrame>
   );

@@ -20,13 +20,19 @@ export default function AnalisisSlide(props) {
           <Layers size={24} aria-hidden="true" />
         </span>
         <p className="text-heading font-semibold text-fg">
-          La PP1 sentó las bases arquitectónicas: límites del sistema, reglas de negocio y el flujo de estados de cada reporte.
+          PP1 sentó las bases arquitectónicas: límites del sistema, reglas de negocio y el flujo de estados de cada reporte.
         </p>
       </Card>
 
       <div className="flex flex-1 flex-col justify-center">
         <ol className="relative grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-10">
-          <span className="absolute inset-x-[16.6%] top-7 hidden h-0.5 bg-linear-to-r from-primary to-info-border md:block" aria-hidden="true" />
+          <span
+            className={cn(
+              "absolute inset-x-[16.6%] top-7 hidden h-0.5 origin-left bg-linear-to-r from-primary to-info-border transition-transform duration-700 delay-300 md:block",
+              activa ? "scale-x-100" : "scale-x-0"
+            )}
+            aria-hidden="true"
+          />
           {PILARES.map(({ icono: Icono, titulo, detalle }, i) => (
             <li key={titulo} className={cn("relative flex gap-4 md:flex-col md:items-center md:text-center", entrada(activa, 3 + i))}>
               <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-on-primary ring-8 ring-bg">

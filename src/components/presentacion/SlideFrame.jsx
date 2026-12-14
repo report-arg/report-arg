@@ -1,4 +1,4 @@
-import { ReportArgLogo } from "@/components/brand/ReportArgLogo";
+import Image from "next/image";
 import { cn } from "@/utils/cn";
 
 const RETRASOS = [
@@ -21,7 +21,7 @@ export const entrada = (activa, orden = 0) =>
 /** Encabezado común: antetítulo, título y bajada. */
 export function SlideHeader({ activa, antetitulo, titulo, bajada }) {
   return (
-    <header className="flex flex-col gap-3">
+    <header className="flex flex-col gap-3 md:pr-36">
       <span className={cn("inline-flex items-center gap-2 text-label text-primary-fg", entrada(activa, 0))}>
         <span className="size-2 rounded-full bg-accent-yellow" aria-hidden="true" />
         {antetitulo}
@@ -52,10 +52,14 @@ export default function SlideFrame({ id, activa, posicion, numero, etiqueta, cla
         className
       )}
     >
+      {numero && (
+        <div className="flex justify-end md:pointer-events-none md:absolute md:right-[72px] md:top-12">
+          <Image src="/logo.png" alt="ReportARG" width={1920} height={1080} className="h-auto w-[96px] md:w-[116px] object-contain" />
+        </div>
+      )}
       {children}
       {numero && (
-        <footer className="mt-auto flex items-center justify-between text-caption text-fg-muted md:absolute md:inset-x-[72px] md:bottom-7">
-          <ReportArgLogo size={20} ariaLabel="ReportARG" />
+        <footer className="mt-auto flex items-center justify-end text-caption text-fg-muted md:absolute md:inset-x-[72px] md:bottom-7">
           <span>{String(numero).padStart(2, "0")}</span>
         </footer>
       )}

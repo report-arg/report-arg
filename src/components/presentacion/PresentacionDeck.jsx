@@ -7,14 +7,16 @@ import PortadaSlide from "./slides/PortadaSlide";
 import ProblemaSlide from "./slides/ProblemaSlide";
 import AnalisisSlide from "./slides/AnalisisSlide";
 import RolesSlide from "./slides/RolesSlide";
+import DemoFlujoSlide from "./slides/DemoFlujoSlide";
 
 const SLIDES = [
   { id: "portada", titulo: "Portada", Componente: PortadaSlide },
   { id: "problema", titulo: "El problema", Componente: ProblemaSlide },
   { id: "analisis", titulo: "Base de análisis y alcance", Componente: AnalisisSlide },
   { id: "roles", titulo: "Ecosistema de roles", Componente: RolesSlide },
+  { id: "demo", titulo: "Continuamos en la plataforma", Componente: DemoFlujoSlide },
 ];
-const PROGRESO = ["w-1/4", "w-2/4", "w-3/4", "w-full"];
+const PROGRESO = ["w-1/5", "w-2/5", "w-3/5", "w-4/5", "w-full"];
 const ANCHO = 1280;
 const ALTO = 720;
 const BARRA = 72;

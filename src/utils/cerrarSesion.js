@@ -15,9 +15,9 @@ function limpiarContextoTemporalSesion() {
   }
 }
 
-/** Cierra la sesión desde cualquier rol y vuelve al login. */
-export async function cerrarSesion() {
+/** Cierra la sesión desde cualquier rol y redirige al destino indicado. */
+export async function cerrarSesion(destino = "/login") {
   limpiarContextoTemporalSesion();
   await signOut({ redirect: false });
-  window.location.href = "/login";
+  window.location.href = destino;
 }

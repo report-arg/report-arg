@@ -36,28 +36,30 @@ export default function RolesSlide(props) {
         titulo="Un ecosistema diseñado para tres roles clave"
         bajada="Permisos y funcionalidades delimitadas para garantizar orden y confianza."
       />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
-        {ROLES.map(({ nombre, etiqueta, icono: Icono, tile, capacidades }, i) => (
-          <Card key={nombre} as="article" padding="none" className={cn("flex flex-col gap-4 p-5 md:p-7", entrada(activa, 3 + i))}>
-            <div className="flex items-center gap-3.5">
-              <span className={cn("grid size-12 shrink-0 place-items-center rounded-control", tile)}>
-                <Icono size={24} aria-hidden="true" />
-              </span>
-              <div className="flex flex-col items-start gap-1">
-                <h3 className="text-title text-fg">{nombre}</h3>
-                {etiqueta && <Badge variant="success" size="sm">{etiqueta}</Badge>}
+      <div className="flex flex-1 flex-col justify-center">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+          {ROLES.map(({ nombre, etiqueta, icono: Icono, tile, capacidades }, i) => (
+            <Card key={nombre} as="article" padding="none" className={cn("flex flex-col gap-4 p-5 md:p-7 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-floating", entrada(activa, 3 + i))}>
+              <div className="flex items-center gap-3.5">
+                <span className={cn("grid size-12 shrink-0 place-items-center rounded-control", tile)}>
+                  <Icono size={24} aria-hidden="true" />
+                </span>
+                <div className="flex flex-col items-start gap-1">
+                  <h3 className="text-title text-fg">{nombre}</h3>
+                  {etiqueta && <Badge variant="success" size="sm">{etiqueta}</Badge>}
+                </div>
               </div>
-            </div>
-            <ul className="flex flex-col gap-3 border-t border-border pt-4">
-              {capacidades.map((capacidad) => (
-                <li key={capacidad} className="flex gap-2.5 text-body text-fg-secondary">
-                  <Check size={18} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
-                  {capacidad}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        ))}
+              <ul className="flex flex-col gap-3 border-t border-border pt-4">
+                {capacidades.map((capacidad) => (
+                  <li key={capacidad} className="flex gap-2.5 text-body text-fg-secondary">
+                    <Check size={18} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+                    {capacidad}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ))}
+        </div>
       </div>
     </SlideFrame>
   );
