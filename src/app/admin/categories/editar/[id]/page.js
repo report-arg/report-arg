@@ -5,7 +5,8 @@ import { useRouter, useParams } from "next/navigation";
 import { Tag, Hash } from "lucide-react";
 import { toast } from "sonner";
 import FormPageLayout from "@/components/layout/FormPageLayout";
-import { Alert, Button, FormCardSkeleton, Input, Select, Textarea } from "@/components/ui";
+import CategoriaFormSkeleton from "@/components/admin/categorias/CategoriaFormSkeleton";
+import { Alert, Button, Input, Select, Textarea } from "@/components/ui";
 import apiClient from "@/services/apiClient";
 
 const OPCIONES_TIPO = [
@@ -95,13 +96,7 @@ export default function EditarCategoriaPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="w-full max-w-3xl mx-auto">
-        <FormCardSkeleton fields={4} />
-      </div>
-    );
-  }
+  if (loading) return <CategoriaFormSkeleton />;
 
   return (
     <FormPageLayout
