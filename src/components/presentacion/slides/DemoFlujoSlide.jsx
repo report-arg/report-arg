@@ -28,6 +28,13 @@ export default function DemoFlujoSlide(props) {
     return () => clearInterval(id);
   }, [activa, reducido]);
 
+  // Al volver con "atrás", el navegador restaura la página desde su caché con el botón aún cargando.
+  useEffect(() => {
+    const alMostrar = (e) => { if (e.persisted) setSaliendo(false); };
+    window.addEventListener("pageshow", alMostrar);
+    return () => window.removeEventListener("pageshow", alMostrar);
+  }, []);
+
   const handleIrALanding = async () => {
     if (saliendo) return;
     setSaliendo(true);
