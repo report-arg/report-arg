@@ -17,7 +17,14 @@ function limpiarContextoTemporalSesion() {
 
 /** Cierra la sesión desde cualquier rol y redirige al destino indicado. */
 export async function cerrarSesion(destino = "/login") {
+  // Al usarse directo en onClick={cerrarSesion}, React pasa un evento en lugar de string.
+  const url = typeof destino === "string" && destino.startsWith("/") && !destino.startsWith("//")
+    ? destino
+    : "/login";
   limpiarContextoTemporalSesion();
-  await signOut({ redirect: false });
-  window.location.href = destino;
+  try {
+    await signOut({ redirect: false });
+  } finally {
+    window.location.href = url;
+  }
 }

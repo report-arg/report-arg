@@ -302,4 +302,35 @@ describe('Seguridad y Manejo de Secretos (ADMIN-01 — Etapa 1)', () => {
       expect(global.window.location.href).toBe('');
     });
   });
+
+  describe('4. Cierre de sesión seguro (cerrarSesion)', () => {
+    const { cerrarSesion } = require('@/utils/cerrarSesion');
+    const { signOut } = require('next-auth/react');
+
+    test('ignora eventos de React recibidos como primer argumento y redirige a /login', async () => {
+      global.window = {
+        location: { href: '/admin' },
+        sessionStorage: {
+          length: 1,
+          key: () => 'reportarg_ciudad_contexto_1',
+          removeItem: jest.fn(),
+        },
+      };
+
+      await cerrarSesion({ type: 'click', preventDefault: jest.fn() });
+
+      expect(signOut).toHaveBeenCalledWith({ redirect: false });
+      expect(global.window.location.href).toBe('/login');
+      expect(global.window.sessionStorage.removeItem).toHaveBeenCalledWith('reportarg_ciudad_contexto_1');
+    });
+
+    test('respeta rutas internas válidas y bloquea redirecciones externas', async () => {
+      global.window = { location: { href: '/presentacion' } };
+      await cerrarSesion('/');
+      expect(global.window.location.href).toBe('/');
+
+      await cerrarSesion('//evil.example.com');
+      expect(global.window.location.href).toBe('/login');
+    });
+  });
 });

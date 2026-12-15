@@ -26,7 +26,8 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
 
 .login-left {
   flex: 1;
-  background-image: url(/fondo.png);
+  background-color: #014fce;
+  background-image: url(/fondo.webp), linear-gradient(180deg, #0439a5 0%, #014fce 100%);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

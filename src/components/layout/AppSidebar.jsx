@@ -128,7 +128,7 @@ export default function AppSidebar({
               {label}
             </Link>
           ))}
-          <button type="button" onClick={cerrarSesion} className={cn(ITEM, "w-full text-nav-fg-muted hover:text-nav-fg hover:bg-nav-hover cursor-pointer")}>
+          <button type="button" onClick={() => cerrarSesion()} className={cn(ITEM, "w-full text-nav-fg-muted hover:text-nav-fg hover:bg-nav-hover cursor-pointer")}>
             <LogOut size={18} aria-hidden="true" />
             Cerrar sesión
           </button>
