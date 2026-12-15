@@ -61,4 +61,24 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#contenido');
     expect(screen.getByRole('main')).toHaveAttribute('id', 'contenido');
   });
+
+  it('permite contraer y expandir la barra lateral en desktop persistiendo la preferencia', () => {
+    window.localStorage.clear();
+    render(
+      <AppShell sidebar={<AppSidebar navigation={NAV} />}>
+        Contenido
+      </AppShell>
+    );
+    const toggle = screen.getByRole('button', { name: 'Contraer barra lateral' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(toggle);
+    const expandir = screen.getByRole('button', { name: 'Expandir barra lateral' });
+    expect(expandir).toHaveAttribute('aria-expanded', 'false');
+    expect(window.localStorage.getItem('reportarg_sidebar_collapsed')).toBe('true');
+
+    fireEvent.click(expandir);
+    expect(screen.getByRole('button', { name: 'Contraer barra lateral' })).toHaveAttribute('aria-expanded', 'true');
+    expect(window.localStorage.getItem('reportarg_sidebar_collapsed')).toBe('false');
+  });
 });

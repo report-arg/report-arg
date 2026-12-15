@@ -92,7 +92,7 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
 
   const leftContent = (
     <div className="min-w-0 leading-tight">
-      <p className="text-micro uppercase text-nav-active-fg m-0 hidden sm:block">
+      <p className="text-micro uppercase text-nav-active-fg m-0 hidden lg:block truncate">
         Panel de Administración
       </p>
       <h2 className="text-label text-white m-0 truncate">
@@ -102,7 +102,7 @@ export default function AdminNavbar({ onOpenSidebar = () => {} }) {
   );
 
   const searchNode = (
-    <div ref={searchRef} className="relative hidden md:block w-56 lg:w-72">
+    <div ref={searchRef} className="relative hidden md:block w-40 lg:w-56 xl:w-72">
       <div className="relative flex items-center">
         <Search size={14} className="absolute left-3 text-fg-muted pointer-events-none" />
         <input

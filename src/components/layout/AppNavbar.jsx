@@ -88,7 +88,7 @@ export default function AppNavbar({
         )}
 
         {leftContent ? (
-          <div className="min-w-0 flex-1">{leftContent}</div>
+          <div className="min-w-0 flex-1 overflow-hidden">{leftContent}</div>
         ) : showBrand ? (
           <Link href="/" className="inline-flex items-center shrink-0" aria-label="ReportARG, inicio">
             <Image src="/logo.png" alt="ReportARG" width={1920} height={1080} className="w-[125px] h-auto object-contain" loading="eager" />
@@ -148,7 +148,7 @@ export default function AppNavbar({
             aria-label={`Menú de ${nombreMostrado}`}
             className="flex items-center gap-2 rounded-control p-1 cursor-pointer hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
           >
-            <span className="hidden md:block text-right leading-tight">
+            <span className="hidden lg:block text-right leading-tight">
               <span className="block text-caption font-semibold text-white">{nombreMostrado}</span>
               <span className="block text-micro tracking-normal text-nav-active-fg">{displayedRole}</span>
             </span>

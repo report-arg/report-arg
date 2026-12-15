@@ -146,6 +146,7 @@
   --control-md: 40px;
   --control-lg: 44px;
   --sidebar-width: 256px;
+  --sidebar-collapsed-width: 76px;
   --container-max: 1280px;
   --radius-full: 9999px;
 }
