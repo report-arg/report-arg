@@ -354,7 +354,7 @@ export default function ProfilePage({ embedded = false, fallbackHref = "/" }) {
             <p className="m-0 text-label text-fg">Sesión de usuario</p>
             <p className="m-0 text-caption text-fg-muted">Desconectá este dispositivo.</p>
           </div>
-          <Button variant="danger" size="sm" className="w-full sm:w-auto" onClick={cerrarSesion}>Cerrar sesión</Button>
+          <Button variant="danger" size="sm" className="w-full sm:w-auto" onClick={() => cerrarSesion()}>Cerrar sesión</Button>
         </Card>
       </div>
     </div>

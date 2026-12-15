@@ -181,7 +181,7 @@ export default function AppNavbar({
                   </button>
                 )}
                 <div className="my-1.5 border-t border-border" />
-                <button role="menuitem" type="button" onClick={cerrarSesion} className={`${MENU_ITEM} text-danger hover:text-danger`}>
+                <button role="menuitem" type="button" onClick={() => cerrarSesion()} className={`${MENU_ITEM} text-danger hover:text-danger`}>
                   <LogOut size={16} aria-hidden="true" /> Cerrar sesión
                 </button>
               </div>
