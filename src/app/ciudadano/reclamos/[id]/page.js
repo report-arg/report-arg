@@ -32,6 +32,7 @@ import {
 } from "@/utils/claimTimelineUtils";
 import ReclamoTimeline from "@/components/reclamos/ReclamoTimeline";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
+import { useReclamoNotificationSync } from "@/context/NotificationContext";
 
 function getExplicacionEstado(estado) {
   switch (estado) {
@@ -80,9 +81,9 @@ export default function ReclamoDetallePage() {
   const [loadingAfectado, setLoadingAfectado] = useState(false);
   const [mostrarTodoHistorial, setMostrarTodoHistorial] = useState(false);
 
-  const fetchDetalle = useCallback(() => {
+  const fetchDetalle = useCallback(({ silent = false } = {}) => {
     if (!params.id) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     apiClient.get(`/reclamos/${params.id}`)
       .then(r => r.data)
       .then(d => {
@@ -90,27 +91,36 @@ export default function ReclamoDetallePage() {
           setReclamo(d.data);
           setHistorial(d.data.historial || []);
           setActualizaciones(d.data.actualizaciones || []);
-          setEditForm({
-            titulo: d.data.titulo || "",
-            descripcion: d.data.descripcion || "",
-            direccion: d.data.direccion || "",
-          });
-        } else {
+          if (!silent) {
+            setEditForm({
+              titulo: d.data.titulo || "",
+              descripcion: d.data.descripcion || "",
+              direccion: d.data.direccion || "",
+            });
+          }
+        } else if (!silent) {
           setError(d.mensaje || "Error al obtener reclamo.");
           setErrorStatus(500);
         }
       })
       .catch(err => {
+        if (silent) return;
         const msg = err.response?.data?.mensaje || "No se pudo cargar el reclamo.";
         setError(msg);
         setErrorStatus(err.response?.status || 500);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, [params.id]);
 
   useEffect(() => {
     fetchDetalle();
   }, [fetchDetalle]);
+
+  useReclamoNotificationSync(params.id, () => {
+    fetchDetalle({ silent: true });
+  });
 
   const esAutor = session?.user?.id && Number(session.user.id) === Number(reclamo?.id_usuario);
   const puedeGestionarAutor = Boolean(esAutor && !esVisitante);

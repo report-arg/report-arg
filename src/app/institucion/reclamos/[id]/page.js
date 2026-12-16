@@ -23,6 +23,7 @@ import {
 } from "@/utils/claimTimelineUtils";
 
 import ReclamoTimeline from "@/components/reclamos/ReclamoTimeline";
+import { useReclamoNotificationSync } from "@/context/NotificationContext";
 
 const NOMBRES_EVENTO = {
   CANCELACION: "CANCELACIÓN",
@@ -142,28 +143,34 @@ export default function InstitucionReclamoDetallePage() {
   const [mostrarTooltipCancelar, setMostrarTooltipCancelar] = useState(false);
   const [modalFoto, setModalFoto] = useState(false);
 
-  const fetchDetalle = useCallback(async () => {
+  const fetchDetalle = useCallback(async ({ silent = false } = {}) => {
     if (!params.id) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       const res = await apiClient.get(`/reclamos/${params.id}`);
       if (res.data?.ok) {
         setReclamo(res.data.data);
         setHistorial(res.data.data.historial || []);
         setActualizaciones(res.data.data.actualizaciones || []);
-      } else {
+      } else if (!silent) {
         setError(res.data?.mensaje || "Error al cargar reclamo");
       }
     } catch (err) {
-      setError(err.response?.data?.mensaje || "Error al cargar reclamo");
+      if (!silent) {
+        setError(err.response?.data?.mensaje || "Error al cargar reclamo");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [params.id]);
 
   useEffect(() => {
     fetchDetalle();
   }, [fetchDetalle]);
+
+  useReclamoNotificationSync(params.id, () => {
+    fetchDetalle({ silent: true });
+  });
 
   async function ejecutarAvanzarEstado(nuevoEstado) {
     setSaving(true);

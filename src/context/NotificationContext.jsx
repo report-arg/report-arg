@@ -54,6 +54,15 @@ export function NotificationProvider({ children }) {
   const retryCountRef = useRef(0);
   const retryTimerRef = useRef(null);
   const abortControllerRef = useRef(null);
+  const listenersRef = useRef(new Set());
+
+  const subscribe = useCallback((listener) => {
+    if (typeof listener !== "function") return () => {};
+    listenersRef.current.add(listener);
+    return () => {
+      listenersRef.current.delete(listener);
+    };
+  }, []);
 
   const refresh = useCallback(
     async ({ limite = 50, filtro } = {}) => {
@@ -99,6 +108,16 @@ export function NotificationProvider({ children }) {
 
     let cancelled = false;
 
+    const notifyListeners = (payload, eventName) => {
+      listenersRef.current.forEach((listener) => {
+        try {
+          listener(payload, eventName);
+        } catch {
+          // No interrumpir otros suscriptores ante un error aislado
+        }
+      });
+    };
+
     const handleSseEvent = (evt) => {
       if (!evt) return;
       if (evt.event === "notification" && evt.data) {
@@ -109,6 +128,7 @@ export function NotificationProvider({ children }) {
           }
           return [evt.data, ...prev];
         });
+        notifyListeners(evt.data, evt.event);
       } else if (evt.event === "notification_updated" && evt.data) {
         setNotifs((prev) => {
           const exists = prev.some((item) => item.id === evt.data.id);
@@ -121,6 +141,7 @@ export function NotificationProvider({ children }) {
             return db - da;
           });
         });
+        notifyListeners(evt.data, evt.event);
       } else if (evt.event === "unread_count" && typeof evt.data?.noLeidas === "number") {
         setUnreadCount(evt.data.noLeidas);
       }
@@ -170,8 +191,8 @@ export function NotificationProvider({ children }) {
       } catch (err) {
         if (cancelled || err?.name === "AbortError") return;
       } finally {
-        setConnected(false);
         if (!cancelled) {
+          setConnected(false);
           const attempt = retryCountRef.current;
           const delay = Math.min(MAX_BACKOFF_MS, 1000 * Math.pow(2, attempt));
           retryCountRef.current = attempt + 1;
@@ -269,8 +290,9 @@ export function NotificationProvider({ children }) {
       markAsRead,
       markAllAsRead,
       markLocalAsRevoked,
+      subscribe,
     }),
-    [notifs, unreadCount, loading, connected, refresh, markAsRead, markAllAsRead, markLocalAsRevoked]
+    [notifs, unreadCount, loading, connected, refresh, markAsRead, markAllAsRead, markLocalAsRevoked, subscribe]
   );
 
   return (
@@ -289,9 +311,34 @@ const FALLBACK_CONTEXT = {
   markAsRead: async () => {},
   markAllAsRead: async () => {},
   markLocalAsRevoked: () => {},
+  subscribe: () => () => {},
 };
 
 export function useNotifications() {
   const ctx = useContext(NotificationContext);
   return ctx || FALLBACK_CONTEXT;
+}
+
+/**
+ * Suscribe una vista de detalle de reclamo a eventos SSE entrantes
+ * para refrescar silenciosamente cuando llega una notificación del mismo reclamo.
+ */
+export function useReclamoNotificationSync(reclamoId, onSync) {
+  const { subscribe } = useNotifications();
+  const onSyncRef = useRef(onSync);
+
+  useEffect(() => {
+    onSyncRef.current = onSync;
+  }, [onSync]);
+
+  useEffect(() => {
+    const targetId = Number(reclamoId);
+    if (!Number.isFinite(targetId) || targetId <= 0) return undefined;
+
+    return subscribe((notif) => {
+      if (Number(notif?.id_reclamo) === targetId) {
+        onSyncRef.current?.(notif);
+      }
+    });
+  }, [reclamoId, subscribe]);
 }
