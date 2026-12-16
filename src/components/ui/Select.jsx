@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Check, AlertCircle } from "lucide-react";
 import { useFloatingMenu } from "@/hooks/useFloatingMenu";
+import { cn } from "@/utils/cn";
 
 /**
  * Componente Select desplegable estilizado y reutilizable para ReportARG.
@@ -17,6 +18,7 @@ import { useFloatingMenu } from "@/hooks/useFloatingMenu";
  * @param {Array<string|number|{value: string|number, label: string}>} props.options - Lista de opciones
  * @param {string} [props.placeholder] - Texto por defecto cuando no hay valor seleccionado
  * @param {boolean} [props.disabled=false]
+ * @param {'md'|'sm'} [props.size='md'] - Variante de tamaño ('md' para formularios, 'sm' para barras de filtros compactas)
  * @param {string} [props.className] - Clases para el botón trigger
  * @param {string} [props.containerClassName] - Clases para el contenedor exterior
  * @param {string} [props.id] - ID accesible opcional
@@ -28,6 +30,7 @@ export default function Select({
   options = [],
   placeholder = "Seleccionar...",
   disabled = false,
+  size = "md",
   required = false,
   error,
   reserveErrorSpace = false,
@@ -138,17 +141,23 @@ export default function Select({
     triggerRef.current?.focus();
   }
 
+  const esCompacto = size === "sm";
+
   return (
     <div
       ref={containerRef}
-      className={`relative w-full ${containerClassName}`}
+      className={cn("relative w-full", containerClassName)}
       onKeyDown={handleKeyDown}
     >
       {label && (
         <label
           id={`${selectId}-label`}
           htmlFor={selectId}
-          className="block text-label text-fg mb-1.5"
+          className={
+            esCompacto
+              ? "block text-xs font-semibold text-fg-muted mb-1"
+              : "block text-label text-fg mb-1.5"
+          }
         >
           {label}
           {required && <span className="text-danger ml-1">*</span>}
@@ -173,17 +182,30 @@ export default function Select({
             handleSelect(e.target.value);
           }
         }}
-        className={`w-full min-h-10 rounded-control border bg-surface px-3 py-2 text-body-sm text-left transition-all flex items-center justify-between gap-2 cursor-pointer shadow-2xs select-none ${
+        className={cn(
+          "w-full border bg-surface text-left transition-all flex items-center justify-between cursor-pointer select-none",
+          esCompacto
+            ? "h-9 rounded-xl px-3.5 gap-2.5 text-xs shadow-xs"
+            : "min-h-10 rounded-control px-3 py-2 gap-2 text-body-sm shadow-2xs",
           disabled
             ? "border-border/50 text-fg-muted/50 cursor-not-allowed bg-surface-sunken/40"
             : isOpen
-            ? "border-primary ring-2 ring-primary/20 text-fg"
+            ? "border-primary ring-2 ring-primary/20 text-fg focus:outline-hidden"
             : error
-            ? "border-danger text-fg focus-visible:outline-none focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/20"
-            : "border-border-input text-fg hover:border-fg-muted hover:bg-surface-sunken/30 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
-        } ${className}`}
+            ? "border-danger text-fg focus-visible:outline-hidden focus-visible:border-danger focus-visible:ring-2 focus-visible:ring-danger/20"
+            : esCompacto
+            ? "border-border text-fg-secondary hover:border-border-strong focus:outline-hidden focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+            : "border-border-input text-fg hover:border-fg-muted hover:bg-surface-sunken/30 focus-visible:outline-hidden focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
+          className
+        )}
       >
-        <span className={`truncate font-medium ${selectedOption ? "text-fg" : "text-fg-muted"}`}>
+        <span
+          className={cn(
+            "truncate",
+            esCompacto ? "font-semibold" : "font-medium",
+            selectedOption ? "text-fg" : "text-fg-muted"
+          )}
+        >
           {selectedOption ? selectedOption.label : placeholder}
         </span>
 
@@ -218,13 +240,17 @@ export default function Select({
                 aria-selected={isSelected}
                 onClick={() => handleSelect(opt.value)}
                 onMouseEnter={() => setHighlightedIndex(idx)}
-                className={`px-3 py-2 rounded-sm text-body-sm font-medium cursor-pointer transition-colors flex items-center justify-between gap-2 select-none ${
+                className={cn(
+                  "rounded-sm cursor-pointer transition-colors flex items-center justify-between gap-2 select-none",
+                  esCompacto ? "px-3 py-2 text-xs" : "px-3 py-2 text-body-sm",
                   isSelected
-                    ? "bg-primary-subtle text-primary-fg font-semibold"
+                    ? esCompacto
+                      ? "bg-primary-subtle text-fg font-bold"
+                      : "bg-primary-subtle text-primary-fg font-semibold"
                     : isHighlighted
-                    ? "bg-surface-sunken text-fg"
-                    : "text-fg-secondary hover:text-fg hover:bg-surface-sunken/60"
-                }`}
+                    ? "bg-surface-sunken text-fg font-medium"
+                    : "font-medium text-fg-secondary hover:text-fg hover:bg-surface-sunken/60"
+                )}
               >
                 <span className="truncate">{opt.label}</span>
                 {isSelected && (

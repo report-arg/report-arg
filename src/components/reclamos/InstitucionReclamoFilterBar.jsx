@@ -22,7 +22,7 @@ import {
 } from "@/utils/dateFormatters";
 
 const CLASE_FECHA_BASE =
-  "w-full h-9 pl-8 pr-2 rounded-xl border bg-surface text-xs text-fg focus:outline-hidden focus:ring-2 transition-all shadow-2xs";
+  "w-full h-9 pl-8 pr-2 rounded-xl border bg-surface text-xs text-fg focus:outline-hidden focus:ring-2 transition-all shadow-xs";
 const CLASE_FECHA_VALIDA =
   "border-border hover:border-border-strong focus:border-primary focus:ring-primary/20";
 const CLASE_FECHA_INVALIDA =
@@ -109,7 +109,7 @@ export default function InstitucionReclamoFilterBar({
               value={busqueda}
               onChange={(e) => onBusquedaChange?.(e.target.value)}
               placeholder="Buscar por ID (#0042), título o dirección..."
-              className="w-full h-9 pl-9 pr-8 rounded-xl border border-border bg-surface text-xs text-fg placeholder:text-fg-muted/70 hover:border-border-strong focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-2xs"
+              className="w-full h-9 pl-9 pr-8 rounded-xl border border-border hover:border-border-strong bg-surface text-xs text-fg placeholder:text-fg-muted/70 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-xs"
             />
             {busqueda && (
               <button
@@ -148,9 +148,9 @@ export default function InstitucionReclamoFilterBar({
             type="button"
             aria-pressed={Boolean(demorado)}
             onClick={() => onDemoradoChange?.(!demorado)}
-            className={`h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition-all cursor-pointer select-none ${
+            className={`h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border shadow-xs transition-all cursor-pointer select-none ${
               demorado
-                ? "bg-warning-subtle text-warning border-warning-border shadow-2xs"
+                ? "bg-warning-subtle text-warning border-warning-border"
                 : "bg-surface text-fg-secondary border-border hover:border-border-strong hover:text-fg"
             }`}
           >
@@ -215,6 +215,7 @@ export default function InstitucionReclamoFilterBar({
           <Select
             id={`${id}-visibilidad`}
             label="Visibilidad"
+            size="sm"
             value={visibilidad}
             options={VISIBILIDAD_OPTIONS}
             onChange={onVisibilidadChange}
