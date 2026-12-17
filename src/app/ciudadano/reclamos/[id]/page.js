@@ -4,9 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
-  ArrowLeft, MapPin, Building2, Calendar, History, MessageSquare,
-  AlertTriangle, UserCheck, Edit3, XCircle, Check, Loader2, RefreshCw,
-  ThumbsUp, Users, CheckCircle2, Image as ImageIcon, Plus, Eye, ShieldAlert
+  ArrowLeft, Building2, AlertTriangle, Edit3, XCircle, Check, RefreshCw,
+  ThumbsUp, Users, Plus
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
 import {
@@ -17,20 +16,20 @@ import {
   ModalFooter,
   ConfirmModal,
   Badge,
-  StatusBadge,
   ImageViewer,
   ReclamoDetailSkeleton,
 } from "@/components/ui";
-import { getCategoryIcon } from "@/components/brand/icons";
-import { formatearFecha, formatearFechaCorta, tiempoRelativo } from "@/utils/dateFormatters";
+import { tiempoRelativo } from "@/utils/dateFormatters";
 import { toast } from "sonner";
 
-import { 
-  getNombreEvento, 
-  getNodeStyle, 
-  renderContenidoEvento 
-} from "@/utils/claimTimelineUtils";
 import ReclamoTimeline from "@/components/reclamos/ReclamoTimeline";
+import ReclamoDetailHeader from "@/components/reclamos/ReclamoDetailHeader";
+import ReclamoActualizacionesSection from "@/components/reclamos/ReclamoActualizacionesSection";
+import ReclamoHistorialSection from "@/components/reclamos/ReclamoHistorialSection";
+import {
+  ReclamoCanceladoBanner,
+  ReclamoResueltoBanner,
+} from "@/components/reclamos/ReclamoEstadoBanners";
 import { useCiudadanoCiudad } from "@/context/CiudadanoCiudadContext";
 import { useReclamoNotificationSync } from "@/context/NotificationContext";
 
@@ -79,7 +78,6 @@ export default function ReclamoDetallePage() {
   const [mostrarFormActualizacion, setMostrarFormActualizacion] = useState(false);
   const [submittingActualizacion, setSubmittingActualizacion] = useState(false);
   const [loadingAfectado, setLoadingAfectado] = useState(false);
-  const [mostrarTodoHistorial, setMostrarTodoHistorial] = useState(false);
 
   const fetchDetalle = useCallback(({ silent = false } = {}) => {
     if (!params.id) return;
@@ -289,8 +287,6 @@ export default function ReclamoDetallePage() {
 
   if (!reclamo) return null;
 
-  const CategoryIcon = getCategoryIcon(reclamo.categoriaCodigo || reclamo.categoriaNombre, reclamo.categoriaNombre);
-  const currentStepIdx = ["Pendiente", "En revisión", "En proceso", "Resuelto", "Cancelado"].findIndex(p => p === reclamo.estado);
   const tiempoEnEstado = tiempoRelativo(reclamo.fecha_ultimo_cambio_estado || reclamo.fecha_creacion);
 
   return (
@@ -313,125 +309,45 @@ export default function ReclamoDetallePage() {
 
         {/* 1. INFORMACIÓN PRINCIPAL */}
         <div className="p-4 sm:px-5 sm:py-4">
+          <ReclamoDetailHeader
+            reclamo={reclamo}
+            onOpenPhoto={() => setModalFoto(true)}
+            actions={
+              <>
+                {puedeGestionarAutor && esPendiente && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Edit3 size={13} />}
+                      onClick={() => setEditModal(true)}
+                    >
+                      Editar
+                    </Button>
+                    <Button
+                      variant="danger-soft"
+                      size="sm"
+                      leftIcon={<XCircle size={13} />}
+                      onClick={() => setCancelModal(true)}
+                    >
+                      Cancelar
+                    </Button>
+                  </>
+                )}
 
-          {/* Fila superior: Título del reclamo primero + acciones contextuales a la derecha */}
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-fg tracking-tight leading-snug">
-              {reclamo.titulo}
-            </h1>
-
-            {/* Acciones contextuales del ciudadano creador */}
-            <div className="flex items-center gap-2 shrink-0">
-              {puedeGestionarAutor && esPendiente && (
-                <>
+                {puedeGestionarAutor && (reclamo.estado === "Resuelto" || reclamo.estado === "Cancelado") && (
                   <Button
                     variant="outline"
                     size="sm"
-                    leftIcon={<Edit3 size={13} />}
-                    onClick={() => setEditModal(true)}
+                    leftIcon={<RefreshCw size={13} />}
+                    onClick={() => setReopenModal(true)}
                   >
-                    Editar
+                    Reabrir reclamo
                   </Button>
-                  <Button
-                    variant="danger-soft"
-                    size="sm"
-                    leftIcon={<XCircle size={13} />}
-                    onClick={() => setCancelModal(true)}
-                  >
-                    Cancelar
-                  </Button>
-                </>
-              )}
-
-              {puedeGestionarAutor && (reclamo.estado === "Resuelto" || reclamo.estado === "Cancelado") && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  leftIcon={<RefreshCw size={13} />}
-                  onClick={() => setReopenModal(true)}
-                >
-                  Reabrir reclamo
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Metadata limpia debajo del título: Estado como único badge + elementos discretos */}
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-fg-secondary mb-3 pb-3 border-b border-border">
-            {/* Estado como único badge principal */}
-            <StatusBadge status={reclamo.estado} size="sm" />
-
-            {/* Categoría: icono + texto sin pill */}
-            {reclamo.categoriaNombre && (
-              <>
-                <span className="text-border select-none hidden sm:inline">·</span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-fg">
-                  <CategoryIcon size={13} className="text-primary-fg shrink-0" />
-                  <span>{reclamo.categoriaNombre}</span>
-                </span>
+                )}
               </>
-            )}
-
-            {/* Visibilidad: icono + texto discreto */}
-            <span className="text-border select-none hidden sm:inline">·</span>
-            <span className="inline-flex items-center gap-1 text-fg-muted">
-              {reclamo.visibilidad === "privado" ? (
-                <>
-                  <ShieldAlert size={13} className="text-warning shrink-0" />
-                  <span>Privado</span>
-                </>
-              ) : (
-                <>
-                  <Eye size={13} className="shrink-0" />
-                  <span>Público</span>
-                </>
-              )}
-            </span>
-
-            {/* Ubicación: icono + texto */}
-            {reclamo.direccion && (
-              <>
-                <span className="text-border select-none hidden sm:inline">·</span>
-                <span className="inline-flex items-center gap-1 text-fg-muted">
-                  <MapPin size={13} className="shrink-0" />
-                  <span>{reclamo.direccion}</span>
-                </span>
-              </>
-            )}
-
-            {/* Fecha: icono + fecha corta */}
-            <span className="text-border select-none hidden sm:inline">·</span>
-            <span className="inline-flex items-center gap-1 text-fg-muted">
-              <Calendar size={13} className="shrink-0" />
-              <span>{formatearFechaCorta(reclamo.fecha_creacion)}</span>
-            </span>
-
-            {/* Editado: texto secundario sutil, sin badge */}
-            {reclamo.editado === 1 && (
-              <span className="text-xs text-fg-muted italic">
-                (editado)
-              </span>
-            )}
-          </div>
-
-          {/* Descripción */}
-          <div className="text-sm text-fg-secondary leading-relaxed whitespace-pre-line">
-            {reclamo.descripcion}
-          </div>
-
-          {/* Foto adjunta: acción discreta sin imagen estirada fija */}
-          {reclamo.imagen && (
-            <div className="mt-3">
-              <button
-                type="button"
-                onClick={() => setModalFoto(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary-fg bg-primary-subtle hover:bg-primary-subtle/80 border border-primary/20 transition-colors cursor-pointer shadow-2xs"
-              >
-                <ImageIcon size={14} />
-                <span>Ver foto adjunta</span>
-              </button>
-            </div>
-          )}
+            }
+          />
         </div>
 
         {/* 2. INSTITUCIÓN RESPONSABLE (Sección compacta) */}
@@ -456,222 +372,120 @@ export default function ReclamoDetallePage() {
           </div>
         </div>
 
-        {/* 3. SEGUIMIENTO DEL RECLAMO (Stepper informativo sin cajas ni controles administrativos) */}
+        {/* 3. SEGUIMIENTO DEL RECLAMO (Stepper informativo sin controles administrativos) */}
         <div className="p-4 sm:px-5 sm:py-4">
           <h2 className="text-xs font-bold uppercase tracking-wider text-fg-muted mb-3">
             Seguimiento
           </h2>
 
-          <ReclamoTimeline 
-            estadoActual={reclamo.estado}
-            tiempoEnEstado={tiempoEnEstado}
-            variant="citizen"
-          />
+          {reclamo.estado === 'Cancelado' ? (
+            <ReclamoCanceladoBanner
+              canceladoPorText={
+                <>
+                  Cancelado por:{" "}
+                  <strong>
+                    {reclamo.cancelado_por_tipo === 'ciudadano'
+                      ? 'vos (Ciudadano)'
+                      : 'la institución'}
+                  </strong>
+                </>
+              }
+              motivo={reclamo.motivo_cancelacion}
+              tiempoEnEstado={tiempoEnEstado}
+            />
+          ) : (
+            <>
+              <ReclamoTimeline
+                estadoActual={reclamo.estado}
+                tiempoEnEstado={tiempoEnEstado}
+                variant="citizen"
+              />
 
-          {/* Explicación del estado actual (liviana, con bullet y tiempo asociado sin contenedor pesado) */}
-          <div className="mt-2.5 text-xs flex items-start gap-2">
-            {reclamo.estado === 'Cancelado' ? (
-              <>
-                <span className="w-1.5 h-1.5 rounded-full bg-danger-solid mt-1.5 shrink-0" />
-                <p className="text-fg-secondary leading-relaxed">
-                  <span className="font-semibold text-danger">
-                    Reclamo cancelado {reclamo.cancelado_por_tipo === 'ciudadano' ? 'por vos (Ciudadano)' : 'por la institución'}.
-                  </span>
-                  {reclamo.motivo_cancelacion && (
-                    <span className="ml-1 text-fg-secondary">Motivo: {reclamo.motivo_cancelacion}</span>
-                  )}
-                  {tiempoEnEstado && (
-                    <span className="text-fg-muted ml-1.5">· {tiempoEnEstado}</span>
-                  )}
-                </p>
-              </>
-            ) : reclamo.estado === 'Resuelto' ? (
-              <>
-                <span className="w-1.5 h-1.5 rounded-full bg-success-solid mt-1.5 shrink-0" />
-                <p className="text-fg-secondary leading-relaxed">
-                  <span className="font-semibold text-success">
-                    El reclamo fue marcado como resuelto por la institución.
-                  </span>
-                  {reclamo.mensaje_resolucion && (
-                    <span className="italic ml-1 text-fg-secondary">&ldquo;{reclamo.mensaje_resolucion}&rdquo;</span>
-                  )}
-                  {tiempoEnEstado && (
-                    <span className="text-fg-muted ml-1.5">· {tiempoEnEstado}</span>
-                  )}
-                </p>
-              </>
-            ) : (
-              <>
-                <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                <p className="text-fg-secondary leading-relaxed">
-                  <span className="text-fg font-medium">{getExplicacionEstado(reclamo.estado)}</span>
-                  {tiempoEnEstado && (
-                    <span className="text-fg-muted ml-1.5">· {tiempoEnEstado}</span>
-                  )}
-                </p>
-              </>
-            )}
-          </div>
+              {reclamo.estado === 'Resuelto' ? (
+                <ReclamoResueltoBanner
+                  titulo="El reclamo fue marcado como resuelto por la institución"
+                  mensaje={reclamo.mensaje_resolucion}
+                  tiempoEnEstado={tiempoEnEstado}
+                />
+              ) : (
+                <div className="mt-3 text-xs flex items-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
+                  <p className="text-fg-secondary leading-relaxed">
+                    <span className="text-fg font-medium">{getExplicacionEstado(reclamo.estado)}</span>
+                    {tiempoEnEstado && (
+                      <span className="text-fg-muted ml-1.5">· {tiempoEnEstado}</span>
+                    )}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
         </div>
 
         {/* 4. ACTUALIZACIONES (Novedades y notas) */}
         <div id="actualizaciones" className="p-4 sm:px-5 sm:py-4 scroll-mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <div className="flex items-center gap-2">
-              <MessageSquare size={15} className="text-primary-fg" />
-              <h2 className="text-sm font-bold text-fg">
-                Actualizaciones
-              </h2>
-              {actualizaciones.length > 0 && (
-                <span className="text-xs font-semibold text-fg-muted">
-                  ({actualizaciones.length})
-                </span>
-              )}
-            </div>
-
-            {puedeGestionarAutor && esPendiente && !mostrarFormActualizacion && (
-              <Button
-                variant="outline"
-                size="sm"
-                leftIcon={<Plus size={13} />}
-                onClick={() => setMostrarFormActualizacion(true)}
-              >
-                Agregar actualización
-              </Button>
-            )}
-          </div>
-
-          {/* Estado vacío unificado y discreto */}
-          {actualizaciones.length === 0 ? (
-            <p className="text-xs text-fg-muted italic py-1">
-              No hay novedades todavía. Cuando la institución publique una actualización, la vas a ver acá.
-            </p>
-          ) : (
-            <div className="space-y-2.5">
-              {actualizaciones.map((act) => {
-                const esInst = act.tipo_autor === 'institucion';
-                const autorTitulo = esInst
-                  ? (act.institucionNombre || 'Institución asignada')
-                  : (act.autorNombre || 'Ciudadano');
-
-                return (
-                  <div
-                    key={act.id || act.id_actualizacion}
-                    className={`p-3 rounded-xl border text-xs ${
-                      esInst
-                        ? 'bg-primary-subtle/25 border-primary/25 border-l-4 border-l-primary'
-                        : 'bg-surface-sunken/60 border-border'
-                    }`}
+          <ReclamoActualizacionesSection
+            actualizaciones={actualizaciones}
+            initialLimit={3}
+            emptyMessage="No hay novedades todavía. Cuando la institución publique una actualización, la vas a ver acá."
+            headerAction={
+              puedeGestionarAutor && esPendiente && !mostrarFormActualizacion ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<Plus size={13} />}
+                  onClick={() => setMostrarFormActualizacion(true)}
+                >
+                  Agregar actualización
+                </Button>
+              ) : null
+            }
+          >
+            {puedeGestionarAutor && esPendiente && mostrarFormActualizacion && (
+              <form onSubmit={handleAgregarActualizacion} className="mt-3 p-3.5 rounded-xl bg-surface-sunken/80 border border-border space-y-3">
+                <Textarea
+                  label="Nueva actualización"
+                  value={nuevaActualizacion}
+                  onChange={(e) => setNuevaActualizacion(e.target.value)}
+                  placeholder="Escribí aquí nuevos detalles o novedades sobre tu reclamo..."
+                  rows={3}
+                  required
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setMostrarFormActualizacion(false);
+                      setNuevaActualizacion("");
+                    }}
+                    disabled={submittingActualizacion}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-fg">
-                          {autorTitulo}
-                        </span>
-                        <Badge variant={esInst ? "primary" : "neutral"} size="sm">
-                          {esInst ? "Institución" : "Ciudadano"}
-                        </Badge>
-                      </div>
-                      <span className="text-xs text-fg-muted">
-                        {formatearFecha(act.fecha_creacion)}
-                      </span>
-                    </div>
-                    <p className="text-fg-secondary leading-relaxed whitespace-pre-line">
-                      {act.texto}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Formulario desplegable para nueva actualización */}
-          {puedeGestionarAutor && esPendiente && mostrarFormActualizacion && (
-            <form onSubmit={handleAgregarActualizacion} className="mt-3 p-3.5 rounded-xl bg-surface-sunken/80 border border-border space-y-3">
-              <Textarea
-                label="Nueva actualización"
-                value={nuevaActualizacion}
-                onChange={(e) => setNuevaActualizacion(e.target.value)}
-                placeholder="Escribí aquí nuevos detalles o novedades sobre tu reclamo..."
-                rows={3}
-                required
-              />
-              <div className="flex items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setMostrarFormActualizacion(false);
-                    setNuevaActualizacion("");
-                  }}
-                  disabled={submittingActualizacion}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  loading={submittingActualizacion}
-                  disabled={!nuevaActualizacion.trim()}
-                >
-                  Publicar actualización
-                </Button>
-              </div>
-            </form>
-          )}
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    loading={submittingActualizacion}
+                    disabled={!nuevaActualizacion.trim()}
+                  >
+                    Publicar actualización
+                  </Button>
+                </div>
+              </form>
+            )}
+          </ReclamoActualizacionesSection>
         </div>
 
         {/* 5. HISTORIAL (Resumen compacto con opción de ver completo) */}
         <div className="p-4 sm:px-5 sm:py-3.5 bg-surface-sunken/20">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              <History size={15} className="text-primary-fg" />
-              <h2 className="text-sm font-bold text-fg">Historial</h2>
-            </div>
-            {historial.length > 2 && (
-              <button
-                type="button"
-                onClick={() => setMostrarTodoHistorial(prev => !prev)}
-                className="text-xs font-semibold text-primary-fg hover:underline cursor-pointer"
-              >
-                {mostrarTodoHistorial ? "Ver menos" : `Ver historial completo (${historial.length})`}
-              </button>
-            )}
-          </div>
-
-          {historial.length === 0 ? (
-            <p className="text-xs text-fg-muted italic py-1">
-              No hay registros en el historial todavía.
-            </p>
-          ) : (
-            <div className="relative pl-4 space-y-2 border-l-2 border-border ml-1.5 mt-2">
-              {(mostrarTodoHistorial ? historial : historial.slice(0, 2)).map((ev, index) => {
-                const nodeStyle = getNodeStyle(ev.tipo_evento);
-                return (
-                  <div key={ev.id || index} className="relative">
-                    <div className={`absolute -left-[22px] top-1 w-2.5 h-2.5 rounded-full ${nodeStyle.dot} border-2 border-surface`} />
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className={`text-xs font-bold ${nodeStyle.text}`}>
-                        {getNombreEvento(ev.tipo_evento)}
-                      </span>
-                      <span className="text-xs text-fg-muted">
-                        {formatearFecha(ev.fecha_creacion)}
-                      </span>
-                    </div>
-                    {renderContenidoEvento(ev, reclamo.institucionNombre)}
-                    {ev.autorNombre && (
-                      <p className="text-xs text-fg-muted mt-0.5 flex items-center gap-1">
-                        <UserCheck size={11} />
-                        <span>Por: {ev.autorNombre}</span>
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <ReclamoHistorialSection
+            historial={historial}
+            institucionNombre={reclamo.institucionNombre}
+            initialLimit={2}
+          />
         </div>
 
         {/* 6. PARTICIPACIÓN CIUDADANA ("A mí también me pasa" - HU-16) */}

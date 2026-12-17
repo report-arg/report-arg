@@ -3,121 +3,26 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  ArrowLeft, MapPin, Calendar, History, MessageSquare,
-  AlertTriangle, UserCheck, Check, Loader2, XCircle, Users, RefreshCw,
-  CheckCircle2, ChevronDown, ChevronUp, Clock, ArrowRight, Lock, Plus,
-  Image as ImageIcon, User
+  ArrowLeft, Calendar, AlertTriangle, XCircle, Users, Clock, Plus
 } from "lucide-react";
 import apiClient from "@/services/apiClient";
-import ReclamoVisibilityBadge from "@/components/reclamos/ReclamoVisibilityBadge";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ImageViewer from "@/components/ui/ImageViewer";
-import { ReclamoDetailSkeleton, Textarea } from "@/components/ui";
-import { getCategoryIcon } from "@/components/brand/icons";
+import { Button, ReclamoDetailSkeleton, Textarea } from "@/components/ui";
 import { formatearFecha } from "@/utils/dateFormatters";
 import { toast } from "sonner";
 
-import { 
-  PASOS_SECUENCIA, 
-  formatearDetalleHistorial 
-} from "@/utils/claimTimelineUtils";
+import { PASOS_SECUENCIA } from "@/utils/claimTimelineUtils";
 
 import ReclamoTimeline from "@/components/reclamos/ReclamoTimeline";
+import ReclamoDetailHeader from "@/components/reclamos/ReclamoDetailHeader";
+import ReclamoActualizacionesSection from "@/components/reclamos/ReclamoActualizacionesSection";
+import ReclamoHistorialSection from "@/components/reclamos/ReclamoHistorialSection";
+import {
+  ReclamoCanceladoBanner,
+  ReclamoResueltoBanner,
+} from "@/components/reclamos/ReclamoEstadoBanners";
 import { useReclamoNotificationSync } from "@/context/NotificationContext";
-
-const NOMBRES_EVENTO = {
-  CANCELACION: "CANCELACIÓN",
-  RESOLUCION: "RESOLUCIÓN",
-  REAPERTURA: "REAPERTURA",
-  CREACION: "CREACIÓN",
-  EDICION: "EDICIÓN",
-  CAMBIO_ESTADO: "CAMBIO DE ESTADO",
-  REASIGNACION: "REASIGNACIÓN",
-};
-
-function getNombreEvento(tipo) {
-  if (!tipo) return "EVENTO";
-  return NOMBRES_EVENTO[tipo] || tipo.replace(/_/g, " ").toUpperCase();
-}
-
-
-
-function getNodeStyle(tipoEvento) {
-  switch (tipoEvento) {
-    case 'CANCELACION':
-      return { dot: 'bg-danger-solid ring-4 ring-danger/20', text: 'text-danger' };
-    case 'RESOLUCION':
-      return { dot: 'bg-success-solid ring-4 ring-success/20', text: 'text-success' };
-    case 'REAPERTURA':
-      return { dot: 'bg-amber-500 ring-4 ring-warning/20', text: 'text-warning' };
-    default:
-      return { dot: 'bg-primary ring-4 ring-primary/20', text: 'text-fg' };
-  }
-}
-
-
-
-function renderContenidoEvento(ev, institucionNombre) {
-  const detalleBase = formatearDetalleHistorial(ev.detalle, institucionNombre);
-  if (!detalleBase) return null;
-
-  if (ev.tipo_evento === 'CANCELACION') {
-    const partes = detalleBase.split(/\.?\s*Motivo:\s*/i);
-    const accion = partes[0]?.trim();
-    const motivo = partes[1]?.trim();
-
-    return (
-      <div className="text-xs text-fg-secondary mt-0.5 space-y-0.5 leading-relaxed">
-        {accion && <p>{accion.endsWith('.') ? accion : `${accion}.`}</p>}
-        {motivo && (
-          <p className="text-fg-secondary">
-            <span className="font-semibold text-fg">Motivo:</span> {motivo}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  if (ev.tipo_evento === 'REAPERTURA') {
-    const partes = detalleBase.split(/\.?\s*Motivo:\s*/i);
-    const accion = partes[0]?.trim();
-    const motivo = partes[1]?.trim();
-
-    return (
-      <div className="text-xs text-fg-secondary mt-0.5 space-y-0.5 leading-relaxed">
-        {accion && <p>{accion.endsWith('.') ? accion : `${accion}.`}</p>}
-        {motivo && (
-          <p className="text-fg-secondary">
-            <span className="font-semibold text-fg">Motivo:</span> {motivo}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  if (ev.tipo_evento === 'RESOLUCION') {
-    const partes = detalleBase.split(/\.?\s*Mensaje:\s*/i);
-    const accion = partes[0]?.trim();
-    const mensaje = partes[1]?.trim();
-
-    return (
-      <div className="text-xs text-fg-secondary mt-0.5 space-y-0.5 leading-relaxed">
-        {accion && <p>{accion.endsWith('.') ? accion : `${accion}.`}</p>}
-        {mensaje && (
-          <p className="text-fg-secondary">
-            <span className="font-semibold text-fg">Resolución:</span> &ldquo;{mensaje}&rdquo;
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <p className="text-xs text-fg-secondary mt-0.5 leading-relaxed">
-      {detalleBase}
-    </p>
-  );
-}
 
 export default function InstitucionReclamoDetallePage() {
   const params = useParams();
@@ -137,8 +42,6 @@ export default function InstitucionReclamoDetallePage() {
   const [motivoResolucion, setMotivoResolucion] = useState("");
   const [motivoCancelacion, setMotivoCancelacion] = useState("");
   const [nuevaActualizacion, setNuevaActualizacion] = useState("");
-  const [mostrarTodasActualizaciones, setMostrarTodasActualizaciones] = useState(false);
-  const [mostrarTodoHistorial, setMostrarTodoHistorial] = useState(false);
   const [mostrarFormActualizacion, setMostrarFormActualizacion] = useState(false);
   const [mostrarTooltipCancelar, setMostrarTooltipCancelar] = useState(false);
   const [modalFoto, setModalFoto] = useState(false);
@@ -317,10 +220,7 @@ export default function InstitucionReclamoDetallePage() {
 
   if (!reclamo) return null;
 
-  const CategoryIcon = getCategoryIcon(reclamo.categoriaNombre, reclamo.categoriaNombre);
   const afectados = reclamo.afectadosCount || 0;
-  
-  const currentStepIdx = PASOS_SECUENCIA.findIndex(p => p.key === reclamo.estado);
   const isTerminal = ['Resuelto', 'Cancelado'].includes(reclamo.estado);
 
   const ultimoEventoCancelacion = [...historial].reverse().find(h => h.tipo_evento === 'CANCELACION');
@@ -331,12 +231,16 @@ export default function InstitucionReclamoDetallePage() {
   return (
     <div className="w-full max-w-7xl mx-auto pb-12">
       {/* Botón Volver */}
-      <button
-        onClick={() => router.back()}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-sunken text-fg-secondary text-xs font-semibold hover:bg-surface-raised transition-colors cursor-pointer mb-4"
-      >
-        <ArrowLeft size={15} /> Volver a la bandeja
-      </button>
+      <div className="mb-3">
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<ArrowLeft size={15} />}
+          onClick={() => router.back()}
+        >
+          Volver a la bandeja
+        </Button>
+      </div>
 
       {/* Grid Principal: 2 columnas en desktop / 1 en mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -346,53 +250,11 @@ export default function InstitucionReclamoDetallePage() {
 
           {/* 1. RECLAMO: INFORMACIÓN PRINCIPAL */}
           <div className="bg-surface rounded-2xl border border-border p-5 sm:p-6 shadow-xs">
-            {/* Título del reclamo: primer elemento visible en la card */}
-            <h1 className="text-xl sm:text-2xl font-bold text-fg mb-3 leading-snug">
-              {reclamo.titulo}
-            </h1>
-
-            {/* Metadatos esenciales sin redundancia */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-fg-secondary mb-4 pb-4 border-b border-border">
-              {reclamo.categoriaNombre && (
-                <span className="inline-flex items-center gap-1.5 font-semibold text-fg bg-primary-subtle/50 px-2.5 py-1 rounded-lg border border-primary/20">
-                  <CategoryIcon size={14} className="text-primary-fg" /> {reclamo.categoriaNombre}
-                </span>
-              )}
-              <ReclamoVisibilityBadge visibilidad={reclamo.visibilidad} />
-              {reclamo.direccion && (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin size={14} className="text-fg-muted" /> {reclamo.direccion}
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1 font-medium">
-                <User size={14} className="text-fg-muted" /> {reclamo.autorNombre || "Ciudadano"}
-              </span>
-            </div>
-
-            {/* Descripción del reporte */}
-            <div className="mb-4">
-              <h3 className="text-xs font-bold text-fg uppercase tracking-wider mb-2">
-                Descripción del reporte
-              </h3>
-              <p className="text-sm text-fg-secondary leading-relaxed whitespace-pre-line">
-                {reclamo.descripcion}
-              </p>
-            </div>
-
-            {/* Evidencia fotográfica: acción discreta sin caja contenedora */}
-            {reclamo.imagen && (
-              <div className="mb-4">
-                <button
-                  type="button"
-                  onClick={() => setModalFoto(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary-fg bg-primary-subtle hover:bg-primary-subtle/80 border border-primary/20 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <ImageIcon size={14} />
-                  <span>Ver foto adjunta</span>
-                </button>
-              </div>
-            )}
-
+            <ReclamoDetailHeader
+              reclamo={reclamo}
+              showAutor
+              onOpenPhoto={() => setModalFoto(true)}
+            />
           </div>
 
           {/* 2. GESTIÓN: SECUENCIA DE ESTADOS CON LÍNEA DE PROGRESO */}
@@ -408,24 +270,17 @@ export default function InstitucionReclamoDetallePage() {
 
             {/* Caso terminal: Cancelado */}
             {reclamo.estado === 'Cancelado' ? (
-              <div className="p-4 rounded-xl bg-danger-subtle border border-danger-border text-danger flex items-start gap-3">
-                <XCircle size={22} className="text-danger shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1.5 flex-1">
-                  <p className="font-bold text-danger text-sm">Reclamo cancelado</p>
-                  <p className="text-danger">
+              <ReclamoCanceladoBanner
+                canceladoPorText={
+                  <>
                     Cancelado por: <strong className="capitalize">{canceladoPorTipo}</strong>
                     {canceladoPorNombre && (
                       <span className="font-medium text-danger"> ({canceladoPorNombre})</span>
                     )}
-                  </p>
-                  {motivoCancelacionActual && (
-                    <div className="bg-white/90 p-2.5 rounded-lg border border-danger-border text-danger mt-1 italic leading-relaxed">
-                      <span className="font-semibold not-italic text-xs block text-danger mb-0.5">Motivo:</span>
-                      &ldquo;{motivoCancelacionActual}&rdquo;
-                    </div>
-                  )}
-                </div>
-              </div>
+                  </>
+                }
+                motivo={motivoCancelacionActual}
+              />
             ) : (
               <div>
                 <ReclamoTimeline 
@@ -436,15 +291,10 @@ export default function InstitucionReclamoDetallePage() {
 
                 {/* Banner de Resolución si aplica */}
                 {reclamo.estado === 'Resuelto' && (
-                  <div className="mt-4 p-3.5 rounded-xl bg-success-subtle border border-success-border text-success flex items-start gap-2.5">
-                    <CheckCircle2 size={18} className="text-success shrink-0 mt-0.5" />
-                    <div className="text-xs">
-                      <p className="font-bold text-success">Reclamo resuelto</p>
-                      {reclamo.mensaje_resolucion && (
-                        <p className="mt-0.5 text-success italic leading-relaxed">&ldquo;{reclamo.mensaje_resolucion}&rdquo;</p>
-                      )}
-                    </div>
-                  </div>
+                  <ReclamoResueltoBanner
+                    titulo="Reclamo resuelto"
+                    mensaje={reclamo.mensaje_resolucion}
+                  />
                 )}
 
                 {/* Acción secundaria discreta: Cancelar reclamo con (?) a la derecha */}
@@ -500,137 +350,67 @@ export default function InstitucionReclamoDetallePage() {
             )}
           </div>
 
-          {/* 3. SEGUIMIENTO: HISTORIAL DE ACTUALIZACIONES & FORMULARIO */}
+          {/* 3. ACTUALIZACIONES & FORMULARIO INSTITUCIONAL */}
           <div className="bg-surface rounded-2xl border border-border p-5 sm:p-6 shadow-xs">
-            {/* Encabezado de la bitácora */}
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
-              <h3 className="text-sm font-bold text-fg flex items-center gap-2">
-                <MessageSquare size={16} className="text-primary-fg" /> Historial de Actualizaciones
-              </h3>
-              {actualizaciones.length > 0 && (
-                <span className="text-xs font-semibold text-fg-muted">
-                  {actualizaciones.length} novedad{actualizaciones.length === 1 ? '' : 'es'}
-                </span>
-              )}
-            </div>
-            
-            {actualizaciones.length === 0 ? (
-              <p className="text-xs text-fg-muted py-2">
-                No hay actualizaciones registradas aún. Podés mantener informados a los ciudadanos agregando una novedad técnica.
-              </p>
-            ) : (
-              <div>
-                {/* Entradas compactas: Autor · Rol · Fecha / Texto */}
-                <div className="divide-y divide-border">
-                  {(mostrarTodasActualizaciones ? actualizaciones : actualizaciones.slice(0, 3)).map(act => {
-                    const autor = act.tipo_autor === 'institucion' 
-                      ? (act.institucionNombre || 'Institución') 
-                      : (act.autorNombre || 'Ciudadano');
-                    const rol = act.tipo_autor === 'institucion' ? 'Institucional' : 'Ciudadano';
-
-                    return (
-                      <div key={act.id} className="py-2.5 first:pt-1 last:pb-1">
-                        <div className="flex items-center gap-1.5 text-xs text-fg-muted mb-1 flex-wrap">
-                          <span className="font-semibold text-fg">{autor}</span>
-                          <span>·</span>
-                          <span className={act.tipo_autor === 'institucion' ? 'text-primary-fg font-medium' : 'text-fg-muted'}>
-                            {rol}
-                          </span>
-                          <span>·</span>
-                          <span>{formatearFecha(act.fecha_creacion)}</span>
-                        </div>
-                        <p className="text-xs text-fg-secondary whitespace-pre-line leading-relaxed">
-                          {act.texto}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Botón Ver más si hay más de 3 actualizaciones */}
-                {actualizaciones.length > 3 && (
-                  <div className="flex justify-center pt-3 border-t border-border mt-2">
-                    <button
-                      type="button"
-                      onClick={() => setMostrarTodasActualizaciones(prev => !prev)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary-fg bg-primary-subtle hover:bg-primary-subtle/80 transition-colors cursor-pointer"
-                    >
-                      {mostrarTodasActualizaciones ? (
-                        <>
-                          <ChevronUp size={13} />
-                          <span>Ver menos actualizaciones</span>
-                        </>
-                      ) : (
-                        <>
-                          <ChevronDown size={13} />
-                          <span>Ver más actualizaciones ({actualizaciones.length - 3} restantes)</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-            
-            {/* Sección de Agregar Actualización Institucional (Interacción Progresiva) */}
-            {['En revisión', 'En proceso'].includes(reclamo.estado) ? (
-              <div className="mt-4 pt-3 border-t border-border">
-                {!mostrarFormActualizacion ? (
-                  <button
-                    type="button"
+            <ReclamoActualizacionesSection
+              actualizaciones={actualizaciones}
+              initialLimit={3}
+              titleAs="h3"
+              emptyMessage="No hay actualizaciones registradas aún. Podés mantener informados a los ciudadanos agregando una novedad técnica."
+              headerAction={
+                ['En revisión', 'En proceso'].includes(reclamo.estado) && !mostrarFormActualizacion ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Plus size={13} />}
                     onClick={() => setMostrarFormActualizacion(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary-fg bg-primary-subtle hover:bg-primary-subtle/80 transition-colors cursor-pointer"
                   >
-                    <Plus size={14} />
-                    <span>Agregar actualización</span>
-                  </button>
-                ) : (
-                  <div className="p-4 rounded-xl bg-surface-sunken/40 border border-border animate-in fade-in zoom-in-98 duration-150">
-                    <h4 className="text-xs font-bold text-fg mb-2">
-                      Agregar actualización institucional
-                    </h4>
-                    <form onSubmit={handleAgregarActualizacion}>
-                      <textarea
-                        value={nuevaActualizacion}
-                        onChange={e => setNuevaActualizacion(e.target.value)}
-                        placeholder="Informá sobre avances operativos (ej: cuadrilla asignada, inspección en curso)..."
-                        rows={3}
-                        className="w-full text-xs p-2.5 rounded-lg border border-border focus:outline-hidden focus:border-primary mb-3 resize-y leading-relaxed bg-surface transition-all"
-                      />
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={handleCancelarActualizacion}
-                          disabled={saving}
-                          className="px-3 py-1.5 text-xs font-semibold text-fg-secondary hover:bg-surface-sunken rounded-lg cursor-pointer transition-colors"
-                        >
-                          Cancelar
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={saving || !nuevaActualizacion.trim()}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-primary hover:bg-[var(--color-brand-700)] rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
-                        >
-                          {saving ? (
-                            <>
-                              <Loader2 size={12} className="animate-spin" />
-                              <span>Publicando...</span>
-                            </>
-                          ) : (
-                            <span>Publicar actualización</span>
-                          )}
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                )}
-              </div>
-            ) : reclamo.estado === 'Pendiente' ? (
-              <div className="mt-4 pt-3 border-t border-border text-xs text-fg-muted flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                <span>Para publicar actualizaciones, avanzá el reclamo a <strong>En revisión</strong>.</span>
-              </div>
-            ) : null}
+                    Agregar actualización
+                  </Button>
+                ) : null
+              }
+            >
+              {['En revisión', 'En proceso'].includes(reclamo.estado) ? (
+                mostrarFormActualizacion ? (
+                  <form onSubmit={handleAgregarActualizacion} className="mt-3 p-3.5 rounded-xl bg-surface-sunken/80 border border-border space-y-3">
+                    <Textarea
+                      label="Agregar actualización institucional"
+                      value={nuevaActualizacion}
+                      onChange={e => setNuevaActualizacion(e.target.value)}
+                      placeholder="Informá sobre avances operativos (ej: cuadrilla asignada, inspección en curso)..."
+                      rows={3}
+                      required
+                    />
+                    <div className="flex items-center justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleCancelarActualizacion}
+                        disabled={saving}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        size="sm"
+                        loading={saving}
+                        loadingText="Publicando..."
+                        disabled={!nuevaActualizacion.trim()}
+                      >
+                        Publicar actualización
+                      </Button>
+                    </div>
+                  </form>
+                ) : null
+              ) : reclamo.estado === 'Pendiente' ? (
+                <div className="mt-4 pt-3 border-t border-border text-xs text-fg-muted flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                  <span>Para publicar actualizaciones, avanzá el reclamo a <strong>En revisión</strong>.</span>
+                </div>
+              ) : null}
+            </ReclamoActualizacionesSection>
           </div>
         </div>
 
@@ -675,76 +455,13 @@ export default function InstitucionReclamoDetallePage() {
 
           {/* Historial */}
           <div className="bg-surface rounded-2xl border border-border p-5 shadow-xs sticky top-24">
-            <h3 className="text-sm font-bold text-fg mb-4 flex items-center gap-2 border-b border-border pb-3">
-              <History size={16} className="text-primary-fg" /> Historial
-            </h3>
-            {historial.length === 0 ? (
-              <p className="text-xs text-fg-muted">No hay registros de movimientos aún.</p>
-            ) : (
-              <div>
-                <div className="space-y-0 max-h-[550px] overflow-y-auto pl-2.5 pr-1.5">
-                  {(mostrarTodoHistorial ? historial : historial.slice(0, 3)).map((ev, index, arr) => {
-                    const isLast = index === arr.length - 1;
-                    const nodeStyle = getNodeStyle(ev.tipo_evento);
-                    const nombreEvento = getNombreEvento(ev.tipo_evento);
-
-                    return (
-                      <div key={ev.id || index} className="flex gap-3">
-                        {/* Columna del nodo y línea vertical continua */}
-                        <div className="flex flex-col items-center w-5 shrink-0">
-                          <div className={`w-2.5 h-2.5 rounded-full shrink-0 mt-1 ${nodeStyle.dot}`} />
-                          {!isLast && (
-                            <div className="w-0.5 grow bg-border my-1" />
-                          )}
-                        </div>
-
-                        {/* Contenido del evento */}
-                        <div className="pb-4 flex-1 min-w-0">
-                          <div className="flex justify-between items-start gap-2">
-                            <span className={`text-xs font-bold uppercase tracking-wide ${nodeStyle.text}`}>
-                              {nombreEvento}
-                            </span>
-                            <span className="text-xs text-fg-muted shrink-0">
-                              {formatearFecha(ev.fecha_creacion)}
-                            </span>
-                          </div>
-                          {renderContenidoEvento(ev, reclamo.institucionNombre)}
-                          {ev.autorNombre && (
-                            <p className="text-xs text-fg-muted mt-1 flex items-center gap-1">
-                              <UserCheck size={11} className="text-primary-fg/70 shrink-0" />
-                              <span>Por: <strong className="text-fg-secondary">{ev.autorNombre}</strong></span>
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Botón Ver historial para expandir si hay más de 3 */}
-                {historial.length > 3 && (
-                  <div className="flex justify-center pt-3 border-t border-border mt-1">
-                    <button
-                      type="button"
-                      onClick={() => setMostrarTodoHistorial(prev => !prev)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-primary-fg bg-primary-subtle hover:bg-primary-subtle/80 transition-colors cursor-pointer w-full justify-center"
-                    >
-                      {mostrarTodoHistorial ? (
-                        <>
-                          <ChevronUp size={14} />
-                          <span>Ver menos</span>
-                        </>
-                      ) : (
-                        <>
-                          <ChevronDown size={14} />
-                          <span>Ver más ({historial.length - 3} restantes)</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+            <ReclamoHistorialSection
+              historial={historial}
+              institucionNombre={reclamo.institucionNombre}
+              initialLimit={3}
+              scrollable
+              titleAs="h3"
+            />
           </div>
         </div>
       </div>
