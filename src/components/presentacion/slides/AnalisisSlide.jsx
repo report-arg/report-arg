@@ -1,4 +1,4 @@
-import { Layers, ListChecks, Search, Workflow } from "lucide-react";
+import { Layers, ListChecks, Search, Users } from "lucide-react";
 import Card from "@/components/ui/Card";
 import { cn } from "@/utils/cn";
 import SlideFrame, { SlideHeader, entrada } from "../SlideFrame";
@@ -6,7 +6,7 @@ import SlideFrame, { SlideHeader, entrada } from "../SlideFrame";
 const PILARES = [
   { icono: Search, titulo: "Relevamiento de necesidades", detalle: "Necesidades reales de comunicación local." },
   { icono: ListChecks, titulo: "Requerimientos funcionales y no funcionales", detalle: "Seguridad, roles y auditoría." },
-  { icono: Workflow, titulo: "Estandarización del ciclo de vida del reclamo", detalle: "Creación → Asignación → Resolución → Métricas." },
+  { icono: Users, titulo: "Metodología Scrum y trabajo en equipo", detalle: "Sprint 0, Jira, Git/GitHub y rotación en todas las capas." },
 ];
 
 export default function AnalisisSlide(props) {
